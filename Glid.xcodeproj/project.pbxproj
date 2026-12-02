@@ -1,0 +1,651 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 110;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		16A21DF130BB213A000E30F1 /* Clibsodium in Frameworks */ = {isa = PBXBuildFile; productRef = 16A21DF030BB213A000E30F1 /* Clibsodium */; };
+		16C6147330B061EF00861762 /* BitcoinDevKit in Frameworks */ = {isa = PBXBuildFile; productRef = 16C6147230B061EF00861762 /* BitcoinDevKit */; };
+		A1B2C3D4E5F6071829304A01 /* ConfettiSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = A1B2C3D4E5F6071829304A03 /* ConfettiSwiftUI */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		16966D3B308E22820070011A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 16966D25308E22810070011A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 16966D2C308E22810070011A;
+			remoteInfo = Glid;
+		};
+		16966D45308E22820070011A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 16966D25308E22810070011A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 16966D2C308E22810070011A;
+			remoteInfo = Glid;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		16966D2D308E22810070011A /* Glid.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Glid.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		16966D3A308E22820070011A /* GlidTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GlidTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		16966D44308E22820070011A /* GlidUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GlidUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		161B45E5308E8A2900D5826C /* Exceptions for "Glid" folder in "Glid" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 16966D2C308E22810070011A /* Glid */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		16966D2F308E22810070011A /* Glid */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				161B45E5308E8A2900D5826C /* Exceptions for "Glid" folder in "Glid" target */,
+			);
+			path = Glid;
+			sourceTree = "<group>";
+		};
+		16966D3D308E22820070011A /* GlidTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = GlidTests;
+			sourceTree = "<group>";
+		};
+		16966D47308E22820070011A /* GlidUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = GlidUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		16966D2A308E22810070011A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+				16C6147330B061EF00861762 /* BitcoinDevKit in Frameworks */,
+				A1B2C3D4E5F6071829304A01 /* ConfettiSwiftUI in Frameworks */,
+				16A21DF130BB213A000E30F1 /* Clibsodium in Frameworks */,
+			);
+		};
+		16966D37308E22820070011A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		16966D41308E22820070011A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		16966D24308E22810070011A = {
+			isa = PBXGroup;
+			children = (
+				16966D2F308E22810070011A /* Glid */,
+				16966D3D308E22820070011A /* GlidTests */,
+				16966D47308E22820070011A /* GlidUITests */,
+				16C6147130B061EF00861762 /* Frameworks */,
+				16966D2E308E22810070011A /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		16966D2E308E22810070011A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				16966D2D308E22810070011A /* Glid.app */,
+				16966D3A308E22820070011A /* GlidTests.xctest */,
+				16966D44308E22820070011A /* GlidUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		16C6147130B061EF00861762 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		16966D2C308E22810070011A /* Glid */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 16966D4C308E22820070011A /* Build configuration list for PBXNativeTarget "Glid" */;
+			buildPhases = (
+				16966D29308E22810070011A /* Sources */,
+				16966D2A308E22810070011A /* Frameworks */,
+				16966D2B308E22810070011A /* Resources */,
+			);
+			buildRules = (
+			);
+			fileSystemSynchronizedGroups = (
+				16966D2F308E22810070011A /* Glid */,
+			);
+			name = Glid;
+			packageProductDependencies = (
+				A1B2C3D4E5F6071829304A03 /* ConfettiSwiftUI */,
+				16C6147230B061EF00861762 /* BitcoinDevKit */,
+				16A21DF030BB213A000E30F1 /* Clibsodium */,
+			);
+			productName = Glid;
+			productReference = 16966D2D308E22810070011A /* Glid.app */;
+			productType = "com.apple.product-type.application";
+		};
+		16966D39308E22820070011A /* GlidTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 16966D4F308E22820070011A /* Build configuration list for PBXNativeTarget "GlidTests" */;
+			buildPhases = (
+				16966D36308E22820070011A /* Sources */,
+				16966D37308E22820070011A /* Frameworks */,
+				16966D38308E22820070011A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				16966D3C308E22820070011A /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				16966D3D308E22820070011A /* GlidTests */,
+			);
+			name = GlidTests;
+			productName = GlidTests;
+			productReference = 16966D3A308E22820070011A /* GlidTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		16966D43308E22820070011A /* GlidUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 16966D52308E22820070011A /* Build configuration list for PBXNativeTarget "GlidUITests" */;
+			buildPhases = (
+				16966D40308E22820070011A /* Sources */,
+				16966D41308E22820070011A /* Frameworks */,
+				16966D42308E22820070011A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				16966D46308E22820070011A /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				16966D47308E22820070011A /* GlidUITests */,
+			);
+			name = GlidUITests;
+			productName = GlidUITests;
+			productReference = 16966D44308E22820070011A /* GlidUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		16966D25308E22810070011A /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2710;
+				LastUpgradeCheck = 2710;
+				TargetAttributes = {
+					16966D2C308E22810070011A = {
+						CreatedOnToolsVersion = 27.1;
+					};
+					16966D39308E22820070011A = {
+						CreatedOnToolsVersion = 27.1;
+						TestTargetID = 16966D2C308E22810070011A;
+					};
+					16966D43308E22820070011A = {
+						CreatedOnToolsVersion = 27.1;
+						TestTargetID = 16966D2C308E22810070011A;
+					};
+				};
+			};
+			buildConfigurationList = 16966D28308E22810070011A /* Build configuration list for PBXProject "Glid" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 16966D24308E22810070011A;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A1B2C3D4E5F6071829304A02 /* XCRemoteSwiftPackageReference "ConfettiSwiftUI" */,
+				16C6146530B05F8600861762 /* XCRemoteSwiftPackageReference "bdk-swift" */,
+				16A21DEF30BB213A000E30F1 /* XCRemoteSwiftPackageReference "swift-sodium" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 16966D2E308E22810070011A /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				16966D2C308E22810070011A /* Glid */,
+				16966D39308E22820070011A /* GlidTests */,
+				16966D43308E22820070011A /* GlidUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		16966D2B308E22810070011A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		16966D38308E22820070011A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		16966D42308E22820070011A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		16966D29308E22810070011A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		16966D36308E22820070011A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		16966D40308E22820070011A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		16966D3C308E22820070011A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 16966D2C308E22810070011A /* Glid */;
+			targetProxy = 16966D3B308E22820070011A /* PBXContainerItemProxy */;
+		};
+		16966D46308E22820070011A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 16966D2C308E22810070011A /* Glid */;
+			targetProxy = 16966D45308E22820070011A /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		16966D4A308E22820070011A /* Debug configuration for PBXProject "Glid" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = QKJLL5QV7Q;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		16966D4B308E22820070011A /* Release configuration for PBXProject "Glid" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = QKJLL5QV7Q;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		16966D4D308E22820070011A /* Debug configuration for PBXNativeTarget "Glid" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Glid/Glid.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 3;
+				DEVELOPMENT_TEAM = QKJLL5QV7Q;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Glid/Info.plist;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Glid uses the camera to scan QR codes.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Glid uses Face ID to open your wallet and to approve payments.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = cash.glid.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		16966D4E308E22820070011A /* Release configuration for PBXNativeTarget "Glid" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Glid/Glid.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 3;
+				DEVELOPMENT_TEAM = QKJLL5QV7Q;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Glid/Info.plist;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Glid uses the camera to scan QR codes.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Glid uses Face ID to open your wallet and to approve payments.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = cash.glid.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		16966D50308E22820070011A /* Debug configuration for PBXNativeTarget "GlidTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = QKJLL5QV7Q;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = cash.glid.ios.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Glid.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Glid";
+			};
+			name = Debug;
+		};
+		16966D51308E22820070011A /* Release configuration for PBXNativeTarget "GlidTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = QKJLL5QV7Q;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = cash.glid.ios.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Glid.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Glid";
+			};
+			name = Release;
+		};
+		16966D53308E22820070011A /* Debug configuration for PBXNativeTarget "GlidUITests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = QKJLL5QV7Q;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = cash.glid.ios.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Glid;
+			};
+			name = Debug;
+		};
+		16966D54308E22820070011A /* Release configuration for PBXNativeTarget "GlidUITests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = QKJLL5QV7Q;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = cash.glid.ios.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Glid;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		16966D28308E22810070011A /* Build configuration list for PBXProject "Glid" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				16966D4A308E22820070011A /* Debug configuration for PBXProject "Glid" */,
+				16966D4B308E22820070011A /* Release configuration for PBXProject "Glid" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		16966D4C308E22820070011A /* Build configuration list for PBXNativeTarget "Glid" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				16966D4D308E22820070011A /* Debug configuration for PBXNativeTarget "Glid" */,
+				16966D4E308E22820070011A /* Release configuration for PBXNativeTarget "Glid" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		16966D4F308E22820070011A /* Build configuration list for PBXNativeTarget "GlidTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				16966D50308E22820070011A /* Debug configuration for PBXNativeTarget "GlidTests" */,
+				16966D51308E22820070011A /* Release configuration for PBXNativeTarget "GlidTests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		16966D52308E22820070011A /* Build configuration list for PBXNativeTarget "GlidUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				16966D53308E22820070011A /* Debug configuration for PBXNativeTarget "GlidUITests" */,
+				16966D54308E22820070011A /* Release configuration for PBXNativeTarget "GlidUITests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		16A21DEF30BB213A000E30F1 /* XCRemoteSwiftPackageReference "swift-sodium" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/jedisct1/swift-sodium";
+			requirement = {
+				kind = exactVersion;
+				version = 0.12.0;
+			};
+		};
+		16C6146530B05F8600861762 /* XCRemoteSwiftPackageReference "bdk-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/bitcoindevkit/bdk-swift";
+			requirement = {
+				kind = exactVersion;
+				version = 3.1.1;
+			};
+		};
+		A1B2C3D4E5F6071829304A02 /* XCRemoteSwiftPackageReference "ConfettiSwiftUI" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/simibac/ConfettiSwiftUI.git";
+			requirement = {
+				kind = exactVersion;
+				version = 3.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		16A21DF030BB213A000E30F1 /* Clibsodium */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 16A21DEF30BB213A000E30F1 /* XCRemoteSwiftPackageReference "swift-sodium" */;
+			productName = Clibsodium;
+		};
+		16C6147230B061EF00861762 /* BitcoinDevKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 16C6146530B05F8600861762 /* XCRemoteSwiftPackageReference "bdk-swift" */;
+			productName = BitcoinDevKit;
+		};
+		A1B2C3D4E5F6071829304A03 /* ConfettiSwiftUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1B2C3D4E5F6071829304A02 /* XCRemoteSwiftPackageReference "ConfettiSwiftUI" */;
+			productName = ConfettiSwiftUI;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 16966D25308E22810070011A /* Project object */;
+	validationLevel = 1;
+}

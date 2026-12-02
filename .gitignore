@@ -1,0 +1,35 @@
+# macOS
+.DS_Store
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# Local backups of mock data
+Glid/MockData/wallets 2.json
+
+# Secrets and signing (never commit)
+.env
+.env.*
+*.p8
+*.p12
+*.pem
+*.mobileprovision
+*.cer
+Secrets.xcconfig
+*.local.xcconfig
+
+# Local assistant settings and private notes
+.claude/
+CLAUDE.local.md
+*.local.md
+
+# Internal notes: plan, checklists, store texts (kept locally, not published)
+docs/internal/

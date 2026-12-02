@@ -1,0 +1,3607 @@
+[
+  {
+    "id": "personal",
+    "address": "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh",
+    "name": "Personal",
+    "theme": "color",
+    "variant": "sky",
+    "balanceUSD": 12708.48,
+    "balanceBTC": 1.2e-05,
+    "transactions": [
+      {
+        "id": "tx-1005",
+        "kind": "sent",
+        "counterparty": "Dianne Russell",
+        "date": "2026-08-12T14:09:00Z",
+        "amountUSD": 20
+      },
+      {
+        "id": "tx-1004",
+        "kind": "received",
+        "counterparty": "Marcus Webb",
+        "date": "2026-08-10T09:41:00Z",
+        "amountUSD": 150
+      },
+      {
+        "id": "tx-1003",
+        "kind": "sent",
+        "address": "bc1qkflcskmp7wd88rec96w3tr2daakxwslqg6v9ws",
+        "date": "2026-08-07T17:22:00Z",
+        "amountUSD": 12.5
+      },
+      {
+        "id": "tx-1002",
+        "kind": "received",
+        "address": "bc1qqcrxz7ej40px3qnf4v4lw2u4d8rasdg7xel8ha",
+        "date": "2026-08-02T11:05:00Z",
+        "amountUSD": 75
+      },
+      {
+        "id": "tx-1001",
+        "kind": "sent",
+        "counterparty": "Dianne Russell",
+        "date": "2026-07-28T20:48:00Z",
+        "amountUSD": 40
+      }
+    ]
+  },
+  {
+    "id": "business",
+    "address": "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq",
+    "name": "Business",
+    "theme": "color",
+    "variant": "sunset",
+    "balanceUSD": 48215.3,
+    "balanceBTC": 4.6e-05,
+    "transactions": [
+      {
+        "id": "business-tx-2041",
+        "kind": "received",
+        "counterparty": "Alder & Finch",
+        "date": "2026-11-06T14:37:00Z",
+        "amountUSD": 480,
+        "status": "pending"
+      },
+      {
+        "id": "business-tx-2040",
+        "kind": "received",
+        "counterparty": "Marcus Webb",
+        "date": "2026-11-01T15:09:00Z",
+        "amountUSD": 2300
+      },
+      {
+        "id": "business-tx-2039",
+        "kind": "received",
+        "address": "bc1qe3ntwakmkvrn53ghvpgk0q6n7hkaj0g40qhh4h",
+        "date": "2026-10-17T01:41:00Z",
+        "amountUSD": 8200.5
+      },
+      {
+        "id": "business-tx-2038",
+        "kind": "received",
+        "counterparty": "Acme Hosting",
+        "date": "2026-10-11T13:22:00Z",
+        "amountUSD": 45
+      },
+      {
+        "id": "business-tx-2037",
+        "kind": "sent",
+        "counterparty": "Lena Fischer",
+        "date": "2026-10-09T16:29:00Z",
+        "amountUSD": 1250.25
+      },
+      {
+        "id": "business-tx-2036",
+        "kind": "sent",
+        "counterparty": "Juno Payroll",
+        "date": "2026-09-16T00:28:00Z",
+        "amountUSD": 45,
+        "status": "failed"
+      },
+      {
+        "id": "business-tx-2035",
+        "kind": "received",
+        "counterparty": "Harbor Studio",
+        "date": "2026-09-10T21:09:00Z",
+        "amountUSD": 480.75
+      },
+      {
+        "id": "business-tx-2034",
+        "kind": "received",
+        "address": "bc1qgu2jv92dvsxjxrtsem27lx3uwv4duzktx6477c",
+        "date": "2026-09-08T18:51:00Z",
+        "amountUSD": 3400.25
+      },
+      {
+        "id": "business-tx-2033",
+        "kind": "sent",
+        "counterparty": "Juno Payroll",
+        "date": "2026-09-06T18:48:00Z",
+        "amountUSD": 18
+      },
+      {
+        "id": "business-tx-2032",
+        "kind": "received",
+        "counterparty": "Harbor Studio",
+        "date": "2026-08-30T11:34:00Z",
+        "amountUSD": 2300
+      },
+      {
+        "id": "business-tx-2031",
+        "kind": "sent",
+        "counterparty": "Tomas Rivera",
+        "date": "2026-08-29T18:59:00Z",
+        "amountUSD": 45
+      },
+      {
+        "id": "business-tx-2030",
+        "kind": "received",
+        "counterparty": "Tomas Rivera",
+        "date": "2026-08-29T00:10:00Z",
+        "amountUSD": 45.5
+      },
+      {
+        "id": "business-tx-2029",
+        "kind": "received",
+        "address": "bc1qdqfqmyfcrykslk9qf4xshhh7v4hrhcm44ayqpf",
+        "date": "2026-08-23T21:18:00Z",
+        "amountUSD": 45
+      },
+      {
+        "id": "business-tx-2028",
+        "kind": "sent",
+        "counterparty": "Northwind Supplies",
+        "date": "2026-08-21T19:39:00Z",
+        "amountUSD": 5600.25
+      },
+      {
+        "id": "business-tx-2027",
+        "kind": "sent",
+        "counterparty": "Acme Hosting",
+        "date": "2026-08-16T20:37:00Z",
+        "amountUSD": 900.25
+      },
+      {
+        "id": "btx-2004",
+        "kind": "received",
+        "counterparty": "Northwind Ltd",
+        "date": "2026-08-14T10:30:00Z",
+        "amountUSD": 2400
+      },
+      {
+        "id": "btx-2003",
+        "kind": "sent",
+        "counterparty": "Studio Rent",
+        "date": "2026-08-11T08:00:00Z",
+        "amountUSD": 850
+      },
+      {
+        "id": "business-tx-2026",
+        "kind": "sent",
+        "address": "bc1qfdk25uzf2x30adn4ht6mpdtkm4axash0s6ares",
+        "date": "2026-08-07T09:34:00Z",
+        "amountUSD": 1250.75
+      },
+      {
+        "id": "btx-2002",
+        "kind": "sent",
+        "counterparty": "Figma",
+        "date": "2026-08-05T13:15:00Z",
+        "amountUSD": 45
+      },
+      {
+        "id": "business-tx-2025",
+        "kind": "received",
+        "counterparty": "Tomas Rivera",
+        "date": "2026-08-03T23:48:00Z",
+        "amountUSD": 60.75
+      },
+      {
+        "id": "business-tx-2024",
+        "kind": "sent",
+        "counterparty": "Tomas Rivera",
+        "date": "2026-08-02T22:28:00Z",
+        "amountUSD": 480.75
+      },
+      {
+        "id": "business-tx-2023",
+        "kind": "received",
+        "counterparty": "Kestrel Logistics",
+        "date": "2026-08-02T09:36:00Z",
+        "amountUSD": 18
+      },
+      {
+        "id": "btx-2001",
+        "kind": "received",
+        "address": "bc1qz9ud5vuqvhpq60lmy0p093hwr0rpdywglxtxrs",
+        "date": "2026-07-30T16:02:00Z",
+        "amountUSD": 1200
+      },
+      {
+        "id": "business-tx-2022",
+        "kind": "sent",
+        "counterparty": "Priya Nair",
+        "date": "2026-07-28T13:06:00Z",
+        "amountUSD": 3400
+      },
+      {
+        "id": "business-tx-2021",
+        "kind": "received",
+        "counterparty": "Northwind Supplies",
+        "date": "2026-07-24T07:29:00Z",
+        "amountUSD": 5600
+      },
+      {
+        "id": "business-tx-2020",
+        "kind": "received",
+        "counterparty": "Dianne Russell",
+        "date": "2026-07-23T03:24:00Z",
+        "amountUSD": 45
+      },
+      {
+        "id": "business-tx-2019",
+        "kind": "sent",
+        "counterparty": "Marcus Webb",
+        "date": "2026-07-15T20:14:00Z",
+        "amountUSD": 480.25
+      },
+      {
+        "id": "business-tx-2018",
+        "kind": "received",
+        "address": "bc1qt7rrunm9fuuvnhum5m2er59sf7yl77hne6yf4g",
+        "date": "2026-07-14T03:42:00Z",
+        "amountUSD": 900.75
+      },
+      {
+        "id": "business-tx-2017",
+        "kind": "sent",
+        "counterparty": "Priya Nair",
+        "date": "2026-07-13T03:59:00Z",
+        "amountUSD": 900.75
+      },
+      {
+        "id": "business-tx-2016",
+        "kind": "sent",
+        "counterparty": "Dianne Russell",
+        "date": "2026-07-11T15:31:00Z",
+        "amountUSD": 1250
+      },
+      {
+        "id": "business-tx-2015",
+        "kind": "received",
+        "counterparty": "Kestrel Logistics",
+        "date": "2026-07-09T21:00:00Z",
+        "amountUSD": 60
+      },
+      {
+        "id": "business-tx-2014",
+        "kind": "sent",
+        "counterparty": "Marcus Webb",
+        "date": "2026-06-28T07:15:00Z",
+        "amountUSD": 1250
+      },
+      {
+        "id": "business-tx-2013",
+        "kind": "sent",
+        "address": "bc1q6fe26m0hlqqv9fl5p4vqjemeenrsg39fs5z072",
+        "date": "2026-06-25T06:56:00Z",
+        "amountUSD": 480
+      },
+      {
+        "id": "business-tx-2012",
+        "kind": "sent",
+        "counterparty": "Northwind Supplies",
+        "date": "2026-06-20T21:20:00Z",
+        "amountUSD": 5600.5
+      },
+      {
+        "id": "business-tx-2011",
+        "kind": "sent",
+        "counterparty": "Priya Nair",
+        "date": "2026-06-15T16:18:00Z",
+        "amountUSD": 5600.25
+      },
+      {
+        "id": "business-tx-2010",
+        "kind": "sent",
+        "counterparty": "Brightside Cafe",
+        "date": "2026-06-14T12:42:00Z",
+        "amountUSD": 18.5
+      },
+      {
+        "id": "business-tx-2009",
+        "kind": "sent",
+        "counterparty": "Alder & Finch",
+        "date": "2026-06-10T23:06:00Z",
+        "amountUSD": 250.25
+      },
+      {
+        "id": "business-tx-2008",
+        "kind": "sent",
+        "address": "bc1qqdccf6wzk50f7mey30gnt2pmha99r82jlhj3p6",
+        "date": "2026-06-09T21:57:00Z",
+        "amountUSD": 3400.25
+      },
+      {
+        "id": "business-tx-2007",
+        "kind": "received",
+        "counterparty": "Tomas Rivera",
+        "date": "2026-06-05T04:38:00Z",
+        "amountUSD": 480.5
+      },
+      {
+        "id": "business-tx-2006",
+        "kind": "sent",
+        "counterparty": "Sora Design",
+        "date": "2026-06-02T00:08:00Z",
+        "amountUSD": 2300.75
+      },
+      {
+        "id": "business-tx-2005",
+        "kind": "sent",
+        "counterparty": "Brightside Cafe",
+        "date": "2026-06-01T13:20:00Z",
+        "amountUSD": 900
+      },
+      {
+        "id": "business-tx-2004",
+        "kind": "sent",
+        "counterparty": "Dianne Russell",
+        "date": "2026-05-31T07:46:00Z",
+        "amountUSD": 60.5
+      },
+      {
+        "id": "business-tx-2003",
+        "kind": "sent",
+        "address": "bc1q0c0l8zr5dhnfswma72fmm0crxjykd6cfkjshfu",
+        "date": "2026-05-30T18:25:00Z",
+        "amountUSD": 45
+      },
+      {
+        "id": "business-tx-2002",
+        "kind": "received",
+        "counterparty": "Priya Nair",
+        "date": "2026-05-30T11:43:00Z",
+        "amountUSD": 8200.25
+      },
+      {
+        "id": "business-tx-2001",
+        "kind": "sent",
+        "counterparty": "Lena Fischer",
+        "date": "2026-05-28T11:56:00Z",
+        "amountUSD": 250.75
+      },
+      {
+        "id": "business-tx-2000",
+        "kind": "received",
+        "counterparty": "Acme Hosting",
+        "date": "2026-05-26T21:55:00Z",
+        "amountUSD": 8200
+      },
+      {
+        "id": "business-long-0000",
+        "kind": "received",
+        "counterparty": "Northwind Ltd",
+        "date": "2026-05-25T22:46:00Z",
+        "amountUSD": 2467.4
+      },
+      {
+        "id": "business-long-0001",
+        "kind": "sent",
+        "address": "bc1qf36vu5h6v48g4t4g39lua8md7er754fzvnxxrm",
+        "date": "2026-05-25T13:23:00Z",
+        "amountUSD": 760.31
+      },
+      {
+        "id": "business-long-0002",
+        "kind": "sent",
+        "counterparty": "Marcus Webb",
+        "date": "2026-05-24T22:39:00Z",
+        "amountUSD": 1585.09
+      },
+      {
+        "id": "business-long-0003",
+        "kind": "received",
+        "counterparty": "Northwind Ltd",
+        "date": "2026-05-23T21:53:00Z",
+        "amountUSD": 371.84
+      },
+      {
+        "id": "business-long-0004",
+        "kind": "received",
+        "counterparty": "Harbor Coffee",
+        "date": "2026-05-22T16:43:00Z",
+        "amountUSD": 1276.66
+      },
+      {
+        "id": "business-long-0005",
+        "kind": "received",
+        "counterparty": "Alder & Finch",
+        "date": "2026-05-22T08:55:00Z",
+        "amountUSD": 1791.22
+      },
+      {
+        "id": "business-long-0006",
+        "kind": "received",
+        "counterparty": "Northwind Ltd",
+        "date": "2026-05-20T16:04:00Z",
+        "amountUSD": 2835.15
+      },
+      {
+        "id": "business-long-0007",
+        "kind": "sent",
+        "counterparty": "Marcus Webb",
+        "date": "2026-05-19T06:20:00Z",
+        "amountUSD": 1948.44
+      },
+      {
+        "id": "business-long-0008",
+        "kind": "received",
+        "address": "bc1qq2xqc8z4fl9httz6cwtk9vkuqsga6dagg0zdjl",
+        "date": "2026-05-17T23:02:00Z",
+        "amountUSD": 32.2
+      },
+      {
+        "id": "business-long-0009",
+        "kind": "received",
+        "counterparty": "Alder & Finch",
+        "date": "2026-05-16T17:28:00Z",
+        "amountUSD": 2860.23
+      },
+      {
+        "id": "business-long-0010",
+        "kind": "sent",
+        "counterparty": "Cobalt Print",
+        "date": "2026-05-15T05:49:00Z",
+        "amountUSD": 1206.25
+      },
+      {
+        "id": "business-long-0011",
+        "kind": "received",
+        "counterparty": "Acme Hosting",
+        "date": "2026-05-14T01:43:00Z",
+        "amountUSD": 588.02
+      },
+      {
+        "id": "business-long-0012",
+        "kind": "sent",
+        "counterparty": "Acme Hosting",
+        "date": "2026-05-13T09:15:00Z",
+        "amountUSD": 325.09
+      },
+      {
+        "id": "business-long-0013",
+        "kind": "sent",
+        "address": "bc1q25fsajqry88zxyym6a7pjyc2fra2m6jrcqgpge",
+        "date": "2026-05-11T18:06:00Z",
+        "amountUSD": 2422.11
+      },
+      {
+        "id": "business-long-0014",
+        "kind": "sent",
+        "counterparty": "Harbor Coffee",
+        "date": "2026-05-10T13:19:00Z",
+        "amountUSD": 1079.58
+      },
+      {
+        "id": "business-long-0015",
+        "kind": "received",
+        "counterparty": "Lena Fischer",
+        "date": "2026-05-10T09:18:00Z",
+        "amountUSD": 2083.72
+      },
+      {
+        "id": "business-long-0016",
+        "kind": "received",
+        "address": "bc1qr6g7gyepfy0yq68seydvp6txt6cc92axayqa92",
+        "date": "2026-05-09T07:50:00Z",
+        "amountUSD": 62.44
+      },
+      {
+        "id": "business-long-0017",
+        "kind": "sent",
+        "counterparty": "Lena Fischer",
+        "date": "2026-05-08T22:17:00Z",
+        "amountUSD": 2481.94
+      },
+      {
+        "id": "business-long-0018",
+        "kind": "received",
+        "counterparty": "Lena Fischer",
+        "date": "2026-05-08T06:16:00Z",
+        "amountUSD": 2295.77
+      },
+      {
+        "id": "business-long-0019",
+        "kind": "received",
+        "address": "bc1q4qxu9a2wd0aday84ny74hek37w25wnekwyhjew",
+        "date": "2026-05-07T07:00:00Z",
+        "amountUSD": 428.66
+      },
+      {
+        "id": "business-long-0020",
+        "kind": "received",
+        "counterparty": "Lena Fischer",
+        "date": "2026-05-06T20:35:00Z",
+        "amountUSD": 1296.45
+      },
+      {
+        "id": "business-long-0021",
+        "kind": "received",
+        "address": "bc1qaraj9xg7tzcgcvtpueqn6r2pxw2spl58g76jk3",
+        "date": "2026-05-06T03:53:00Z",
+        "amountUSD": 2719.58
+      },
+      {
+        "id": "business-long-0022",
+        "kind": "sent",
+        "address": "bc1qjtazn6k4dv5k26j6g5j8x0puk93h8cj4demmfl",
+        "date": "2026-05-05T13:36:00Z",
+        "amountUSD": 1348.15
+      },
+      {
+        "id": "business-long-0023",
+        "kind": "received",
+        "address": "bc1qj302eyhw7vztmfgpe9tq4905jvc46slhl3xdck",
+        "date": "2026-05-04T23:19:00Z",
+        "amountUSD": 1348.56
+      },
+      {
+        "id": "business-long-0024",
+        "kind": "received",
+        "address": "bc1qnh3mfqd0ps6ykeh06j6at3t2mmg6asnzala3v9",
+        "date": "2026-05-04T03:56:00Z",
+        "amountUSD": 2731.47
+      },
+      {
+        "id": "business-long-0025",
+        "kind": "sent",
+        "address": "bc1qg6239r7sw42hzj0x565yj5jhfgxzs5yl3e5apj",
+        "date": "2026-05-02T16:20:00Z",
+        "amountUSD": 1961.57
+      },
+      {
+        "id": "business-long-0026",
+        "kind": "sent",
+        "counterparty": "Acme Hosting",
+        "date": "2026-05-01T17:41:00Z",
+        "amountUSD": 1467.68
+      },
+      {
+        "id": "business-long-0027",
+        "kind": "sent",
+        "counterparty": "Marcus Webb",
+        "date": "2026-05-01T07:57:00Z",
+        "amountUSD": 2132.44
+      },
+      {
+        "id": "business-long-0028",
+        "kind": "received",
+        "counterparty": "Northwind Ltd",
+        "date": "2026-04-30T10:28:00Z",
+        "amountUSD": 2980.04
+      },
+      {
+        "id": "business-long-0029",
+        "kind": "received",
+        "address": "bc1qy2lx5wksff56ajr9k8rgzzt2c0zwtmauqsn8p0",
+        "date": "2026-04-28T20:16:00Z",
+        "amountUSD": 987.15
+      },
+      {
+        "id": "business-long-0030",
+        "kind": "received",
+        "counterparty": "Lena Fischer",
+        "date": "2026-04-27T19:23:00Z",
+        "amountUSD": 2144.81
+      },
+      {
+        "id": "business-long-0031",
+        "kind": "received",
+        "counterparty": "Cobalt Print",
+        "date": "2026-04-26T22:07:00Z",
+        "amountUSD": 2996.4
+      },
+      {
+        "id": "business-long-0032",
+        "kind": "received",
+        "address": "bc1qk4k74lahkvnerv2tf64uw9lz49cyuplmjjthmy",
+        "date": "2026-04-25T06:03:00Z",
+        "amountUSD": 1680.82
+      },
+      {
+        "id": "business-long-0033",
+        "kind": "sent",
+        "counterparty": "Northwind Ltd",
+        "date": "2026-04-24T01:56:00Z",
+        "amountUSD": 639.46
+      },
+      {
+        "id": "business-long-0034",
+        "kind": "sent",
+        "counterparty": "Alder & Finch",
+        "date": "2026-04-22T15:21:00Z",
+        "amountUSD": 2989.5
+      },
+      {
+        "id": "business-long-0035",
+        "kind": "sent",
+        "counterparty": "Lena Fischer",
+        "date": "2026-04-21T07:54:00Z",
+        "amountUSD": 290.33
+      },
+      {
+        "id": "business-long-0036",
+        "kind": "sent",
+        "counterparty": "Alder & Finch",
+        "date": "2026-04-20T07:19:00Z",
+        "amountUSD": 789.91
+      },
+      {
+        "id": "business-long-0037",
+        "kind": "sent",
+        "address": "bc1qusufskp4zkr9f6khstwvm293vyz05txwh7gaa7",
+        "date": "2026-04-18T16:07:00Z",
+        "amountUSD": 2825.64
+      },
+      {
+        "id": "business-long-0038",
+        "kind": "sent",
+        "counterparty": "Studio Rent",
+        "date": "2026-04-17T08:02:00Z",
+        "amountUSD": 713.08
+      },
+      {
+        "id": "business-long-0039",
+        "kind": "received",
+        "address": "bc1qjv875mesjg00mxknhyhh2um42ezu6jgvrgz3pu",
+        "date": "2026-04-17T02:21:00Z",
+        "amountUSD": 1099.71
+      },
+      {
+        "id": "business-long-0040",
+        "kind": "sent",
+        "address": "bc1q5fzemegxgjl7zdgzu4at4f2au44dtwn86cpedx",
+        "date": "2026-04-15T22:09:00Z",
+        "amountUSD": 115.04
+      },
+      {
+        "id": "business-long-0041",
+        "kind": "received",
+        "address": "bc1qwc706k6qu8fsqmv64yerwenry2uht3s3x54je5",
+        "date": "2026-04-14T18:16:00Z",
+        "amountUSD": 2697.68
+      },
+      {
+        "id": "business-long-0042",
+        "kind": "received",
+        "counterparty": "Acme Hosting",
+        "date": "2026-04-13T17:53:00Z",
+        "amountUSD": 801.27
+      },
+      {
+        "id": "business-long-0043",
+        "kind": "received",
+        "counterparty": "Northwind Ltd",
+        "date": "2026-04-12T17:54:00Z",
+        "amountUSD": 92.28
+      },
+      {
+        "id": "business-long-0044",
+        "kind": "received",
+        "address": "bc1qxsjvz9zd0mahnnxr6etchu53yncv75j6f7uzwd",
+        "date": "2026-04-12T00:48:00Z",
+        "amountUSD": 717.9
+      },
+      {
+        "id": "business-long-0045",
+        "kind": "sent",
+        "address": "bc1q8llkkrjjewhdhhalen5tjhg7x370ygwr3lg84e",
+        "date": "2026-04-10T19:19:00Z",
+        "amountUSD": 1809.47
+      },
+      {
+        "id": "business-long-0046",
+        "kind": "sent",
+        "counterparty": "Studio Rent",
+        "date": "2026-04-09T03:07:00Z",
+        "amountUSD": 1358.36
+      },
+      {
+        "id": "business-long-0047",
+        "kind": "sent",
+        "counterparty": "Alder & Finch",
+        "date": "2026-04-08T07:18:00Z",
+        "amountUSD": 668.58
+      },
+      {
+        "id": "business-long-0048",
+        "kind": "sent",
+        "counterparty": "Marcus Webb",
+        "date": "2026-04-07T04:57:00Z",
+        "amountUSD": 133.94
+      },
+      {
+        "id": "business-long-0049",
+        "kind": "sent",
+        "address": "bc1qurdm5f3zy5u7ta6ctkulmu4mquu2rettf0vcv8",
+        "date": "2026-04-06T12:05:00Z",
+        "amountUSD": 2464.7
+      },
+      {
+        "id": "business-long-0050",
+        "kind": "received",
+        "counterparty": "Studio Rent",
+        "date": "2026-04-05T07:29:00Z",
+        "amountUSD": 407.33
+      },
+      {
+        "id": "business-long-0051",
+        "kind": "sent",
+        "counterparty": "Cobalt Print",
+        "date": "2026-04-05T00:54:00Z",
+        "amountUSD": 285.31
+      },
+      {
+        "id": "business-long-0052",
+        "kind": "sent",
+        "counterparty": "Marcus Webb",
+        "date": "2026-04-03T22:07:00Z",
+        "amountUSD": 502.21
+      },
+      {
+        "id": "business-long-0053",
+        "kind": "sent",
+        "counterparty": "Harbor Coffee",
+        "date": "2026-04-03T08:08:00Z",
+        "amountUSD": 2265.6
+      },
+      {
+        "id": "business-long-0054",
+        "kind": "sent",
+        "address": "bc1q3yn4s6cgteydf3tcsq8ahe33n8sxmumhvsrwwd",
+        "date": "2026-04-02T16:49:00Z",
+        "amountUSD": 89.66
+      },
+      {
+        "id": "business-long-0055",
+        "kind": "sent",
+        "counterparty": "Harbor Coffee",
+        "date": "2026-04-01T06:20:00Z",
+        "amountUSD": 2512.9
+      },
+      {
+        "id": "business-long-0056",
+        "kind": "sent",
+        "counterparty": "Alder & Finch",
+        "date": "2026-03-30T20:55:00Z",
+        "amountUSD": 1303.19
+      },
+      {
+        "id": "business-long-0057",
+        "kind": "received",
+        "counterparty": "Acme Hosting",
+        "date": "2026-03-30T12:04:00Z",
+        "amountUSD": 141.14
+      },
+      {
+        "id": "business-long-0058",
+        "kind": "received",
+        "address": "bc1q64s9258e9zlcg5qjcnkxajyfjhnr3edtcknscj",
+        "date": "2026-03-30T00:59:00Z",
+        "amountUSD": 362.93
+      },
+      {
+        "id": "business-long-0059",
+        "kind": "received",
+        "address": "bc1qw7jtrjsrarp6wgd4ljmn03galvur49zg3240qm",
+        "date": "2026-03-28T12:56:00Z",
+        "amountUSD": 336.96
+      },
+      {
+        "id": "business-long-0060",
+        "kind": "sent",
+        "counterparty": "Marcus Webb",
+        "date": "2026-03-27T11:22:00Z",
+        "amountUSD": 1775.49
+      },
+      {
+        "id": "business-long-0061",
+        "kind": "received",
+        "counterparty": "Acme Hosting",
+        "date": "2026-03-26T18:59:00Z",
+        "amountUSD": 2811.04
+      },
+      {
+        "id": "business-long-0062",
+        "kind": "sent",
+        "counterparty": "Northwind Ltd",
+        "date": "2026-03-26T00:14:00Z",
+        "amountUSD": 1921.87
+      },
+      {
+        "id": "business-long-0063",
+        "kind": "received",
+        "address": "bc1q4qwzhc0342tdhc470eaueudm5m4y0svx6wdg7j",
+        "date": "2026-03-25T03:49:00Z",
+        "amountUSD": 712.24
+      },
+      {
+        "id": "business-long-0064",
+        "kind": "received",
+        "address": "bc1qj4kvjlf60cjhecnesphsyy02vgmft5ca3287cq",
+        "date": "2026-03-24T22:42:00Z",
+        "amountUSD": 2932.68
+      },
+      {
+        "id": "business-long-0065",
+        "kind": "sent",
+        "counterparty": "Acme Hosting",
+        "date": "2026-03-24T18:41:00Z",
+        "amountUSD": 2097.08
+      },
+      {
+        "id": "business-long-0066",
+        "kind": "received",
+        "counterparty": "Northwind Ltd",
+        "date": "2026-03-24T13:37:00Z",
+        "amountUSD": 2641.55
+      },
+      {
+        "id": "business-long-0067",
+        "kind": "sent",
+        "counterparty": "Northwind Ltd",
+        "date": "2026-03-23T10:31:00Z",
+        "amountUSD": 120.9
+      },
+      {
+        "id": "business-long-0068",
+        "kind": "received",
+        "counterparty": "Studio Rent",
+        "date": "2026-03-23T01:39:00Z",
+        "amountUSD": 311.63
+      },
+      {
+        "id": "business-long-0069",
+        "kind": "received",
+        "counterparty": "Marcus Webb",
+        "date": "2026-03-22T09:21:00Z",
+        "amountUSD": 82.34
+      },
+      {
+        "id": "business-long-0070",
+        "kind": "received",
+        "counterparty": "Alder & Finch",
+        "date": "2026-03-21T13:22:00Z",
+        "amountUSD": 2732.8
+      },
+      {
+        "id": "business-long-0071",
+        "kind": "received",
+        "counterparty": "Acme Hosting",
+        "date": "2026-03-20T01:52:00Z",
+        "amountUSD": 2371.39
+      },
+      {
+        "id": "business-long-0072",
+        "kind": "sent",
+        "counterparty": "Acme Hosting",
+        "date": "2026-03-19T21:25:00Z",
+        "amountUSD": 1622.88
+      },
+      {
+        "id": "business-long-0073",
+        "kind": "sent",
+        "counterparty": "Marcus Webb",
+        "date": "2026-03-19T04:40:00Z",
+        "amountUSD": 527.71
+      },
+      {
+        "id": "business-long-0074",
+        "kind": "sent",
+        "counterparty": "Acme Hosting",
+        "date": "2026-03-19T01:07:00Z",
+        "amountUSD": 33.0
+      },
+      {
+        "id": "business-long-0075",
+        "kind": "received",
+        "counterparty": "Studio Rent",
+        "date": "2026-03-17T15:01:00Z",
+        "amountUSD": 2902.13
+      },
+      {
+        "id": "business-long-0076",
+        "kind": "received",
+        "counterparty": "Studio Rent",
+        "date": "2026-03-15T22:39:00Z",
+        "amountUSD": 865.51
+      },
+      {
+        "id": "business-long-0077",
+        "kind": "sent",
+        "counterparty": "Northwind Ltd",
+        "date": "2026-03-15T05:55:00Z",
+        "amountUSD": 2817.36
+      },
+      {
+        "id": "business-long-0078",
+        "kind": "sent",
+        "counterparty": "Alder & Finch",
+        "date": "2026-03-14T21:24:00Z",
+        "amountUSD": 303.54
+      },
+      {
+        "id": "business-long-0079",
+        "kind": "sent",
+        "counterparty": "Acme Hosting",
+        "date": "2026-03-13T16:27:00Z",
+        "amountUSD": 1128.41
+      },
+      {
+        "id": "business-long-0080",
+        "kind": "received",
+        "address": "bc1qcsgx93qnawncxwjg9pxhekmaahnqchnej7c7es",
+        "date": "2026-03-12T18:11:00Z",
+        "amountUSD": 469.86
+      },
+      {
+        "id": "business-long-0081",
+        "kind": "received",
+        "address": "bc1qvke77kfsx30tvglx2ajt0hvuggd8xvnj7uhtcj",
+        "date": "2026-03-12T05:21:00Z",
+        "amountUSD": 2551.34
+      },
+      {
+        "id": "business-long-0082",
+        "kind": "sent",
+        "counterparty": "Cobalt Print",
+        "date": "2026-03-10T19:52:00Z",
+        "amountUSD": 1564.39
+      },
+      {
+        "id": "business-long-0083",
+        "kind": "received",
+        "address": "bc1qsz73jfceq7xfy2rpuxfdt8q4jkst405uuqj7gm",
+        "date": "2026-03-10T04:55:00Z",
+        "amountUSD": 2229.58
+      },
+      {
+        "id": "business-long-0084",
+        "kind": "received",
+        "counterparty": "Studio Rent",
+        "date": "2026-03-08T16:41:00Z",
+        "amountUSD": 405.31
+      },
+      {
+        "id": "business-long-0085",
+        "kind": "sent",
+        "counterparty": "Lena Fischer",
+        "date": "2026-03-08T08:50:00Z",
+        "amountUSD": 2447.63
+      },
+      {
+        "id": "business-long-0086",
+        "kind": "received",
+        "counterparty": "Marcus Webb",
+        "date": "2026-03-07T20:28:00Z",
+        "amountUSD": 2284.47
+      },
+      {
+        "id": "business-long-0087",
+        "kind": "received",
+        "counterparty": "Lena Fischer",
+        "date": "2026-03-07T08:39:00Z",
+        "amountUSD": 816.92
+      },
+      {
+        "id": "business-long-0088",
+        "kind": "received",
+        "address": "bc1qdy0kqhmnyzv6rams46n9q00f5lj7agdwqaftc6",
+        "date": "2026-03-06T04:56:00Z",
+        "amountUSD": 2012.0
+      },
+      {
+        "id": "business-long-0089",
+        "kind": "received",
+        "counterparty": "Lena Fischer",
+        "date": "2026-03-04T14:06:00Z",
+        "amountUSD": 1601.77
+      },
+      {
+        "id": "business-long-0090",
+        "kind": "sent",
+        "counterparty": "Marcus Webb",
+        "date": "2026-03-03T06:24:00Z",
+        "amountUSD": 1268.73
+      },
+      {
+        "id": "business-long-0091",
+        "kind": "received",
+        "counterparty": "Harbor Coffee",
+        "date": "2026-03-02T18:54:00Z",
+        "amountUSD": 1411.94
+      },
+      {
+        "id": "business-long-0092",
+        "kind": "received",
+        "counterparty": "Studio Rent",
+        "date": "2026-03-02T06:10:00Z",
+        "amountUSD": 1627.84
+      },
+      {
+        "id": "business-long-0093",
+        "kind": "received",
+        "counterparty": "Harbor Coffee",
+        "date": "2026-03-02T03:00:00Z",
+        "amountUSD": 2002.6
+      },
+      {
+        "id": "business-long-0094",
+        "kind": "received",
+        "counterparty": "Northwind Ltd",
+        "date": "2026-02-28T18:37:00Z",
+        "amountUSD": 557.95
+      },
+      {
+        "id": "business-long-0095",
+        "kind": "sent",
+        "counterparty": "Acme Hosting",
+        "date": "2026-02-27T15:57:00Z",
+        "amountUSD": 2054.11
+      },
+      {
+        "id": "business-long-0096",
+        "kind": "sent",
+        "counterparty": "Harbor Coffee",
+        "date": "2026-02-26T15:06:00Z",
+        "amountUSD": 2276.37
+      },
+      {
+        "id": "business-long-0097",
+        "kind": "sent",
+        "address": "bc1q9p7rpyflvpvj4llqztpkqfz8penm963tt4tm70",
+        "date": "2026-02-26T03:04:00Z",
+        "amountUSD": 158.26
+      },
+      {
+        "id": "business-long-0098",
+        "kind": "sent",
+        "address": "bc1qsa6f3xd7d3u70r9mjmdu3n2v4z38utw50sayu7",
+        "date": "2026-02-24T17:26:00Z",
+        "amountUSD": 267.12
+      },
+      {
+        "id": "business-long-0099",
+        "kind": "sent",
+        "counterparty": "Cobalt Print",
+        "date": "2026-02-23T08:13:00Z",
+        "amountUSD": 34.25
+      },
+      {
+        "id": "business-long-0100",
+        "kind": "sent",
+        "counterparty": "Northwind Ltd",
+        "date": "2026-02-22T21:19:00Z",
+        "amountUSD": 404.33
+      },
+      {
+        "id": "business-long-0101",
+        "kind": "sent",
+        "counterparty": "Studio Rent",
+        "date": "2026-02-22T17:02:00Z",
+        "amountUSD": 2769.95
+      },
+      {
+        "id": "business-long-0102",
+        "kind": "sent",
+        "address": "bc1q6lzxj430406smmcz4nrwyca8rcuyswkplk4p0a",
+        "date": "2026-02-21T14:13:00Z",
+        "amountUSD": 1811.39
+      },
+      {
+        "id": "business-long-0103",
+        "kind": "received",
+        "address": "bc1qhsssgwl0njkvc3laakzq6zsegm4txfj0sx6q5g",
+        "date": "2026-02-20T15:36:00Z",
+        "amountUSD": 1206.6
+      },
+      {
+        "id": "business-long-0104",
+        "kind": "received",
+        "address": "bc1qnyeefe6dlrqtah3zr7rx6an2qk273fzfjkv7w9",
+        "date": "2026-02-19T02:39:00Z",
+        "amountUSD": 776.91
+      },
+      {
+        "id": "business-long-0105",
+        "kind": "sent",
+        "address": "bc1qs6243rxz5t86jng6tdwcrhgd3jq424jy47an0e",
+        "date": "2026-02-18T21:18:00Z",
+        "amountUSD": 2037.13
+      },
+      {
+        "id": "business-long-0106",
+        "kind": "received",
+        "address": "bc1q7ynrjs8ryscwha0xe3cg5r9w7s25wpngy8rapg",
+        "date": "2026-02-17T22:41:00Z",
+        "amountUSD": 2213.47
+      },
+      {
+        "id": "business-long-0107",
+        "kind": "received",
+        "counterparty": "Studio Rent",
+        "date": "2026-02-17T07:56:00Z",
+        "amountUSD": 1328.13
+      },
+      {
+        "id": "business-long-0108",
+        "kind": "received",
+        "counterparty": "Studio Rent",
+        "date": "2026-02-16T19:39:00Z",
+        "amountUSD": 95.75
+      },
+      {
+        "id": "business-long-0109",
+        "kind": "received",
+        "counterparty": "Studio Rent",
+        "date": "2026-02-15T03:46:00Z",
+        "amountUSD": 796.8
+      },
+      {
+        "id": "business-long-0110",
+        "kind": "received",
+        "address": "bc1q8a4fyl8jervjhh7sluc4la2wp9w0ldrv3ufkd9",
+        "date": "2026-02-14T18:26:00Z",
+        "amountUSD": 2533.25
+      },
+      {
+        "id": "business-long-0111",
+        "kind": "sent",
+        "address": "bc1qe66zkdf9eme05u4qplz60uy9khdr3cr0qw58qh",
+        "date": "2026-02-13T05:37:00Z",
+        "amountUSD": 2453.28
+      },
+      {
+        "id": "business-long-0112",
+        "kind": "received",
+        "counterparty": "Acme Hosting",
+        "date": "2026-02-12T05:48:00Z",
+        "amountUSD": 888.79
+      },
+      {
+        "id": "business-long-0113",
+        "kind": "received",
+        "counterparty": "Acme Hosting",
+        "date": "2026-02-11T20:02:00Z",
+        "amountUSD": 1600.92
+      },
+      {
+        "id": "business-long-0114",
+        "kind": "sent",
+        "counterparty": "Northwind Ltd",
+        "date": "2026-02-10T06:54:00Z",
+        "amountUSD": 686.62
+      },
+      {
+        "id": "business-long-0115",
+        "kind": "sent",
+        "counterparty": "Acme Hosting",
+        "date": "2026-02-09T16:44:00Z",
+        "amountUSD": 77.96
+      },
+      {
+        "id": "business-long-0116",
+        "kind": "sent",
+        "address": "bc1qxhw7q7d3k8xzk888t9ggaxtc2su3t4rpthpvnt",
+        "date": "2026-02-09T01:28:00Z",
+        "amountUSD": 2545.94
+      },
+      {
+        "id": "business-long-0117",
+        "kind": "sent",
+        "address": "bc1qqhv0r7d5nve2g9utx333kk37j80vh3l8mqc84k",
+        "date": "2026-02-08T19:08:00Z",
+        "amountUSD": 271.73
+      },
+      {
+        "id": "business-long-0118",
+        "kind": "sent",
+        "counterparty": "Studio Rent",
+        "date": "2026-02-07T02:34:00Z",
+        "amountUSD": 2657.87
+      },
+      {
+        "id": "business-long-0119",
+        "kind": "received",
+        "counterparty": "Northwind Ltd",
+        "date": "2026-02-05T20:58:00Z",
+        "amountUSD": 2226.4
+      },
+      {
+        "id": "business-long-0120",
+        "kind": "received",
+        "counterparty": "Lena Fischer",
+        "date": "2026-02-04T23:05:00Z",
+        "amountUSD": 1958.06
+      },
+      {
+        "id": "business-long-0121",
+        "kind": "received",
+        "counterparty": "Marcus Webb",
+        "date": "2026-02-04T07:30:00Z",
+        "amountUSD": 1846.14
+      },
+      {
+        "id": "business-long-0122",
+        "kind": "received",
+        "counterparty": "Alder & Finch",
+        "date": "2026-02-02T21:38:00Z",
+        "amountUSD": 680.31
+      },
+      {
+        "id": "business-long-0123",
+        "kind": "received",
+        "address": "bc1qt0qchnnzklfl42c5qw4swq7gaupq9ek7yk9u70",
+        "date": "2026-02-01T10:04:00Z",
+        "amountUSD": 1243.05
+      },
+      {
+        "id": "business-long-0124",
+        "kind": "sent",
+        "counterparty": "Studio Rent",
+        "date": "2026-01-30T19:27:00Z",
+        "amountUSD": 1265.37
+      },
+      {
+        "id": "business-long-0125",
+        "kind": "sent",
+        "counterparty": "Harbor Coffee",
+        "date": "2026-01-29T22:32:00Z",
+        "amountUSD": 2084.08
+      },
+      {
+        "id": "business-long-0126",
+        "kind": "received",
+        "counterparty": "Cobalt Print",
+        "date": "2026-01-29T00:46:00Z",
+        "amountUSD": 1587.84
+      },
+      {
+        "id": "business-long-0127",
+        "kind": "received",
+        "counterparty": "Harbor Coffee",
+        "date": "2026-01-27T21:05:00Z",
+        "amountUSD": 1154.41
+      },
+      {
+        "id": "business-long-0128",
+        "kind": "received",
+        "address": "bc1qvsg6pnhnfv024jzmmvvsxq3qw05g7urtaeuztw",
+        "date": "2026-01-26T22:54:00Z",
+        "amountUSD": 2306.64
+      },
+      {
+        "id": "business-long-0129",
+        "kind": "sent",
+        "counterparty": "Alder & Finch",
+        "date": "2026-01-25T06:33:00Z",
+        "amountUSD": 1112.64
+      },
+      {
+        "id": "business-long-0130",
+        "kind": "received",
+        "counterparty": "Northwind Ltd",
+        "date": "2026-01-24T22:41:00Z",
+        "amountUSD": 1974.66
+      },
+      {
+        "id": "business-long-0131",
+        "kind": "received",
+        "address": "bc1quclfeud47q3u00m0mt702edzkaeu8ac7275czx",
+        "date": "2026-01-24T00:57:00Z",
+        "amountUSD": 1846.75
+      },
+      {
+        "id": "business-long-0132",
+        "kind": "sent",
+        "counterparty": "Alder & Finch",
+        "date": "2026-01-23T18:16:00Z",
+        "amountUSD": 448.9
+      },
+      {
+        "id": "business-long-0133",
+        "kind": "received",
+        "counterparty": "Marcus Webb",
+        "date": "2026-01-22T23:54:00Z",
+        "amountUSD": 1893.52
+      },
+      {
+        "id": "business-long-0134",
+        "kind": "received",
+        "counterparty": "Cobalt Print",
+        "date": "2026-01-21T07:50:00Z",
+        "amountUSD": 78.25
+      },
+      {
+        "id": "business-long-0135",
+        "kind": "received",
+        "counterparty": "Acme Hosting",
+        "date": "2026-01-20T13:54:00Z",
+        "amountUSD": 1330.13
+      },
+      {
+        "id": "business-long-0136",
+        "kind": "sent",
+        "counterparty": "Studio Rent",
+        "date": "2026-01-19T19:39:00Z",
+        "amountUSD": 958.08
+      },
+      {
+        "id": "business-long-0137",
+        "kind": "received",
+        "counterparty": "Harbor Coffee",
+        "date": "2026-01-18T11:20:00Z",
+        "amountUSD": 2939.03
+      },
+      {
+        "id": "business-long-0138",
+        "kind": "received",
+        "counterparty": "Lena Fischer",
+        "date": "2026-01-18T04:05:00Z",
+        "amountUSD": 1252.21
+      },
+      {
+        "id": "business-long-0139",
+        "kind": "received",
+        "counterparty": "Lena Fischer",
+        "date": "2026-01-16T23:09:00Z",
+        "amountUSD": 280.65
+      },
+      {
+        "id": "business-long-0140",
+        "kind": "received",
+        "counterparty": "Marcus Webb",
+        "date": "2026-01-16T09:47:00Z",
+        "amountUSD": 1200.16
+      },
+      {
+        "id": "business-long-0141",
+        "kind": "received",
+        "counterparty": "Cobalt Print",
+        "date": "2026-01-15T07:40:00Z",
+        "amountUSD": 1020.92
+      },
+      {
+        "id": "business-long-0142",
+        "kind": "received",
+        "address": "bc1qqhsexlqhv3k2pah96ek9wxhcrqftsfmyfgw9jw",
+        "date": "2026-01-15T00:33:00Z",
+        "amountUSD": 1770.94
+      },
+      {
+        "id": "business-long-0143",
+        "kind": "sent",
+        "counterparty": "Lena Fischer",
+        "date": "2026-01-13T21:59:00Z",
+        "amountUSD": 394.04
+      },
+      {
+        "id": "business-long-0144",
+        "kind": "sent",
+        "counterparty": "Marcus Webb",
+        "date": "2026-01-13T11:16:00Z",
+        "amountUSD": 2213.1
+      },
+      {
+        "id": "business-long-0145",
+        "kind": "sent",
+        "counterparty": "Cobalt Print",
+        "date": "2026-01-12T08:15:00Z",
+        "amountUSD": 2137.9
+      },
+      {
+        "id": "business-long-0146",
+        "kind": "sent",
+        "counterparty": "Northwind Ltd",
+        "date": "2026-01-11T17:26:00Z",
+        "amountUSD": 222.88
+      },
+      {
+        "id": "business-long-0147",
+        "kind": "received",
+        "counterparty": "Marcus Webb",
+        "date": "2026-01-10T14:35:00Z",
+        "amountUSD": 282.06
+      },
+      {
+        "id": "business-long-0148",
+        "kind": "received",
+        "counterparty": "Cobalt Print",
+        "date": "2026-01-09T17:27:00Z",
+        "amountUSD": 2536.2
+      },
+      {
+        "id": "business-long-0149",
+        "kind": "sent",
+        "address": "bc1qd2rqu2xhtq7dl8kg3t3cvemas3mdgzjvq08l34",
+        "date": "2026-01-08T08:38:00Z",
+        "amountUSD": 2922.9
+      },
+      {
+        "id": "business-long-0150",
+        "kind": "received",
+        "counterparty": "Alder & Finch",
+        "date": "2026-01-07T22:36:00Z",
+        "amountUSD": 2253.58
+      },
+      {
+        "id": "business-long-0151",
+        "kind": "received",
+        "address": "bc1qgk6qvwpw4fv9ze3jdchjh4cqqu6em99zyhh0w9",
+        "date": "2026-01-07T14:10:00Z",
+        "amountUSD": 2808.81
+      },
+      {
+        "id": "business-long-0152",
+        "kind": "received",
+        "counterparty": "Studio Rent",
+        "date": "2026-01-06T12:26:00Z",
+        "amountUSD": 1770.91
+      },
+      {
+        "id": "business-long-0153",
+        "kind": "sent",
+        "counterparty": "Studio Rent",
+        "date": "2026-01-05T18:05:00Z",
+        "amountUSD": 2037.53
+      },
+      {
+        "id": "business-long-0154",
+        "kind": "received",
+        "address": "bc1qtf8l0rzf34kme8mw8cnwxrlc530xz6pj7zvzen",
+        "date": "2026-01-05T05:27:00Z",
+        "amountUSD": 44.74
+      },
+      {
+        "id": "business-long-0155",
+        "kind": "received",
+        "counterparty": "Marcus Webb",
+        "date": "2026-01-04T20:46:00Z",
+        "amountUSD": 1966.16
+      },
+      {
+        "id": "business-long-0156",
+        "kind": "sent",
+        "counterparty": "Cobalt Print",
+        "date": "2026-01-04T12:38:00Z",
+        "amountUSD": 2521.94
+      },
+      {
+        "id": "business-long-0157",
+        "kind": "sent",
+        "address": "bc1qc7mnsdqngr9rjh437t4fzvzcm6agc9wt63wyef",
+        "date": "2026-01-03T15:15:00Z",
+        "amountUSD": 2174.39
+      },
+      {
+        "id": "business-long-0158",
+        "kind": "received",
+        "counterparty": "Northwind Ltd",
+        "date": "2026-01-03T12:13:00Z",
+        "amountUSD": 1991.64
+      },
+      {
+        "id": "business-long-0159",
+        "kind": "received",
+        "address": "bc1q5w0dcsl0wqey6nxvat64pmury9mp2egw6arurh",
+        "date": "2026-01-02T00:28:00Z",
+        "amountUSD": 1703.15
+      },
+      {
+        "id": "business-long-0160",
+        "kind": "sent",
+        "counterparty": "Lena Fischer",
+        "date": "2025-12-31T20:12:00Z",
+        "amountUSD": 1653.38
+      },
+      {
+        "id": "business-long-0161",
+        "kind": "received",
+        "counterparty": "Lena Fischer",
+        "date": "2025-12-31T09:58:00Z",
+        "amountUSD": 1601.71
+      },
+      {
+        "id": "business-long-0162",
+        "kind": "received",
+        "counterparty": "Harbor Coffee",
+        "date": "2025-12-30T14:13:00Z",
+        "amountUSD": 695.13
+      },
+      {
+        "id": "business-long-0163",
+        "kind": "sent",
+        "address": "bc1q6u5w987xtcey69r4th4r30fxm89v6e8qcrp0j8",
+        "date": "2025-12-28T22:29:00Z",
+        "amountUSD": 733.11
+      },
+      {
+        "id": "business-long-0164",
+        "kind": "received",
+        "address": "bc1q3q7qn83hjqew2w82z85jdalsajkw02pazy335d",
+        "date": "2025-12-27T10:42:00Z",
+        "amountUSD": 1868.85
+      },
+      {
+        "id": "business-long-0165",
+        "kind": "received",
+        "address": "bc1qwtg5rpfm93fcrxpxsqn0pypg2hx3aaksk5jq93",
+        "date": "2025-12-26T05:49:00Z",
+        "amountUSD": 2746.86
+      },
+      {
+        "id": "business-long-0166",
+        "kind": "sent",
+        "address": "bc1q7rlha5mprhqtp4pnyrhhqa9f0xtwtmc5ammjp5",
+        "date": "2025-12-25T19:54:00Z",
+        "amountUSD": 2765.25
+      },
+      {
+        "id": "business-long-0167",
+        "kind": "sent",
+        "counterparty": "Marcus Webb",
+        "date": "2025-12-24T02:55:00Z",
+        "amountUSD": 1749.83
+      },
+      {
+        "id": "business-long-0168",
+        "kind": "received",
+        "address": "bc1q5zndkj2ckh2f4twel7eh49465p90ek0n2fnn2z",
+        "date": "2025-12-22T18:33:00Z",
+        "amountUSD": 1227.85
+      },
+      {
+        "id": "business-long-0169",
+        "kind": "sent",
+        "address": "bc1q36pztjx02nn4upc62afa6qrvqapgjy3mxkrk9j",
+        "date": "2025-12-21T18:22:00Z",
+        "amountUSD": 46.94
+      },
+      {
+        "id": "business-long-0170",
+        "kind": "received",
+        "counterparty": "Lena Fischer",
+        "date": "2025-12-20T09:16:00Z",
+        "amountUSD": 1214.52
+      },
+      {
+        "id": "business-long-0171",
+        "kind": "sent",
+        "counterparty": "Northwind Ltd",
+        "date": "2025-12-20T00:17:00Z",
+        "amountUSD": 199.3
+      },
+      {
+        "id": "business-long-0172",
+        "kind": "sent",
+        "counterparty": "Alder & Finch",
+        "date": "2025-12-18T13:04:00Z",
+        "amountUSD": 2218.04
+      },
+      {
+        "id": "business-long-0173",
+        "kind": "sent",
+        "counterparty": "Alder & Finch",
+        "date": "2025-12-17T22:09:00Z",
+        "amountUSD": 2338.75
+      },
+      {
+        "id": "business-long-0174",
+        "kind": "received",
+        "counterparty": "Alder & Finch",
+        "date": "2025-12-17T03:41:00Z",
+        "amountUSD": 2705.07
+      },
+      {
+        "id": "business-long-0175",
+        "kind": "sent",
+        "counterparty": "Acme Hosting",
+        "date": "2025-12-16T00:12:00Z",
+        "amountUSD": 341.26
+      },
+      {
+        "id": "business-long-0176",
+        "kind": "received",
+        "counterparty": "Alder & Finch",
+        "date": "2025-12-15T21:08:00Z",
+        "amountUSD": 198.76
+      },
+      {
+        "id": "business-long-0177",
+        "kind": "received",
+        "address": "bc1qsg2j2jvhgqfnvkmzfcyk9ml6p0zhcnwf4fr3wd",
+        "date": "2025-12-14T05:44:00Z",
+        "amountUSD": 1315.73
+      },
+      {
+        "id": "business-long-0178",
+        "kind": "received",
+        "counterparty": "Northwind Ltd",
+        "date": "2025-12-13T17:45:00Z",
+        "amountUSD": 472.75
+      },
+      {
+        "id": "business-long-0179",
+        "kind": "received",
+        "counterparty": "Alder & Finch",
+        "date": "2025-12-13T14:37:00Z",
+        "amountUSD": 310.69
+      },
+      {
+        "id": "business-long-0180",
+        "kind": "received",
+        "counterparty": "Alder & Finch",
+        "date": "2025-12-13T01:08:00Z",
+        "amountUSD": 1933.64
+      },
+      {
+        "id": "business-long-0181",
+        "kind": "received",
+        "address": "bc1q3he039gv724n588z9v0dga8qz5qfg5kd0jk53e",
+        "date": "2025-12-11T20:12:00Z",
+        "amountUSD": 1536.08
+      },
+      {
+        "id": "business-long-0182",
+        "kind": "received",
+        "counterparty": "Alder & Finch",
+        "date": "2025-12-10T14:22:00Z",
+        "amountUSD": 2070.67
+      },
+      {
+        "id": "business-long-0183",
+        "kind": "received",
+        "counterparty": "Cobalt Print",
+        "date": "2025-12-09T05:48:00Z",
+        "amountUSD": 2947.44
+      },
+      {
+        "id": "business-long-0184",
+        "kind": "received",
+        "counterparty": "Cobalt Print",
+        "date": "2025-12-08T09:23:00Z",
+        "amountUSD": 1161.27
+      },
+      {
+        "id": "business-long-0185",
+        "kind": "received",
+        "address": "bc1qa0hjshe8634tnwnx0yypshsq5tkn5gjjyqyga5",
+        "date": "2025-12-07T20:59:00Z",
+        "amountUSD": 2783.44
+      },
+      {
+        "id": "business-long-0186",
+        "kind": "sent",
+        "counterparty": "Alder & Finch",
+        "date": "2025-12-06T08:36:00Z",
+        "amountUSD": 731.15
+      },
+      {
+        "id": "business-long-0187",
+        "kind": "received",
+        "counterparty": "Acme Hosting",
+        "date": "2025-12-05T18:27:00Z",
+        "amountUSD": 979.45
+      },
+      {
+        "id": "business-long-0188",
+        "kind": "received",
+        "counterparty": "Studio Rent",
+        "date": "2025-12-04T15:34:00Z",
+        "amountUSD": 2113.81
+      },
+      {
+        "id": "business-long-0189",
+        "kind": "received",
+        "counterparty": "Marcus Webb",
+        "date": "2025-12-03T12:28:00Z",
+        "amountUSD": 1369.36
+      },
+      {
+        "id": "business-long-0190",
+        "kind": "received",
+        "counterparty": "Harbor Coffee",
+        "date": "2025-12-03T04:11:00Z",
+        "amountUSD": 2091.15
+      },
+      {
+        "id": "business-long-0191",
+        "kind": "received",
+        "address": "bc1qda09rzhrpsj2e0j4dmknjhjw6z6e9vlr3wsr3l",
+        "date": "2025-12-01T20:31:00Z",
+        "amountUSD": 2909.95
+      },
+      {
+        "id": "business-long-0192",
+        "kind": "received",
+        "counterparty": "Cobalt Print",
+        "date": "2025-11-30T13:50:00Z",
+        "amountUSD": 2552.1
+      },
+      {
+        "id": "business-long-0193",
+        "kind": "sent",
+        "address": "bc1qr5fp56wstuz27xxvuyd5wtz90get3lpsx86g50",
+        "date": "2025-11-30T01:51:00Z",
+        "amountUSD": 323.09
+      },
+      {
+        "id": "business-long-0194",
+        "kind": "sent",
+        "counterparty": "Acme Hosting",
+        "date": "2025-11-29T16:57:00Z",
+        "amountUSD": 2475.5
+      },
+      {
+        "id": "business-long-0195",
+        "kind": "received",
+        "counterparty": "Acme Hosting",
+        "date": "2025-11-29T01:12:00Z",
+        "amountUSD": 1660.12
+      },
+      {
+        "id": "business-long-0196",
+        "kind": "sent",
+        "address": "bc1q4anpe0dkj6nsjmtu4mmhsvjme94frxzarpex4n",
+        "date": "2025-11-27T19:19:00Z",
+        "amountUSD": 45.36
+      },
+      {
+        "id": "business-long-0197",
+        "kind": "received",
+        "counterparty": "Lena Fischer",
+        "date": "2025-11-27T11:53:00Z",
+        "amountUSD": 2392.34
+      },
+      {
+        "id": "business-long-0198",
+        "kind": "sent",
+        "address": "bc1qxtwff4dv8495zd0czglfcaf7x7e64ugjwva493",
+        "date": "2025-11-26T14:41:00Z",
+        "amountUSD": 497.23
+      },
+      {
+        "id": "business-long-0199",
+        "kind": "sent",
+        "address": "bc1qnamjnfagt3nsalg6exadvpt83q8f5lzq2z6ezk",
+        "date": "2025-11-25T07:23:00Z",
+        "amountUSD": 2594.7
+      },
+      {
+        "id": "business-long-0200",
+        "kind": "sent",
+        "counterparty": "Harbor Coffee",
+        "date": "2025-11-23T14:49:00Z",
+        "amountUSD": 828.1
+      },
+      {
+        "id": "business-long-0201",
+        "kind": "received",
+        "counterparty": "Northwind Ltd",
+        "date": "2025-11-22T21:12:00Z",
+        "amountUSD": 2902.72
+      },
+      {
+        "id": "business-long-0202",
+        "kind": "sent",
+        "counterparty": "Acme Hosting",
+        "date": "2025-11-21T20:00:00Z",
+        "amountUSD": 532.5
+      },
+      {
+        "id": "business-long-0203",
+        "kind": "received",
+        "counterparty": "Alder & Finch",
+        "date": "2025-11-20T18:32:00Z",
+        "amountUSD": 552.99
+      },
+      {
+        "id": "business-long-0204",
+        "kind": "sent",
+        "address": "bc1qx78ctx3337u9uq5rcrc6p0ymaj77h8azk8nxhc",
+        "date": "2025-11-19T19:41:00Z",
+        "amountUSD": 1713.75
+      },
+      {
+        "id": "business-long-0205",
+        "kind": "received",
+        "counterparty": "Lena Fischer",
+        "date": "2025-11-19T14:09:00Z",
+        "amountUSD": 864.78
+      },
+      {
+        "id": "business-long-0206",
+        "kind": "sent",
+        "address": "bc1qh7074zfg6caj2vt8l86fgh4h5p73fdmp6xd0nu",
+        "date": "2025-11-17T23:56:00Z",
+        "amountUSD": 2364.08
+      },
+      {
+        "id": "business-long-0207",
+        "kind": "sent",
+        "counterparty": "Studio Rent",
+        "date": "2025-11-17T18:51:00Z",
+        "amountUSD": 470.68
+      },
+      {
+        "id": "business-long-0208",
+        "kind": "sent",
+        "counterparty": "Lena Fischer",
+        "date": "2025-11-16T17:02:00Z",
+        "amountUSD": 2064.39
+      },
+      {
+        "id": "business-long-0209",
+        "kind": "received",
+        "counterparty": "Alder & Finch",
+        "date": "2025-11-16T10:02:00Z",
+        "amountUSD": 2726.13
+      },
+      {
+        "id": "business-long-0210",
+        "kind": "sent",
+        "address": "bc1qu6qczz9jm4xcvsm85jghexhz4ttpst6gpvm0mz",
+        "date": "2025-11-16T02:50:00Z",
+        "amountUSD": 1819.41
+      },
+      {
+        "id": "business-long-0211",
+        "kind": "received",
+        "counterparty": "Marcus Webb",
+        "date": "2025-11-15T15:54:00Z",
+        "amountUSD": 1383.3
+      },
+      {
+        "id": "business-long-0212",
+        "kind": "sent",
+        "counterparty": "Cobalt Print",
+        "date": "2025-11-14T15:20:00Z",
+        "amountUSD": 2536.72
+      },
+      {
+        "id": "business-long-0213",
+        "kind": "received",
+        "counterparty": "Marcus Webb",
+        "date": "2025-11-14T10:02:00Z",
+        "amountUSD": 578.12
+      },
+      {
+        "id": "business-long-0214",
+        "kind": "sent",
+        "counterparty": "Acme Hosting",
+        "date": "2025-11-13T02:36:00Z",
+        "amountUSD": 1139.43
+      },
+      {
+        "id": "business-long-0215",
+        "kind": "received",
+        "counterparty": "Studio Rent",
+        "date": "2025-11-12T12:12:00Z",
+        "amountUSD": 1099.87
+      },
+      {
+        "id": "business-long-0216",
+        "kind": "received",
+        "counterparty": "Alder & Finch",
+        "date": "2025-11-11T18:50:00Z",
+        "amountUSD": 2868.24
+      },
+      {
+        "id": "business-long-0217",
+        "kind": "sent",
+        "address": "bc1qct00d7hxjq7s9ju5pwklrms4zzr248swmax3ny",
+        "date": "2025-11-10T07:00:00Z",
+        "amountUSD": 428.24
+      },
+      {
+        "id": "business-long-0218",
+        "kind": "sent",
+        "counterparty": "Acme Hosting",
+        "date": "2025-11-09T10:51:00Z",
+        "amountUSD": 2993.16
+      },
+      {
+        "id": "business-long-0219",
+        "kind": "received",
+        "counterparty": "Lena Fischer",
+        "date": "2025-11-08T20:04:00Z",
+        "amountUSD": 887.69
+      },
+      {
+        "id": "business-long-0220",
+        "kind": "received",
+        "counterparty": "Cobalt Print",
+        "date": "2025-11-07T07:03:00Z",
+        "amountUSD": 1953.42
+      },
+      {
+        "id": "business-long-0221",
+        "kind": "received",
+        "counterparty": "Marcus Webb",
+        "date": "2025-11-06T03:32:00Z",
+        "amountUSD": 986.12
+      },
+      {
+        "id": "business-long-0222",
+        "kind": "sent",
+        "address": "bc1qq9e4cmcm4msrdkmyenwt7jrtnsyk8fwucn3aky",
+        "date": "2025-11-04T12:01:00Z",
+        "amountUSD": 1990.85
+      },
+      {
+        "id": "business-long-0223",
+        "kind": "sent",
+        "counterparty": "Alder & Finch",
+        "date": "2025-11-03T06:13:00Z",
+        "amountUSD": 2157.56
+      },
+      {
+        "id": "business-long-0224",
+        "kind": "received",
+        "address": "bc1q8jw03mqrjh57u8mcd8ttpttzpqdaul9fp5u50h",
+        "date": "2025-11-02T01:40:00Z",
+        "amountUSD": 1741.91
+      },
+      {
+        "id": "business-long-0225",
+        "kind": "received",
+        "address": "bc1q9agh8l3sl9sk5kfgm7r6r258nf0x9wk4w33x8y",
+        "date": "2025-10-31T21:27:00Z",
+        "amountUSD": 688.92
+      },
+      {
+        "id": "business-long-0226",
+        "kind": "sent",
+        "counterparty": "Lena Fischer",
+        "date": "2025-10-30T21:06:00Z",
+        "amountUSD": 859.49
+      },
+      {
+        "id": "business-long-0227",
+        "kind": "sent",
+        "counterparty": "Studio Rent",
+        "date": "2025-10-29T05:32:00Z",
+        "amountUSD": 104.55
+      },
+      {
+        "id": "business-long-0228",
+        "kind": "received",
+        "counterparty": "Marcus Webb",
+        "date": "2025-10-27T18:15:00Z",
+        "amountUSD": 2179.1
+      },
+      {
+        "id": "business-long-0229",
+        "kind": "received",
+        "counterparty": "Cobalt Print",
+        "date": "2025-10-26T02:08:00Z",
+        "amountUSD": 694.32
+      },
+      {
+        "id": "business-long-0230",
+        "kind": "received",
+        "address": "bc1qpj5y9vxxepe8tcle52weejel225qfu0jqcnqm7",
+        "date": "2025-10-25T19:17:00Z",
+        "amountUSD": 151.84
+      },
+      {
+        "id": "business-long-0231",
+        "kind": "received",
+        "counterparty": "Acme Hosting",
+        "date": "2025-10-25T04:33:00Z",
+        "amountUSD": 2417.36
+      },
+      {
+        "id": "business-long-0232",
+        "kind": "sent",
+        "counterparty": "Studio Rent",
+        "date": "2025-10-23T19:44:00Z",
+        "amountUSD": 1104.35
+      },
+      {
+        "id": "business-long-0233",
+        "kind": "sent",
+        "address": "bc1qny97jsfqj2ekvscv9908fs206x3f5npxzf0hfq",
+        "date": "2025-10-22T10:13:00Z",
+        "amountUSD": 1160.18
+      },
+      {
+        "id": "business-long-0234",
+        "kind": "sent",
+        "address": "bc1qwxw54ycthyya8zs5hg0tg3h7e03x4thg3uj3ax",
+        "date": "2025-10-22T01:07:00Z",
+        "amountUSD": 74.3
+      },
+      {
+        "id": "business-long-0235",
+        "kind": "sent",
+        "counterparty": "Studio Rent",
+        "date": "2025-10-21T15:19:00Z",
+        "amountUSD": 1855.38
+      },
+      {
+        "id": "business-long-0236",
+        "kind": "received",
+        "address": "bc1q052654lxt0f2dxf8fv86q76h76rkmmlazpe065",
+        "date": "2025-10-20T16:13:00Z",
+        "amountUSD": 149.78
+      },
+      {
+        "id": "business-long-0237",
+        "kind": "received",
+        "counterparty": "Cobalt Print",
+        "date": "2025-10-19T23:40:00Z",
+        "amountUSD": 2772.9
+      },
+      {
+        "id": "business-long-0238",
+        "kind": "sent",
+        "address": "bc1q62429v4dlwj9jmq2ns7cwcynkh0u2pgqp0hp6c",
+        "date": "2025-10-18T07:59:00Z",
+        "amountUSD": 332.47
+      },
+      {
+        "id": "business-long-0239",
+        "kind": "received",
+        "counterparty": "Northwind Ltd",
+        "date": "2025-10-17T08:32:00Z",
+        "amountUSD": 2897.62
+      },
+      {
+        "id": "business-long-0240",
+        "kind": "sent",
+        "counterparty": "Lena Fischer",
+        "date": "2025-10-16T19:19:00Z",
+        "amountUSD": 2815.07
+      },
+      {
+        "id": "business-long-0241",
+        "kind": "sent",
+        "counterparty": "Lena Fischer",
+        "date": "2025-10-15T13:20:00Z",
+        "amountUSD": 876.42
+      },
+      {
+        "id": "business-long-0242",
+        "kind": "received",
+        "counterparty": "Northwind Ltd",
+        "date": "2025-10-15T09:35:00Z",
+        "amountUSD": 2969.31
+      },
+      {
+        "id": "business-long-0243",
+        "kind": "received",
+        "counterparty": "Studio Rent",
+        "date": "2025-10-14T18:56:00Z",
+        "amountUSD": 2078.1
+      },
+      {
+        "id": "business-long-0244",
+        "kind": "received",
+        "counterparty": "Marcus Webb",
+        "date": "2025-10-13T21:08:00Z",
+        "amountUSD": 2882.56
+      },
+      {
+        "id": "business-long-0245",
+        "kind": "sent",
+        "counterparty": "Studio Rent",
+        "date": "2025-10-13T12:24:00Z",
+        "amountUSD": 1975.23
+      },
+      {
+        "id": "business-long-0246",
+        "kind": "received",
+        "counterparty": "Northwind Ltd",
+        "date": "2025-10-13T04:40:00Z",
+        "amountUSD": 2194.2
+      },
+      {
+        "id": "business-long-0247",
+        "kind": "sent",
+        "counterparty": "Studio Rent",
+        "date": "2025-10-11T15:40:00Z",
+        "amountUSD": 1680.75
+      },
+      {
+        "id": "business-long-0248",
+        "kind": "received",
+        "address": "bc1qwd7jmtudw7xpnf2sg7fqpk0e56cmjd3ay74sj6",
+        "date": "2025-10-10T04:59:00Z",
+        "amountUSD": 1717.46
+      },
+      {
+        "id": "business-long-0249",
+        "kind": "sent",
+        "counterparty": "Marcus Webb",
+        "date": "2025-10-09T11:56:00Z",
+        "amountUSD": 2560.6
+      },
+      {
+        "id": "business-long-0250",
+        "kind": "received",
+        "counterparty": "Studio Rent",
+        "date": "2025-10-08T23:57:00Z",
+        "amountUSD": 432.31
+      },
+      {
+        "id": "business-long-0251",
+        "kind": "received",
+        "counterparty": "Northwind Ltd",
+        "date": "2025-10-08T04:34:00Z",
+        "amountUSD": 2619.78
+      },
+      {
+        "id": "business-long-0252",
+        "kind": "received",
+        "address": "bc1q2gegsrhyj047srhl2ywz88xz6t8zydgvw48e5k",
+        "date": "2025-10-07T15:16:00Z",
+        "amountUSD": 1096.2
+      },
+      {
+        "id": "business-long-0253",
+        "kind": "received",
+        "counterparty": "Northwind Ltd",
+        "date": "2025-10-06T06:01:00Z",
+        "amountUSD": 1537.76
+      },
+      {
+        "id": "business-long-0254",
+        "kind": "sent",
+        "counterparty": "Cobalt Print",
+        "date": "2025-10-04T20:14:00Z",
+        "amountUSD": 347.94
+      },
+      {
+        "id": "business-long-0255",
+        "kind": "sent",
+        "counterparty": "Studio Rent",
+        "date": "2025-10-03T13:41:00Z",
+        "amountUSD": 1541.24
+      },
+      {
+        "id": "business-long-0256",
+        "kind": "sent",
+        "counterparty": "Marcus Webb",
+        "date": "2025-10-02T14:28:00Z",
+        "amountUSD": 1416.07
+      },
+      {
+        "id": "business-long-0257",
+        "kind": "sent",
+        "counterparty": "Harbor Coffee",
+        "date": "2025-10-01T05:38:00Z",
+        "amountUSD": 1900.37
+      },
+      {
+        "id": "business-long-0258",
+        "kind": "received",
+        "counterparty": "Alder & Finch",
+        "date": "2025-09-30T20:25:00Z",
+        "amountUSD": 223.07
+      },
+      {
+        "id": "business-long-0259",
+        "kind": "received",
+        "counterparty": "Acme Hosting",
+        "date": "2025-09-29T10:55:00Z",
+        "amountUSD": 1890.09
+      },
+      {
+        "id": "business-long-0260",
+        "kind": "sent",
+        "counterparty": "Acme Hosting",
+        "date": "2025-09-27T22:58:00Z",
+        "amountUSD": 1620.64
+      },
+      {
+        "id": "business-long-0261",
+        "kind": "received",
+        "counterparty": "Studio Rent",
+        "date": "2025-09-27T05:09:00Z",
+        "amountUSD": 1960.39
+      },
+      {
+        "id": "business-long-0262",
+        "kind": "received",
+        "address": "bc1qrdg2x6wf3lw9emne5t2c0ryg5yrzffeyemxkgn",
+        "date": "2025-09-26T16:45:00Z",
+        "amountUSD": 114.67
+      },
+      {
+        "id": "business-long-0263",
+        "kind": "received",
+        "counterparty": "Acme Hosting",
+        "date": "2025-09-26T02:24:00Z",
+        "amountUSD": 1714.39
+      },
+      {
+        "id": "business-long-0264",
+        "kind": "sent",
+        "counterparty": "Marcus Webb",
+        "date": "2025-09-25T13:09:00Z",
+        "amountUSD": 1827.82
+      },
+      {
+        "id": "business-long-0265",
+        "kind": "received",
+        "counterparty": "Lena Fischer",
+        "date": "2025-09-24T03:34:00Z",
+        "amountUSD": 1695.07
+      },
+      {
+        "id": "business-long-0266",
+        "kind": "sent",
+        "address": "bc1q9n4cgvc6wujgaku74v72l5ld9u5sm8whzrev5j",
+        "date": "2025-09-23T07:08:00Z",
+        "amountUSD": 1719.54
+      },
+      {
+        "id": "business-long-0267",
+        "kind": "received",
+        "counterparty": "Cobalt Print",
+        "date": "2025-09-22T16:13:00Z",
+        "amountUSD": 1111.48
+      },
+      {
+        "id": "business-long-0268",
+        "kind": "sent",
+        "address": "bc1q4yfn0wypdxngv6fut9grrszr9gfk839tu5yxpq",
+        "date": "2025-09-21T03:57:00Z",
+        "amountUSD": 1048.41
+      },
+      {
+        "id": "business-long-0269",
+        "kind": "sent",
+        "address": "bc1q2ctr8lfhermjc5x3e0uk250d6h0dgdjh22866e",
+        "date": "2025-09-19T21:37:00Z",
+        "amountUSD": 462.88
+      },
+      {
+        "id": "business-long-0270",
+        "kind": "received",
+        "counterparty": "Cobalt Print",
+        "date": "2025-09-18T21:33:00Z",
+        "amountUSD": 2247.62
+      },
+      {
+        "id": "business-long-0271",
+        "kind": "sent",
+        "address": "bc1qjcj654j9ppzae4avsl2gm5y75aewxg6yv90ef7",
+        "date": "2025-09-18T02:12:00Z",
+        "amountUSD": 2523.03
+      },
+      {
+        "id": "business-long-0272",
+        "kind": "received",
+        "counterparty": "Alder & Finch",
+        "date": "2025-09-16T17:57:00Z",
+        "amountUSD": 2178.8
+      },
+      {
+        "id": "business-long-0273",
+        "kind": "sent",
+        "counterparty": "Marcus Webb",
+        "date": "2025-09-16T13:43:00Z",
+        "amountUSD": 650.16
+      },
+      {
+        "id": "business-long-0274",
+        "kind": "sent",
+        "address": "bc1qfmj9c4gxpmtnm4n6l4nhadhx2en8rym575svy5",
+        "date": "2025-09-15T05:04:00Z",
+        "amountUSD": 772.75
+      },
+      {
+        "id": "business-long-0275",
+        "kind": "received",
+        "counterparty": "Harbor Coffee",
+        "date": "2025-09-13T17:50:00Z",
+        "amountUSD": 2815.42
+      },
+      {
+        "id": "business-long-0276",
+        "kind": "received",
+        "counterparty": "Alder & Finch",
+        "date": "2025-09-12T12:01:00Z",
+        "amountUSD": 1863.86
+      },
+      {
+        "id": "business-long-0277",
+        "kind": "received",
+        "counterparty": "Marcus Webb",
+        "date": "2025-09-12T02:12:00Z",
+        "amountUSD": 416.49
+      },
+      {
+        "id": "business-long-0278",
+        "kind": "sent",
+        "counterparty": "Acme Hosting",
+        "date": "2025-09-10T12:04:00Z",
+        "amountUSD": 913.93
+      },
+      {
+        "id": "business-long-0279",
+        "kind": "received",
+        "counterparty": "Northwind Ltd",
+        "date": "2025-09-10T04:10:00Z",
+        "amountUSD": 451.59
+      },
+      {
+        "id": "business-long-0280",
+        "kind": "sent",
+        "counterparty": "Studio Rent",
+        "date": "2025-09-09T18:25:00Z",
+        "amountUSD": 1599.48
+      },
+      {
+        "id": "business-long-0281",
+        "kind": "sent",
+        "address": "bc1quchdsvpr8hx86jsygdlxte9ez7ph2jyanndpeu",
+        "date": "2025-09-09T11:05:00Z",
+        "amountUSD": 188.02
+      },
+      {
+        "id": "business-long-0282",
+        "kind": "sent",
+        "counterparty": "Acme Hosting",
+        "date": "2025-09-09T07:10:00Z",
+        "amountUSD": 2366.62
+      },
+      {
+        "id": "business-long-0283",
+        "kind": "sent",
+        "address": "bc1qngnkrmrqtsl8g0uh4camjnsvm9hp4qdn94xpyx",
+        "date": "2025-09-08T11:32:00Z",
+        "amountUSD": 2351.06
+      },
+      {
+        "id": "business-long-0284",
+        "kind": "received",
+        "counterparty": "Northwind Ltd",
+        "date": "2025-09-07T18:46:00Z",
+        "amountUSD": 319.18
+      },
+      {
+        "id": "business-long-0285",
+        "kind": "sent",
+        "address": "bc1q2gr55z4extmysmynqmq75ywu0gffrr83xv29v6",
+        "date": "2025-09-06T18:50:00Z",
+        "amountUSD": 567.75
+      },
+      {
+        "id": "business-long-0286",
+        "kind": "received",
+        "counterparty": "Acme Hosting",
+        "date": "2025-09-05T20:58:00Z",
+        "amountUSD": 672.64
+      },
+      {
+        "id": "business-long-0287",
+        "kind": "received",
+        "counterparty": "Northwind Ltd",
+        "date": "2025-09-04T14:48:00Z",
+        "amountUSD": 2790.71
+      },
+      {
+        "id": "business-long-0288",
+        "kind": "received",
+        "address": "bc1qdz0ascd28r44f2fxafaaw2v9jkgufx460pchjg",
+        "date": "2025-09-03T23:28:00Z",
+        "amountUSD": 1559.71
+      },
+      {
+        "id": "business-long-0289",
+        "kind": "sent",
+        "address": "bc1qe8xfkv4z0w65uanxcfpuhegcuqvmmcfw6aen8l",
+        "date": "2025-09-03T09:14:00Z",
+        "amountUSD": 567.12
+      },
+      {
+        "id": "business-long-0290",
+        "kind": "received",
+        "address": "bc1qzykyeyacg5qs5t7qvpqtax03yqtvmc0artngpc",
+        "date": "2025-09-01T23:21:00Z",
+        "amountUSD": 1657.18
+      },
+      {
+        "id": "business-long-0291",
+        "kind": "sent",
+        "counterparty": "Studio Rent",
+        "date": "2025-08-31T18:40:00Z",
+        "amountUSD": 2694.63
+      },
+      {
+        "id": "business-long-0292",
+        "kind": "received",
+        "address": "bc1qwzkr2qny8pjsj2rs5r0kplzcs25ef49amgg4vj",
+        "date": "2025-08-31T14:01:00Z",
+        "amountUSD": 383.56
+      },
+      {
+        "id": "business-long-0293",
+        "kind": "sent",
+        "address": "bc1qave3zsv6d9m364c832nc8xc7deqer8vntujwgy",
+        "date": "2025-08-31T04:52:00Z",
+        "amountUSD": 2924.34
+      },
+      {
+        "id": "business-long-0294",
+        "kind": "sent",
+        "address": "bc1qq4w3w0ww2pta4azdsc00ruesupycnsekf0nnjp",
+        "date": "2025-08-30T14:42:00Z",
+        "amountUSD": 492.19
+      },
+      {
+        "id": "business-long-0295",
+        "kind": "received",
+        "address": "bc1q6z3av6ulv0697sk8vwj6wr73zmf5jkrfvkxnty",
+        "date": "2025-08-29T01:11:00Z",
+        "amountUSD": 2875.74
+      },
+      {
+        "id": "business-long-0296",
+        "kind": "sent",
+        "address": "bc1ql49qshj3wy2663fxy6lpd98djpccgygjj4gcm5",
+        "date": "2025-08-28T19:24:00Z",
+        "amountUSD": 1899.83
+      },
+      {
+        "id": "business-long-0297",
+        "kind": "received",
+        "counterparty": "Cobalt Print",
+        "date": "2025-08-27T05:45:00Z",
+        "amountUSD": 2742.97
+      },
+      {
+        "id": "business-long-0298",
+        "kind": "sent",
+        "address": "bc1qgxyejc8ntc9yyzkr7zpcp7rs89zlpsdn2nfx8l",
+        "date": "2025-08-26T06:02:00Z",
+        "amountUSD": 1376.64
+      },
+      {
+        "id": "business-long-0299",
+        "kind": "received",
+        "counterparty": "Lena Fischer",
+        "date": "2025-08-25T03:26:00Z",
+        "amountUSD": 1638.84
+      },
+      {
+        "id": "business-long-0300",
+        "kind": "sent",
+        "counterparty": "Marcus Webb",
+        "date": "2025-08-24T13:03:00Z",
+        "amountUSD": 893.36
+      },
+      {
+        "id": "business-long-0301",
+        "kind": "sent",
+        "counterparty": "Lena Fischer",
+        "date": "2025-08-23T18:18:00Z",
+        "amountUSD": 1668.42
+      },
+      {
+        "id": "business-long-0302",
+        "kind": "sent",
+        "address": "bc1qh8l7e0k4v6kn0uqd0edg7f8knst25v8kavr224",
+        "date": "2025-08-23T01:46:00Z",
+        "amountUSD": 2980.87
+      },
+      {
+        "id": "business-long-0303",
+        "kind": "received",
+        "counterparty": "Alder & Finch",
+        "date": "2025-08-21T12:05:00Z",
+        "amountUSD": 1662.77
+      },
+      {
+        "id": "business-long-0304",
+        "kind": "received",
+        "counterparty": "Studio Rent",
+        "date": "2025-08-20T10:07:00Z",
+        "amountUSD": 504.46
+      },
+      {
+        "id": "business-long-0305",
+        "kind": "sent",
+        "counterparty": "Northwind Ltd",
+        "date": "2025-08-19T21:58:00Z",
+        "amountUSD": 496.91
+      },
+      {
+        "id": "business-long-0306",
+        "kind": "sent",
+        "counterparty": "Cobalt Print",
+        "date": "2025-08-18T10:22:00Z",
+        "amountUSD": 1400.72
+      },
+      {
+        "id": "business-long-0307",
+        "kind": "sent",
+        "counterparty": "Studio Rent",
+        "date": "2025-08-18T06:36:00Z",
+        "amountUSD": 725.53
+      },
+      {
+        "id": "business-long-0308",
+        "kind": "received",
+        "counterparty": "Northwind Ltd",
+        "date": "2025-08-18T03:21:00Z",
+        "amountUSD": 2507.8
+      },
+      {
+        "id": "business-long-0309",
+        "kind": "received",
+        "counterparty": "Acme Hosting",
+        "date": "2025-08-16T10:57:00Z",
+        "amountUSD": 682.51
+      },
+      {
+        "id": "business-long-0310",
+        "kind": "sent",
+        "address": "bc1qde5j6p6p6vm5whadmvn7vc3z8c4l3p47etcgfv",
+        "date": "2025-08-16T04:29:00Z",
+        "amountUSD": 791.7
+      },
+      {
+        "id": "business-long-0311",
+        "kind": "sent",
+        "address": "bc1q0gt7eu6lrphkpg3tuv5a654ej7szje7zwl5y9a",
+        "date": "2025-08-14T20:24:00Z",
+        "amountUSD": 219.99
+      },
+      {
+        "id": "business-long-0312",
+        "kind": "sent",
+        "counterparty": "Acme Hosting",
+        "date": "2025-08-13T14:16:00Z",
+        "amountUSD": 2372.53
+      },
+      {
+        "id": "business-long-0313",
+        "kind": "received",
+        "counterparty": "Lena Fischer",
+        "date": "2025-08-13T07:09:00Z",
+        "amountUSD": 1757.34
+      },
+      {
+        "id": "business-long-0314",
+        "kind": "sent",
+        "counterparty": "Alder & Finch",
+        "date": "2025-08-12T10:47:00Z",
+        "amountUSD": 1231.81
+      },
+      {
+        "id": "business-long-0315",
+        "kind": "received",
+        "counterparty": "Acme Hosting",
+        "date": "2025-08-11T14:37:00Z",
+        "amountUSD": 413.43
+      },
+      {
+        "id": "business-long-0316",
+        "kind": "received",
+        "address": "bc1qaj88s6g0a3q6mnwemfyp9rqgk92uvd3lk8wryh",
+        "date": "2025-08-10T00:51:00Z",
+        "amountUSD": 2119.03
+      },
+      {
+        "id": "business-long-0317",
+        "kind": "received",
+        "counterparty": "Marcus Webb",
+        "date": "2025-08-08T13:17:00Z",
+        "amountUSD": 1218.04
+      },
+      {
+        "id": "business-long-0318",
+        "kind": "received",
+        "counterparty": "Lena Fischer",
+        "date": "2025-08-08T07:25:00Z",
+        "amountUSD": 2193.25
+      },
+      {
+        "id": "business-long-0319",
+        "kind": "received",
+        "counterparty": "Northwind Ltd",
+        "date": "2025-08-07T05:40:00Z",
+        "amountUSD": 2269.04
+      },
+      {
+        "id": "business-long-0320",
+        "kind": "sent",
+        "address": "bc1qvjr2k4pru3vmgppy7dz7rekz39puwluanadcqk",
+        "date": "2025-08-06T12:48:00Z",
+        "amountUSD": 200.79
+      },
+      {
+        "id": "business-long-0321",
+        "kind": "sent",
+        "address": "bc1q4vvear88kwtj2tsds0r8np93ef2gl7ehgyn83n",
+        "date": "2025-08-05T18:27:00Z",
+        "amountUSD": 1557.76
+      },
+      {
+        "id": "business-long-0322",
+        "kind": "received",
+        "counterparty": "Lena Fischer",
+        "date": "2025-08-05T09:55:00Z",
+        "amountUSD": 1332.71
+      },
+      {
+        "id": "business-long-0323",
+        "kind": "received",
+        "counterparty": "Lena Fischer",
+        "date": "2025-08-04T03:57:00Z",
+        "amountUSD": 365.69
+      },
+      {
+        "id": "business-long-0324",
+        "kind": "received",
+        "counterparty": "Lena Fischer",
+        "date": "2025-08-02T23:42:00Z",
+        "amountUSD": 1144.08
+      },
+      {
+        "id": "business-long-0325",
+        "kind": "received",
+        "counterparty": "Harbor Coffee",
+        "date": "2025-08-02T18:09:00Z",
+        "amountUSD": 1414.05
+      },
+      {
+        "id": "business-long-0326",
+        "kind": "received",
+        "counterparty": "Studio Rent",
+        "date": "2025-08-02T15:06:00Z",
+        "amountUSD": 2338.22
+      },
+      {
+        "id": "business-long-0327",
+        "kind": "received",
+        "counterparty": "Northwind Ltd",
+        "date": "2025-08-01T05:31:00Z",
+        "amountUSD": 2937.19
+      },
+      {
+        "id": "business-long-0328",
+        "kind": "sent",
+        "counterparty": "Lena Fischer",
+        "date": "2025-07-30T21:35:00Z",
+        "amountUSD": 2085.61
+      },
+      {
+        "id": "business-long-0329",
+        "kind": "sent",
+        "counterparty": "Acme Hosting",
+        "date": "2025-07-30T14:30:00Z",
+        "amountUSD": 1309.11
+      },
+      {
+        "id": "business-long-0330",
+        "kind": "received",
+        "address": "bc1qqrc7z8rlfgsqpkl6r8rn9p8pcu2rgt0cewrtjg",
+        "date": "2025-07-29T03:01:00Z",
+        "amountUSD": 533.48
+      },
+      {
+        "id": "business-long-0331",
+        "kind": "received",
+        "address": "bc1q42sgnt3zyed5ddj9cnl9y89kmmegwn9rzwc476",
+        "date": "2025-07-27T18:51:00Z",
+        "amountUSD": 1843.33
+      },
+      {
+        "id": "business-long-0332",
+        "kind": "sent",
+        "counterparty": "Northwind Ltd",
+        "date": "2025-07-27T13:14:00Z",
+        "amountUSD": 548.04
+      },
+      {
+        "id": "business-long-0333",
+        "kind": "sent",
+        "counterparty": "Lena Fischer",
+        "date": "2025-07-26T01:13:00Z",
+        "amountUSD": 1331.28
+      },
+      {
+        "id": "business-long-0334",
+        "kind": "sent",
+        "address": "bc1qenp29pr55284clkm6fwk04lgm6yasxsxegkkh9",
+        "date": "2025-07-24T16:39:00Z",
+        "amountUSD": 2091.19
+      },
+      {
+        "id": "business-long-0335",
+        "kind": "sent",
+        "counterparty": "Harbor Coffee",
+        "date": "2025-07-23T12:37:00Z",
+        "amountUSD": 2863.08
+      },
+      {
+        "id": "business-long-0336",
+        "kind": "received",
+        "counterparty": "Acme Hosting",
+        "date": "2025-07-22T10:08:00Z",
+        "amountUSD": 1880.08
+      },
+      {
+        "id": "business-long-0337",
+        "kind": "sent",
+        "counterparty": "Harbor Coffee",
+        "date": "2025-07-21T08:43:00Z",
+        "amountUSD": 2201.93
+      },
+      {
+        "id": "business-long-0338",
+        "kind": "sent",
+        "counterparty": "Studio Rent",
+        "date": "2025-07-20T04:33:00Z",
+        "amountUSD": 1426.07
+      },
+      {
+        "id": "business-long-0339",
+        "kind": "sent",
+        "counterparty": "Lena Fischer",
+        "date": "2025-07-18T17:20:00Z",
+        "amountUSD": 1072.82
+      },
+      {
+        "id": "business-long-0340",
+        "kind": "received",
+        "counterparty": "Northwind Ltd",
+        "date": "2025-07-18T08:04:00Z",
+        "amountUSD": 1457.55
+      },
+      {
+        "id": "business-long-0341",
+        "kind": "sent",
+        "counterparty": "Acme Hosting",
+        "date": "2025-07-17T04:27:00Z",
+        "amountUSD": 2619.52
+      },
+      {
+        "id": "business-long-0342",
+        "kind": "sent",
+        "counterparty": "Studio Rent",
+        "date": "2025-07-16T06:11:00Z",
+        "amountUSD": 2108.05
+      },
+      {
+        "id": "business-long-0343",
+        "kind": "sent",
+        "address": "bc1qvxvve7audangvska7decyewz72ew37vfmgdqr7",
+        "date": "2025-07-15T16:53:00Z",
+        "amountUSD": 1450.22
+      },
+      {
+        "id": "business-long-0344",
+        "kind": "sent",
+        "counterparty": "Studio Rent",
+        "date": "2025-07-15T09:12:00Z",
+        "amountUSD": 772.36
+      },
+      {
+        "id": "business-long-0345",
+        "kind": "sent",
+        "counterparty": "Lena Fischer",
+        "date": "2025-07-15T00:09:00Z",
+        "amountUSD": 270.51
+      },
+      {
+        "id": "business-long-0346",
+        "kind": "sent",
+        "counterparty": "Studio Rent",
+        "date": "2025-07-14T04:16:00Z",
+        "amountUSD": 766.1
+      },
+      {
+        "id": "business-long-0347",
+        "kind": "received",
+        "counterparty": "Lena Fischer",
+        "date": "2025-07-13T05:18:00Z",
+        "amountUSD": 2369.7
+      },
+      {
+        "id": "business-long-0348",
+        "kind": "sent",
+        "address": "bc1q8p7wz2gfq3nsutgmu5wvykduuf4fxh86rv00jz",
+        "date": "2025-07-12T00:11:00Z",
+        "amountUSD": 1903.49
+      },
+      {
+        "id": "business-long-0349",
+        "kind": "sent",
+        "address": "bc1qvfat0l2swngp5946l3lmc865m2rdtu88xmzws7",
+        "date": "2025-07-11T08:41:00Z",
+        "amountUSD": 1317.26
+      },
+      {
+        "id": "business-long-0350",
+        "kind": "sent",
+        "counterparty": "Cobalt Print",
+        "date": "2025-07-10T15:17:00Z",
+        "amountUSD": 1191.69
+      },
+      {
+        "id": "business-long-0351",
+        "kind": "sent",
+        "counterparty": "Harbor Coffee",
+        "date": "2025-07-09T01:00:00Z",
+        "amountUSD": 802.39
+      },
+      {
+        "id": "business-long-0352",
+        "kind": "received",
+        "counterparty": "Marcus Webb",
+        "date": "2025-07-08T09:51:00Z",
+        "amountUSD": 1096.96
+      },
+      {
+        "id": "business-long-0353",
+        "kind": "received",
+        "counterparty": "Marcus Webb",
+        "date": "2025-07-06T21:41:00Z",
+        "amountUSD": 2694.19
+      },
+      {
+        "id": "business-long-0354",
+        "kind": "sent",
+        "counterparty": "Acme Hosting",
+        "date": "2025-07-06T03:34:00Z",
+        "amountUSD": 1849.39
+      },
+      {
+        "id": "business-long-0355",
+        "kind": "received",
+        "address": "bc1q577tm2sr9y622ag66e59luwjhn47um487v5fkz",
+        "date": "2025-07-05T04:36:00Z",
+        "amountUSD": 882.42
+      },
+      {
+        "id": "business-long-0356",
+        "kind": "sent",
+        "counterparty": "Alder & Finch",
+        "date": "2025-07-03T13:09:00Z",
+        "amountUSD": 911.24
+      },
+      {
+        "id": "business-long-0357",
+        "kind": "sent",
+        "counterparty": "Harbor Coffee",
+        "date": "2025-07-02T16:29:00Z",
+        "amountUSD": 1034.45
+      },
+      {
+        "id": "business-long-0358",
+        "kind": "received",
+        "counterparty": "Marcus Webb",
+        "date": "2025-07-01T14:22:00Z",
+        "amountUSD": 2164.13
+      },
+      {
+        "id": "business-long-0359",
+        "kind": "received",
+        "address": "bc1qkhvxjf9906jdrjetxd7m7dyu3ettverltttesa",
+        "date": "2025-06-30T12:07:00Z",
+        "amountUSD": 2895.3
+      },
+      {
+        "id": "business-long-0360",
+        "kind": "received",
+        "counterparty": "Northwind Ltd",
+        "date": "2025-06-29T11:32:00Z",
+        "amountUSD": 737.15
+      },
+      {
+        "id": "business-long-0361",
+        "kind": "sent",
+        "address": "bc1qkxypmrddc6afyp7aagplm6kft0vgsx0ws07gtj",
+        "date": "2025-06-29T03:47:00Z",
+        "amountUSD": 736.68
+      },
+      {
+        "id": "business-long-0362",
+        "kind": "received",
+        "address": "bc1q6hwlf4r382zataxkqtce6pveln4r73pjjkvwwx",
+        "date": "2025-06-27T11:41:00Z",
+        "amountUSD": 1411.94
+      },
+      {
+        "id": "business-long-0363",
+        "kind": "sent",
+        "counterparty": "Studio Rent",
+        "date": "2025-06-25T20:21:00Z",
+        "amountUSD": 2430.73
+      },
+      {
+        "id": "business-long-0364",
+        "kind": "sent",
+        "counterparty": "Lena Fischer",
+        "date": "2025-06-25T01:34:00Z",
+        "amountUSD": 1489.15
+      },
+      {
+        "id": "business-long-0365",
+        "kind": "received",
+        "address": "bc1qwy3d4dw55w22yu6ug94uhpmzut40n3vegp0274",
+        "date": "2025-06-24T01:22:00Z",
+        "amountUSD": 2562.63
+      },
+      {
+        "id": "business-long-0366",
+        "kind": "received",
+        "address": "bc1q7sn0sju5zs7z7t7zv28ym3uk0yhqxs7l4pmht2",
+        "date": "2025-06-22T14:38:00Z",
+        "amountUSD": 1302.75
+      },
+      {
+        "id": "business-long-0367",
+        "kind": "sent",
+        "counterparty": "Harbor Coffee",
+        "date": "2025-06-20T23:58:00Z",
+        "amountUSD": 925.78
+      },
+      {
+        "id": "business-long-0368",
+        "kind": "received",
+        "address": "bc1q0an4h2cjhsgna7hwsqawdlr2kz48c0t5np5as9",
+        "date": "2025-06-19T10:56:00Z",
+        "amountUSD": 2793.23
+      },
+      {
+        "id": "business-long-0369",
+        "kind": "sent",
+        "counterparty": "Northwind Ltd",
+        "date": "2025-06-17T21:12:00Z",
+        "amountUSD": 2562.61
+      },
+      {
+        "id": "business-long-0370",
+        "kind": "sent",
+        "counterparty": "Northwind Ltd",
+        "date": "2025-06-16T12:40:00Z",
+        "amountUSD": 665.96
+      },
+      {
+        "id": "business-long-0371",
+        "kind": "received",
+        "counterparty": "Acme Hosting",
+        "date": "2025-06-15T23:49:00Z",
+        "amountUSD": 181.65
+      },
+      {
+        "id": "business-long-0372",
+        "kind": "sent",
+        "address": "bc1qn9dntawkjd9rah28em0mn7lxcw76qtdcf506t6",
+        "date": "2025-06-15T04:43:00Z",
+        "amountUSD": 394.59
+      },
+      {
+        "id": "business-long-0373",
+        "kind": "sent",
+        "address": "bc1quw82tpehvqxr9s5lull8fvnwleyms68w5wvjzj",
+        "date": "2025-06-13T20:01:00Z",
+        "amountUSD": 1197.28
+      },
+      {
+        "id": "business-long-0374",
+        "kind": "sent",
+        "counterparty": "Lena Fischer",
+        "date": "2025-06-13T02:29:00Z",
+        "amountUSD": 2972.11
+      },
+      {
+        "id": "business-long-0375",
+        "kind": "received",
+        "address": "bc1qps86tamu9lnwxly9dj2u2kzrfv2xue66gmseur",
+        "date": "2025-06-11T16:33:00Z",
+        "amountUSD": 1737.98
+      },
+      {
+        "id": "business-long-0376",
+        "kind": "received",
+        "counterparty": "Northwind Ltd",
+        "date": "2025-06-10T07:53:00Z",
+        "amountUSD": 692.86
+      },
+      {
+        "id": "business-long-0377",
+        "kind": "sent",
+        "counterparty": "Harbor Coffee",
+        "date": "2025-06-09T09:20:00Z",
+        "amountUSD": 2285.07
+      },
+      {
+        "id": "business-long-0378",
+        "kind": "received",
+        "counterparty": "Studio Rent",
+        "date": "2025-06-08T03:38:00Z",
+        "amountUSD": 734.78
+      },
+      {
+        "id": "business-long-0379",
+        "kind": "received",
+        "counterparty": "Cobalt Print",
+        "date": "2025-06-06T11:06:00Z",
+        "amountUSD": 959.92
+      },
+      {
+        "id": "business-long-0380",
+        "kind": "received",
+        "counterparty": "Harbor Coffee",
+        "date": "2025-06-05T00:20:00Z",
+        "amountUSD": 1697.97
+      },
+      {
+        "id": "business-long-0381",
+        "kind": "sent",
+        "address": "bc1q4qm6fhzmwu535df6samr5anvg836zn3tkrwgkd",
+        "date": "2025-06-04T07:38:00Z",
+        "amountUSD": 1413.85
+      },
+      {
+        "id": "business-long-0382",
+        "kind": "received",
+        "address": "bc1qq9t5emrkh7psgn00wvrmzggmfqyqs602snzfvf",
+        "date": "2025-06-03T17:46:00Z",
+        "amountUSD": 1478.21
+      },
+      {
+        "id": "business-long-0383",
+        "kind": "sent",
+        "counterparty": "Acme Hosting",
+        "date": "2025-06-03T12:16:00Z",
+        "amountUSD": 2091.61
+      },
+      {
+        "id": "business-long-0384",
+        "kind": "sent",
+        "counterparty": "Harbor Coffee",
+        "date": "2025-06-02T14:34:00Z",
+        "amountUSD": 2408.96
+      },
+      {
+        "id": "business-long-0385",
+        "kind": "received",
+        "counterparty": "Lena Fischer",
+        "date": "2025-06-01T22:16:00Z",
+        "amountUSD": 2963.91
+      },
+      {
+        "id": "business-long-0386",
+        "kind": "sent",
+        "counterparty": "Alder & Finch",
+        "date": "2025-05-31T17:55:00Z",
+        "amountUSD": 2747.95
+      },
+      {
+        "id": "business-long-0387",
+        "kind": "sent",
+        "counterparty": "Marcus Webb",
+        "date": "2025-05-31T02:19:00Z",
+        "amountUSD": 367.97
+      },
+      {
+        "id": "business-long-0388",
+        "kind": "sent",
+        "counterparty": "Cobalt Print",
+        "date": "2025-05-29T10:10:00Z",
+        "amountUSD": 824.74
+      },
+      {
+        "id": "business-long-0389",
+        "kind": "received",
+        "address": "bc1qpj0gpgnevjp2ml0k9fr8rp8dvj6wzmr3pujdyz",
+        "date": "2025-05-28T01:13:00Z",
+        "amountUSD": 1002.13
+      },
+      {
+        "id": "business-long-0390",
+        "kind": "received",
+        "counterparty": "Northwind Ltd",
+        "date": "2025-05-27T13:58:00Z",
+        "amountUSD": 721.86
+      },
+      {
+        "id": "business-long-0391",
+        "kind": "sent",
+        "counterparty": "Lena Fischer",
+        "date": "2025-05-26T19:02:00Z",
+        "amountUSD": 409.61
+      },
+      {
+        "id": "business-long-0392",
+        "kind": "received",
+        "counterparty": "Acme Hosting",
+        "date": "2025-05-25T08:40:00Z",
+        "amountUSD": 593.13
+      },
+      {
+        "id": "business-long-0393",
+        "kind": "received",
+        "counterparty": "Alder & Finch",
+        "date": "2025-05-24T15:13:00Z",
+        "amountUSD": 142.73
+      },
+      {
+        "id": "business-long-0394",
+        "kind": "sent",
+        "counterparty": "Studio Rent",
+        "date": "2025-05-23T18:51:00Z",
+        "amountUSD": 2861.92
+      },
+      {
+        "id": "business-long-0395",
+        "kind": "sent",
+        "address": "bc1q9mfpy6yptfq2zzee8xg7pa7enr6u73msxykpm2",
+        "date": "2025-05-23T09:18:00Z",
+        "amountUSD": 578.91
+      },
+      {
+        "id": "business-long-0396",
+        "kind": "sent",
+        "address": "bc1qve56392zwjk2uk3k9xffha2k9zur0vu47z3t9z",
+        "date": "2025-05-22T19:13:00Z",
+        "amountUSD": 2317.94
+      },
+      {
+        "id": "business-long-0397",
+        "kind": "received",
+        "address": "bc1q9ukk6h8xr7df926pgng84ud36yyfumfaxyc3qf",
+        "date": "2025-05-22T05:04:00Z",
+        "amountUSD": 2417.57
+      },
+      {
+        "id": "business-long-0398",
+        "kind": "sent",
+        "counterparty": "Northwind Ltd",
+        "date": "2025-05-21T18:18:00Z",
+        "amountUSD": 2176.66
+      },
+      {
+        "id": "business-long-0399",
+        "kind": "sent",
+        "address": "bc1q4k0zu49pvu5vhrtavjrm6w2n8tzwd8r3h0a4lx",
+        "date": "2025-05-20T17:37:00Z",
+        "amountUSD": 2027.24
+      },
+      {
+        "id": "business-long-0400",
+        "kind": "sent",
+        "address": "bc1qhwjyws8gdr8qxa4vf5wy970uuh8gwpfn6wdp5n",
+        "date": "2025-05-20T10:39:00Z",
+        "amountUSD": 2618.74
+      },
+      {
+        "id": "business-long-0401",
+        "kind": "received",
+        "counterparty": "Studio Rent",
+        "date": "2025-05-20T06:32:00Z",
+        "amountUSD": 1921.72
+      },
+      {
+        "id": "business-long-0402",
+        "kind": "sent",
+        "counterparty": "Alder & Finch",
+        "date": "2025-05-19T05:39:00Z",
+        "amountUSD": 1690.23
+      },
+      {
+        "id": "business-long-0403",
+        "kind": "received",
+        "counterparty": "Studio Rent",
+        "date": "2025-05-18T15:44:00Z",
+        "amountUSD": 2704.17
+      },
+      {
+        "id": "business-long-0404",
+        "kind": "received",
+        "address": "bc1qkwaljwfcew9fpdtmtytar4vjdpfsk99rxf9dpj",
+        "date": "2025-05-17T04:27:00Z",
+        "amountUSD": 27.08
+      },
+      {
+        "id": "business-long-0405",
+        "kind": "sent",
+        "address": "bc1q6f7lznhlkq4832cj6vehzpx3mj8tqm7enlkk6g",
+        "date": "2025-05-15T22:16:00Z",
+        "amountUSD": 2954.65
+      },
+      {
+        "id": "business-long-0406",
+        "kind": "received",
+        "counterparty": "Studio Rent",
+        "date": "2025-05-15T17:11:00Z",
+        "amountUSD": 1969.74
+      },
+      {
+        "id": "business-long-0407",
+        "kind": "received",
+        "counterparty": "Studio Rent",
+        "date": "2025-05-14T16:12:00Z",
+        "amountUSD": 2599.42
+      },
+      {
+        "id": "business-long-0408",
+        "kind": "received",
+        "counterparty": "Northwind Ltd",
+        "date": "2025-05-13T03:40:00Z",
+        "amountUSD": 1667.34
+      },
+      {
+        "id": "business-long-0409",
+        "kind": "received",
+        "counterparty": "Harbor Coffee",
+        "date": "2025-05-12T23:25:00Z",
+        "amountUSD": 424.76
+      },
+      {
+        "id": "business-long-0410",
+        "kind": "received",
+        "counterparty": "Alder & Finch",
+        "date": "2025-05-11T17:28:00Z",
+        "amountUSD": 2495.96
+      },
+      {
+        "id": "business-long-0411",
+        "kind": "received",
+        "address": "bc1q24d9ml7cualnd9wcwtd9ms9nhtr6px78j7apnu",
+        "date": "2025-05-11T12:47:00Z",
+        "amountUSD": 76.33
+      },
+      {
+        "id": "business-long-0412",
+        "kind": "sent",
+        "address": "bc1qujn4ak8rqpaxx3pmn7n4qtqrwk95m6ev33ldu6",
+        "date": "2025-05-11T03:41:00Z",
+        "amountUSD": 417.33
+      },
+      {
+        "id": "business-long-0413",
+        "kind": "sent",
+        "address": "bc1qw0h4g0hasactyk0gnmz3rv9w9p0za0pytr2z38",
+        "date": "2025-05-10T09:35:00Z",
+        "amountUSD": 1417.66
+      },
+      {
+        "id": "business-long-0414",
+        "kind": "received",
+        "counterparty": "Marcus Webb",
+        "date": "2025-05-10T00:59:00Z",
+        "amountUSD": 1971.6
+      },
+      {
+        "id": "business-long-0415",
+        "kind": "received",
+        "counterparty": "Alder & Finch",
+        "date": "2025-05-09T16:31:00Z",
+        "amountUSD": 1469.55
+      },
+      {
+        "id": "business-long-0416",
+        "kind": "received",
+        "counterparty": "Northwind Ltd",
+        "date": "2025-05-08T23:39:00Z",
+        "amountUSD": 1538.91
+      },
+      {
+        "id": "business-long-0417",
+        "kind": "received",
+        "address": "bc1qfhghgp2tkl40umsmcyxxlt37xnd2zdgkr8p0qq",
+        "date": "2025-05-08T12:05:00Z",
+        "amountUSD": 1174.34
+      },
+      {
+        "id": "business-long-0418",
+        "kind": "received",
+        "counterparty": "Alder & Finch",
+        "date": "2025-05-08T01:11:00Z",
+        "amountUSD": 2451.55
+      },
+      {
+        "id": "business-long-0419",
+        "kind": "sent",
+        "counterparty": "Northwind Ltd",
+        "date": "2025-05-07T13:00:00Z",
+        "amountUSD": 1395.93
+      },
+      {
+        "id": "business-long-0420",
+        "kind": "sent",
+        "counterparty": "Lena Fischer",
+        "date": "2025-05-06T13:46:00Z",
+        "amountUSD": 2996.27
+      },
+      {
+        "id": "business-long-0421",
+        "kind": "received",
+        "counterparty": "Acme Hosting",
+        "date": "2025-05-05T00:30:00Z",
+        "amountUSD": 243.6
+      },
+      {
+        "id": "business-long-0422",
+        "kind": "received",
+        "counterparty": "Cobalt Print",
+        "date": "2025-05-03T11:14:00Z",
+        "amountUSD": 2633.58
+      },
+      {
+        "id": "business-long-0423",
+        "kind": "sent",
+        "counterparty": "Acme Hosting",
+        "date": "2025-05-02T15:16:00Z",
+        "amountUSD": 2833.52
+      },
+      {
+        "id": "business-long-0424",
+        "kind": "received",
+        "counterparty": "Acme Hosting",
+        "date": "2025-05-01T20:15:00Z",
+        "amountUSD": 725.13
+      },
+      {
+        "id": "business-long-0425",
+        "kind": "received",
+        "counterparty": "Alder & Finch",
+        "date": "2025-04-30T07:34:00Z",
+        "amountUSD": 233.08
+      },
+      {
+        "id": "business-long-0426",
+        "kind": "sent",
+        "counterparty": "Northwind Ltd",
+        "date": "2025-04-29T12:12:00Z",
+        "amountUSD": 2231.55
+      },
+      {
+        "id": "business-long-0427",
+        "kind": "sent",
+        "address": "bc1qkpyjue624awpduulve0699jwd02rn24vjhh7wf",
+        "date": "2025-04-28T03:44:00Z",
+        "amountUSD": 2797.41
+      },
+      {
+        "id": "business-long-0428",
+        "kind": "sent",
+        "counterparty": "Harbor Coffee",
+        "date": "2025-04-27T10:38:00Z",
+        "amountUSD": 1762.43
+      },
+      {
+        "id": "business-long-0429",
+        "kind": "received",
+        "counterparty": "Harbor Coffee",
+        "date": "2025-04-27T00:18:00Z",
+        "amountUSD": 2804.83
+      },
+      {
+        "id": "business-long-0430",
+        "kind": "sent",
+        "counterparty": "Harbor Coffee",
+        "date": "2025-04-25T19:48:00Z",
+        "amountUSD": 569.41
+      },
+      {
+        "id": "business-long-0431",
+        "kind": "sent",
+        "counterparty": "Harbor Coffee",
+        "date": "2025-04-25T10:05:00Z",
+        "amountUSD": 333.29
+      },
+      {
+        "id": "business-long-0432",
+        "kind": "received",
+        "address": "bc1q6uyys9vzdxl7cprghhwtzvafgqp55m8ydxx0t5",
+        "date": "2025-04-24T15:23:00Z",
+        "amountUSD": 1747.35
+      },
+      {
+        "id": "business-long-0433",
+        "kind": "sent",
+        "counterparty": "Studio Rent",
+        "date": "2025-04-23T02:56:00Z",
+        "amountUSD": 622.79
+      },
+      {
+        "id": "business-long-0434",
+        "kind": "received",
+        "address": "bc1qqeje0hn43m072suwq2wa3cxnkx2lpq255w0u8y",
+        "date": "2025-04-22T01:30:00Z",
+        "amountUSD": 2432.05
+      },
+      {
+        "id": "business-long-0435",
+        "kind": "sent",
+        "counterparty": "Cobalt Print",
+        "date": "2025-04-21T16:40:00Z",
+        "amountUSD": 296.7
+      },
+      {
+        "id": "business-long-0436",
+        "kind": "sent",
+        "counterparty": "Lena Fischer",
+        "date": "2025-04-20T02:47:00Z",
+        "amountUSD": 378.69
+      },
+      {
+        "id": "business-long-0437",
+        "kind": "sent",
+        "counterparty": "Cobalt Print",
+        "date": "2025-04-19T03:09:00Z",
+        "amountUSD": 2088.41
+      },
+      {
+        "id": "business-long-0438",
+        "kind": "sent",
+        "address": "bc1q06dggdnpt4qv9zem0epufwgm3psgus5677m8z4",
+        "date": "2025-04-17T11:32:00Z",
+        "amountUSD": 2594.46
+      },
+      {
+        "id": "business-long-0439",
+        "kind": "sent",
+        "counterparty": "Studio Rent",
+        "date": "2025-04-17T02:46:00Z",
+        "amountUSD": 2480.99
+      },
+      {
+        "id": "business-long-0440",
+        "kind": "received",
+        "counterparty": "Marcus Webb",
+        "date": "2025-04-15T14:32:00Z",
+        "amountUSD": 1049.36
+      },
+      {
+        "id": "business-long-0441",
+        "kind": "received",
+        "address": "bc1qdwjx4mfgymr0958g92czc0jrsfy0jhn9ujrnna",
+        "date": "2025-04-14T13:52:00Z",
+        "amountUSD": 77.08
+      },
+      {
+        "id": "business-long-0442",
+        "kind": "received",
+        "counterparty": "Lena Fischer",
+        "date": "2025-04-13T15:05:00Z",
+        "amountUSD": 259.13
+      },
+      {
+        "id": "business-long-0443",
+        "kind": "sent",
+        "address": "bc1qy98x80ndes52em58cwq8eskejt8ugjsu7vdc9k",
+        "date": "2025-04-12T05:36:00Z",
+        "amountUSD": 467.19
+      },
+      {
+        "id": "business-long-0444",
+        "kind": "sent",
+        "counterparty": "Studio Rent",
+        "date": "2025-04-11T17:03:00Z",
+        "amountUSD": 636.31
+      },
+      {
+        "id": "business-long-0445",
+        "kind": "received",
+        "counterparty": "Alder & Finch",
+        "date": "2025-04-11T02:54:00Z",
+        "amountUSD": 2089.11
+      },
+      {
+        "id": "business-long-0446",
+        "kind": "sent",
+        "address": "bc1q522767rhuprtvc3mffctwgvyg5zvukmvjz3wzq",
+        "date": "2025-04-10T03:13:00Z",
+        "amountUSD": 1511.51
+      },
+      {
+        "id": "business-long-0447",
+        "kind": "received",
+        "counterparty": "Harbor Coffee",
+        "date": "2025-04-08T18:03:00Z",
+        "amountUSD": 1462.34
+      },
+      {
+        "id": "business-long-0448",
+        "kind": "sent",
+        "counterparty": "Alder & Finch",
+        "date": "2025-04-08T10:07:00Z",
+        "amountUSD": 1444.56
+      },
+      {
+        "id": "business-long-0449",
+        "kind": "received",
+        "counterparty": "Studio Rent",
+        "date": "2025-04-07T13:34:00Z",
+        "amountUSD": 1386.7
+      },
+      {
+        "id": "business-long-0450",
+        "kind": "received",
+        "counterparty": "Alder & Finch",
+        "date": "2025-04-05T23:29:00Z",
+        "amountUSD": 2341.41
+      },
+      {
+        "id": "business-long-0451",
+        "kind": "received",
+        "counterparty": "Acme Hosting",
+        "date": "2025-04-04T23:42:00Z",
+        "amountUSD": 464.45
+      },
+      {
+        "id": "business-long-0452",
+        "kind": "received",
+        "counterparty": "Alder & Finch",
+        "date": "2025-04-04T06:45:00Z",
+        "amountUSD": 1168.39
+      },
+      {
+        "id": "business-long-0453",
+        "kind": "sent",
+        "counterparty": "Lena Fischer",
+        "date": "2025-04-02T15:17:00Z",
+        "amountUSD": 1016.53
+      }
+    ]
+  },
+  {
+    "id": "savings",
+    "address": "bc1q5shngj24323nsrmxv99st02na6srekfctt30ch",
+    "name": "Savings",
+    "theme": "color",
+    "variant": "graphite",
+    "balanceUSD": 8450.0,
+    "balanceBTC": 8e-06,
+    "transactions": [
+      {
+        "id": "savings-tx-1005",
+        "kind": "sent",
+        "counterparty": "Dianne Russell",
+        "date": "2026-08-12T14:09:00Z",
+        "amountUSD": 20
+      },
+      {
+        "id": "savings-tx-1004",
+        "kind": "received",
+        "counterparty": "Marcus Webb",
+        "date": "2026-08-10T09:41:00Z",
+        "amountUSD": 150
+      },
+      {
+        "id": "savings-tx-1003",
+        "kind": "sent",
+        "address": "bc1quuhqcl5x6suquku8wwtrjr3j0873xhhuys4nwu",
+        "date": "2026-08-07T17:22:00Z",
+        "amountUSD": 12.5
+      },
+      {
+        "id": "savings-tx-1002",
+        "kind": "received",
+        "address": "bc1qxtuw283k33sqxnke7qj3k2z6l3t8g5q6z085kf",
+        "date": "2026-08-02T11:05:00Z",
+        "amountUSD": 75
+      },
+      {
+        "id": "savings-tx-1001",
+        "kind": "sent",
+        "counterparty": "Dianne Russell",
+        "date": "2026-07-28T20:48:00Z",
+        "amountUSD": 40
+      }
+    ]
+  }
+]
