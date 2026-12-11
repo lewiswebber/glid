@@ -49,7 +49,7 @@ struct PinView: View {
         case (true, true): "Confirm your new pin"
         case (true, false): "Confirm your pin"
         case (false, true): "Choose your new pin"
-        case (false, false): "Choose your pin"
+        case (false, false): "Choose your PIN"
         }
     }
 

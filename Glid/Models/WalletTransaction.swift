@@ -109,8 +109,17 @@ struct WalletTransaction: Identifiable, Decodable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decode(String.self, forKey: .id)
         kind = try container.decode(Kind.self, forKey: .kind)
-        counterparty = try container.decodeIfPresent(String.self, forKey: .counterparty)
-        address = try container.decodeIfPresent(String.self, forKey: .address)
+        let name = try container.decodeIfPresent(String.self, forKey: .counterparty)
+        let typedAddress = try container.decodeIfPresent(String.self, forKey: .address)
+        // Only the mock's sample history is decoded. One that names a mock contact takes its address, so it follows the contact as a real
+        // payment does, and keeps its history when the contact is renamed.
+        if let name, let known = MockContacts.address(ofName: name) {
+            counterparty = nil
+            address = known
+        } else {
+            counterparty = name
+            address = typedAddress
+        }
         guard counterparty != nil || address != nil else {
             throw DecodingError.dataCorruptedError(
                 forKey: .counterparty, in: container, debugDescription: "A transaction needs a counterparty or an address"

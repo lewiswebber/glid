@@ -8,19 +8,24 @@ import Foundation
 /// The screens of the send flow. All but `result` are numbered steps; the result screen takes the last number.
 enum SendStep: Int, Comparable {
     case address
+    /// The list of contacts to choose the address from, which goes back to the address.
+    case contacts
+    /// The name of the contact the address is being saved as, asked for when "Save to contacts" is ticked, before the amount.
+    case name
     case amount
     case review
     /// The payment being signed and sent, which becomes the confirmation in the same screen.
     case result
 
-    /// How many numbered steps there are.
-    static let count = 3
+    /// How many numbered steps there are: one more when the address is saved as a contact, which asks for its name.
+    static func count(savesContact: Bool) -> Int { savesContact ? 4 : 3 }
 
-    var number: Int {
+    func number(savesContact: Bool) -> Int {
         switch self {
-        case .address: 1
-        case .amount: 2
-        case .review, .result: 3
+        case .address, .contacts: 1
+        case .name: 2
+        case .amount: savesContact ? 3 : 2
+        case .review, .result: savesContact ? 4 : 3
         }
     }
 
@@ -98,6 +103,13 @@ struct SendQuote: Equatable {
 
     /// Whether the amount and the fee together are more than the wallet holds.
     var exceedsBalance: Bool { totalBTC > balanceBTC }
+    /// What the wallet holds, in the currency being typed, for the header.
+    var balanceTitle: StepTitle {
+        let amount = currency == .fiat
+            ? fiat.format(Self.rounded(balanceBTC * fiatPerBTC, places: fiat.fractionDigits))
+            : "\(balanceBTC.formatted(.number.locale(.enUS).precision(.fractionLength(0...8)))) BTC"
+        return StepTitle(prefix: "BALANCE: ", value: amount)
+    }
     var canReview: Bool { amountBTC > 0 && !exceedsBalance }
 
     static func rounded(_ value: Decimal, places: Int, mode: NSDecimalNumber.RoundingMode = .plain) -> Decimal {

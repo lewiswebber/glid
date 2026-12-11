@@ -206,3 +206,29 @@ struct FoundWalletDuplicateTests {
         #expect(unique.map(\.id) == ["a"])
     }
 }
+
+/// Which addresses the wallet knows as its own: an earlier receiving address keeps being recognised after a newer one is handed out.
+@MainActor
+struct OwnAddressTests {
+    private nonisolated static let abandon = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+
+    @Test func everyAddressTheWalletMayHaveHandedOutIsItsOwn() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true).appendingPathComponent("wallet.sqlite")
+        defer { try? FileManager.default.removeItem(at: file.deletingLastPathComponent()) }
+        let keys = try WalletEngine.publicKeys(of: WalletSecret(phrase: Self.abandon, passphrase: nil), network: .bitcoin, scheme: .bip84)
+        let engine = try WalletEngine(publicKeys: keys, network: .bitcoin, scheme: .bip84, databaseURL: file)
+        let reference = try BitcoinDevKit.Wallet(
+            descriptor: Descriptor(descriptor: keys.receiving, networkKind: .main),
+            changeDescriptor: Descriptor(descriptor: keys.change, networkKind: .main),
+            network: .bitcoin,
+            persister: Persister.newInMemory()
+        )
+        for index in [0, 1, 5, 12, 24] as [UInt32] {
+            let address = reference.peekAddress(keychain: .external, index: index).address.description
+            #expect(engine.ownsAddress(address), "index \(index)")
+            #expect(engine.ownsAddress(address.uppercased()), "index \(index) in capitals")
+            #expect(engine.ownsAddress("bitcoin:\(address)?amount=0.1"), "index \(index) as a payment link")
+        }
+        #expect(!engine.ownsAddress("bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4"))
+    }
+}

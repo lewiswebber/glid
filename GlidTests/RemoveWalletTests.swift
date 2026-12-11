@@ -41,6 +41,6 @@ struct RemoveWalletTests {
         wallet.backupDate = nil
         #expect(wallet.backupSummary == "Not backed up")
         wallet.backupDate = .now
-        #expect(wallet.backupSummary.hasPrefix("Last Backup: "))
+        #expect(wallet.backupSummary.hasPrefix("Last backup: "))
     }
 }

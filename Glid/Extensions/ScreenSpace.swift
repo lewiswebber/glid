@@ -37,6 +37,14 @@ enum FlowWidth {
 private struct ScreenSpaceModifier: ViewModifier {
     @State private var isShort = false
 
+    /// Whether the app's window is short. Asked of the window, whose height the keyboard doesn't change, not of a view: a view's height
+    /// shrank while the keyboard was up, which made a tall phone look short and moved the manager's headers up.
+    private static func windowIsShort(fallbackHeight: CGFloat) -> Bool {
+        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        let height = scene?.keyWindow?.bounds.height ?? fallbackHeight
+        return height < UISettings.shortScreenHeight
+    }
+
     func body(content: Content) -> some View {
         content
             .environment(\.isShortScreen, isShort)
@@ -44,7 +52,7 @@ private struct ScreenSpaceModifier: ViewModifier {
                 // The reader ignores the safe area, keyboard included, so it is always the display's size.
                 Color.clear
                     .ignoresSafeArea()
-                    .onGeometryChange(for: Bool.self) { $0.size.height < UISettings.shortScreenHeight } action: { isShort = $0 }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { isShort = Self.windowIsShort(fallbackHeight: $0) }
             }
     }
 }

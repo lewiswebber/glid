@@ -51,9 +51,15 @@ struct SuccessCheckmark: View {
     /// True once the spinner has become the full circle, which then needs no clock.
     @State private var spinnerFinished = false
 
-    init(isLoading: Bool = false) {
+    /// Whether it is already whole when it appears, for a screen come back to: nothing is drawn, and there is no tap or confetti.
+    private let startsDrawn: Bool
+
+    init(isLoading: Bool = false, isAlreadyDrawn: Bool = false) {
         self.isLoading = isLoading
         startsAsSpinner = isLoading
+        startsDrawn = isAlreadyDrawn && !isLoading
+        _circleDrawn = State(initialValue: startsDrawn ? 1 : 0)
+        _checkDrawn = State(initialValue: startsDrawn ? 1 : 0)
     }
 
     /// The last draw of the spinner's arc, round to the full circle.
@@ -76,6 +82,7 @@ struct SuccessCheckmark: View {
         }
         .frame(width: Self.size, height: Self.size)
         .task(id: isLoading) {
+            if startsDrawn { return }
             if startsAsSpinner {
                 guard !isLoading else { return }
                 await finishSpinner()

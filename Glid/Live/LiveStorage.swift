@@ -84,6 +84,45 @@ enum LiveStorage {
         try JSONEncoder().encode(history).write(to: priceHistoryURL, options: [.atomic, .completeFileProtection])
     }
 
+    private static var contactsURL: URL {
+        directory.appending(path: "contacts.json")
+    }
+
+    /// The saved contacts, or none when nothing has been saved yet.
+    static func readContacts() throws -> [Contact] {
+        guard FileManager.default.fileExists(atPath: contactsURL.path) else { return [] }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return try decoder.decode([Contact].self, from: Data(contentsOf: contactsURL))
+    }
+
+    private static var removedContactsURL: URL {
+        directory.appending(path: "contacts-removed.json")
+    }
+
+    /// The contacts deleted lately (see `ContactsBackup`), or none when nothing has been saved yet.
+    static func readRemovedContacts() throws -> [ContactRemoval] {
+        guard FileManager.default.fileExists(atPath: removedContactsURL.path) else { return [] }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return try decoder.decode([ContactRemoval].self, from: Data(contentsOf: removedContactsURL))
+    }
+
+    static func writeRemovedContacts(_ removed: [ContactRemoval]) throws {
+        try prepareDirectory()
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        try encoder.encode(removed).write(to: removedContactsURL, options: [.atomic, .completeFileProtection])
+    }
+
+    static func writeContacts(_ contacts: [Contact]) throws {
+        try prepareDirectory()
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        // Protected like the records: the list links people to their payments.
+        try encoder.encode(contacts).write(to: contactsURL, options: [.atomic, .completeFileProtection])
+    }
+
     static func writeRecords(_ file: WalletRecordsFile) throws {
         try prepareDirectory()
         let encoder = JSONEncoder()

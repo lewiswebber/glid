@@ -16,7 +16,8 @@ struct ThemeThumbnail: View {
 
     var body: some View {
         switch theme.kind {
-        case .color: ColorThumbnail(variant: variant)
+        case .solid: SolidThumbnail(variant: variant)
+        case .gradient: GradientThumbnail(variant: variant)
         case .glow: GlowThumbnail(variant: variant)
         case .wave: WaveThumbnail(variant: variant)
         }
@@ -33,8 +34,8 @@ private struct WaveThumbnail: View {
     }
 }
 
-/// The Color theme: a gradient from the top-leading corner to the bottom-trailing one.
-private struct ColorThumbnail: View {
+/// The Solid theme: a gradient from the top-leading corner to the bottom-trailing one.
+private struct SolidThumbnail: View {
     let variant: ThemeVariant
     @Environment(\.colorScheme) private var colorScheme
 
@@ -50,6 +51,26 @@ private struct ColorThumbnail: View {
             .init(color: isDark ? variant.darkGradientColor : variant.lightGradientColor, location: 0.5),
             .init(color: Color(hex: isDark ? 0x7C7C7C : 0xBBBBBB), location: 1.5)
         ]
+    }
+}
+
+/// The Gradient theme: its gradient from the top to the bottom, with the black starting above the circle and the grey at the
+/// very bottom (the background's are closer in) so the transition is gentler in a circle this small.
+private struct GradientThumbnail: View {
+    let variant: ThemeVariant
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom)
+            .clipShape(Circle())
+    }
+
+    private var stops: [Gradient.Stop] {
+        var stops = GradientBackground.stops(for: variant, isDark: colorScheme == .dark)
+        // The first stop (the black) starts above the circle, so less of it shows, and the last (the grey) moves to the very bottom.
+        stops[0].location = -0.3
+        stops[stops.count - 1].location = 1
+        return stops
     }
 }
 

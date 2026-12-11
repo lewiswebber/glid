@@ -14,8 +14,8 @@ struct BackupChoiceView: View {
     var body: some View {
         OnboardingChoiceView(
             headline: "Back up your wallet",
-            message: "If you lose this phone, a backup is the only way back to your money. iCloud keeps an encrypted copy that only your password can open. Or write down your recovery phrase yourself.",
-            primaryTitle: "Back up on iCloud",
+            message: "If you lose this phone, a backup is the only way back to your money. Keep your wallets in iCloud, locked with a password only you know. Or write down your recovery phrase.",
+            primaryTitle: "Back up to iCloud",
             primaryIcon: .apple,
             onPrimary: onICloud,
             secondaryTitle: "Back up manually",

@@ -95,7 +95,7 @@ struct CloudKitBackupRecordTests {
 
         let record = CloudKitBackupStore.makeRecord(id: "id", walletName: "Savings", payload: sealed, date: Self.date)
         let backup = try #require(CloudKitBackupStore.backup(from: record))
-        #expect(try BackupCrypto.open(#require(backup.payload), password: "correct horse battery staple") == secret)
+        #expect(try BackupCrypto.open(backup.payload, password: "correct horse battery staple") == secret)
     }
 
     @Test func theRecordHasNothingButTheNameTheLookThePayloadAndTheDates() {
@@ -149,41 +149,45 @@ struct CloudKitBackupRecordTests {
 
 @MainActor
 struct MockICloudBackupStoreTests {
-    @Test func itStartsWithTheSamples() async throws {
+    @Test func itStartsWithTheSampleBackup() async throws {
         let store = MockICloudBackupStore(hasSamples: true)
-        #expect(try await store.backups() == ICloudBackup.samples)
+        #expect(try await store.walletsBackup()?.date == ICloudBackup.sampleDate)
+        // The older backups, one for each wallet, are only ever in a real iCloud.
+        #expect(try await store.backups().isEmpty)
     }
 
     @Test func itCanStartWithNone() async throws {
         #expect(try await MockICloudBackupStore(hasSamples: false).backups().isEmpty)
     }
 
-    @Test func aSavedBackupIsFirstInTheList() async throws {
-        let store = MockICloudBackupStore(hasSamples: true)
-        let saved = try await store.save(walletName: "New", payload: Data([1, 2, 3]), appearance: nil)
-        let backups = try await store.backups()
-        #expect(backups.first == saved)
-        #expect(saved.name == "New" && saved.payload == Data([1, 2, 3]))
-        #expect(backups.count == ICloudBackup.samples.count + 1)
+    @Test func aSavedBackupReplacesTheLastAndTheBackupIsRead() async throws {
+        let store = MockICloudBackupStore(hasSamples: false)
+        #expect(try await store.walletsBackup() == nil)
+        let first = try await store.saveWalletsBackup(payload: Data([1]), replacing: nil)
+        let second = try await store.saveWalletsBackup(payload: Data([2]), replacing: first.revision)
+        #expect(try await store.walletsBackup() == second)
+        #expect(second.payload == Data([2]))
     }
 
-    @Test func theNameAndLookOfASavedBackupCanBeChanged() async throws {
+    /// Two phones: the one that saves from an older version doesn't write over what the other saved.
+    @Test func anUpdateMadeFromAnOlderVersionIsRefused() async throws {
         let store = MockICloudBackupStore(hasSamples: false)
-        let saved = try await store.save(walletName: "New", payload: Data([1, 2]), appearance: WalletAppearance(themeID: "a", variantID: "b"))
-        try await store.updateDetails(id: saved.id, walletName: "Renamed", appearance: WalletAppearance(themeID: "c", variantID: "d"))
-        let now = try #require(try await store.backups().first)
-        #expect(now.name == "Renamed")
-        #expect(now.appearance == WalletAppearance(themeID: "c", variantID: "d"))
-        #expect(now.payload == Data([1, 2]))
-        // A backup that is gone isn't an error.
-        try await store.updateDetails(id: "nothing", walletName: "Renamed", appearance: WalletAppearance(themeID: "c", variantID: "d"))
+        let first = try await store.saveWalletsBackup(payload: Data([1]), replacing: nil)
+        _ = try await store.saveWalletsBackup(payload: Data([2]), replacing: first.revision)
+        await #expect(throws: BackupStoreError.conflict) {
+            _ = try await store.saveWalletsBackup(payload: Data([3]), replacing: first.revision)
+        }
+        // And a first backup isn't made over one that is there.
+        await #expect(throws: BackupStoreError.conflict) {
+            _ = try await store.saveWalletsBackup(payload: Data([4]), replacing: nil)
+        }
     }
 
     @Test func aDeletedBackupIsGoneAndDeletingAgainIsFine() async throws {
         let store = MockICloudBackupStore(hasSamples: false)
-        let saved = try await store.save(walletName: "New", payload: Data([1]), appearance: nil)
-        try await store.delete(id: saved.id)
-        #expect(try await store.backups().isEmpty)
-        try await store.delete(id: saved.id)
+        _ = try await store.saveWalletsBackup(payload: Data([1]), replacing: nil)
+        try await store.deleteWalletsBackup()
+        #expect(try await store.walletsBackup() == nil)
+        try await store.deleteWalletsBackup()
     }
 }

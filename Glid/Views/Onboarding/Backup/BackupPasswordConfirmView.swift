@@ -17,6 +17,11 @@ struct BackupPasswordConfirmView: View {
     /// Makes the backup with the password. True when it is made; when it isn't, whatever the person has to know has been said.
     let onCreate: () async -> Bool
     let onContinue: () -> Void
+    /// What the button and the confirmation say: a first backup (the default) or a new password for the one there is.
+    var buttonTitle: LocalizedStringKey = "Create backup"
+    var workingTitle: LocalizedStringKey = "Creating backup..."
+    var doneTitle: LocalizedStringKey = "Your wallet is backed up"
+    var doneMessage: LocalizedStringKey = "If you lose this phone, you can get your wallet back from iCloud with your backup password."
 
     @State private var confirmation = ""
     /// Whether the backup is being made, which takes a second or two: the key is slow to make, on purpose.
@@ -58,7 +63,7 @@ struct BackupPasswordConfirmView: View {
             VStack(alignment: .leading, spacing: 0) {
                 StepHeading(
                     title: "Repeat your password",
-                    message: "Type it again to make sure you remember it. We can't reset it, and without it the backup can't be opened."
+                    message: "Type it again to make sure you remember it. We can't reset it."
                 )
 
                 RevealablePasswordField(
@@ -86,7 +91,7 @@ struct BackupPasswordConfirmView: View {
         }
         // The button rides on top of the keyboard.
         .safeAreaInset(edge: .bottom) {
-            PillButton(isWorking ? "Creating backup..." : "Create backup", style: .black, size: .large, action: createBackup)
+            PillButton(isWorking ? workingTitle : buttonTitle, style: .black, size: .large, action: createBackup)
                 .disabled(!matches || isWorking)
                 .opacity(matches && !isWorking ? 1 : 0.5)
                 .animation(.easeOut(duration: StepTiming.buttonEnableFade), value: matches && !isWorking)
@@ -113,8 +118,8 @@ struct BackupPasswordConfirmView: View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 StepHeading(
-                    title: "Your wallet is backed up",
-                    message: "If you lose this device, you can recover your encrypted wallet backup from iCloud."
+                    title: doneTitle,
+                    message: doneMessage
                 )
 
                 // Centred in the room between the heading and the button.

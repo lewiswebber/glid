@@ -40,6 +40,14 @@ struct DisplayMoney {
         return transaction.feeUSD.map(amount)
     }
 
+    /// What left the wallet for a payment sent: its amount and its fee, each rounded as it is shown so the rows add up to it. Nil if
+    /// it paid no fee (a payment received).
+    func totalAmount(of transaction: WalletTransaction) -> Decimal? {
+        guard let fee = feeAmount(of: transaction) else { return nil }
+        let places = currency.fractionDigits
+        return SendQuote.rounded(amount(of: transaction), places: places) + SendQuote.rounded(fee, places: places)
+    }
+
     func format(of transaction: WalletTransaction) -> String {
         currency.format(amount(of: transaction))
     }

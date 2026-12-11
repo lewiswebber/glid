@@ -27,6 +27,7 @@
 | **Send, receive and scan** | Amounts in your own currency (USD, EUR, GBP, CAD, CHF, AUD, JPY) or in bitcoin. The review shows the address, the network fee and the total before anything is signed. The fee is capped at about a dollar. |
 | **Stay safe** | A PIN, Face ID or Touch ID to open the app and to approve every payment. A privacy cover in the app switcher. A wait after wrong PINs. |
 | **Back up your way** | Write the recovery phrase down, or keep an iCloud backup that is **encrypted on the phone first**, with a password only you know (Argon2id, then ChaCha20-Poly1305). Apple only ever holds ciphertext. |
+| **Contacts** | Save a name against an address and pay it later. A contact is only a label for a public address: it holds no key. With the iCloud backup on, they are kept in it, encrypted the same way. |
 | **Several wallets** | Each with its own theme. History for the last 6 months, with what each payment was worth at the time. |
 | **Accessible** | Dynamic Type, VoiceOver, and layouts for small phones and the folding iPhone. |
 

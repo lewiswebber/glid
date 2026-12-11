@@ -57,6 +57,22 @@ extension View {
             .blur(radius: reveal.hiddenBlur)
             .animation(reveal.animation(index: index), value: reveal.isOpen)
     }
+
+    /// Comes out of a blur, fading and scaling in, as it is first drawn: for what is only shown once something has been fetched, which
+    /// would otherwise pop in a moment after its page.
+    func revealsWhenAppearing() -> some View {
+        modifier(RevealWhenAppearing())
+    }
+}
+
+private struct RevealWhenAppearing: ViewModifier {
+    @State private var isOpen = false
+
+    func body(content: Content) -> some View {
+        content
+            .reveal(OverlayReveal(isOpen: isOpen, style: .blur), index: 0)
+            .onAppear { isOpen = true }
+    }
 }
 
 /// A layer over a screen that blurs its own content while this is open (the screen does the blurring): the

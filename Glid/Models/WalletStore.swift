@@ -72,10 +72,11 @@ final class WalletStore {
         passphrase: String? = nil,
         scheme: AddressScheme = .bip84,
         isImported: Bool = false,
-        appearance: WalletAppearance? = nil
+        appearance: WalletAppearance? = nil,
+        id: String? = nil
     ) throws -> Wallet? {
         let wallet = try repository.addWallet(
-            name: name, phrase: phrase, passphrase: passphrase, scheme: scheme, isImported: isImported, appearance: appearance
+            name: name, phrase: phrase, passphrase: passphrase, scheme: scheme, isImported: isImported, appearance: appearance, id: id
         )
         if let wallet {
             wallets.append(wallet)
@@ -84,7 +85,33 @@ final class WalletStore {
             wallets = repository.loadWallets()
         }
         beginSetup(of: wallet)
+        // Into the iCloud backup, if there is one.
+        if wallet != nil { ICloudBackupManager.shared.noteChange() }
         return wallet
+    }
+
+    /// Brings back wallets from the iCloud backup, each with the name, look and id it has there, the first of them being the one the screen
+    /// waits for. `schemes` is how each one's addresses are derived (by id), found on the way. The mock makes none, and its first wallet stands in.
+    func addWallets(from entries: [BackupContents.Entry], schemes: [String: AddressScheme]) throws {
+        var added: [Wallet] = []
+        for entry in entries {
+            let secret = entry.secret
+            if let wallet = try repository.addWallet(
+                name: entry.name,
+                phrase: secret.phrase,
+                passphrase: secret.passphrase,
+                scheme: schemes[entry.id] ?? secret.scheme ?? .bip84,
+                isImported: true,
+                appearance: entry.appearance,
+                id: entry.id
+            ) {
+                added.append(wallet)
+            }
+        }
+        wallets.append(contentsOf: added)
+        if added.isEmpty, wallets.isEmpty { wallets = repository.loadWallets() }
+        beginSetup(of: added.first)
+        ICloudBackupManager.shared.noteChange()
     }
 
     /// The wallets whose keys the phone still holds but that the app has no record of (see `WalletRepository.foundWallets`).
@@ -97,12 +124,12 @@ final class WalletStore {
         try repository.deleteFoundWallet(found)
     }
 
-    /// Notes that the wallet's iCloud backup was deleted: it is "Not backed up" again, and its reminder can come back.
-    func forgetBackup(of wallet: Wallet) {
-        wallet.backupDate = nil
-        wallet.backupRecordID = nil
-        wallet.backupAppearanceIsStale = false
-        repository.saveBackup(of: wallet)
+    /// Notes that these wallets are in the iCloud backup as of `date` (nil: they no longer are), and keeps it.
+    func noteBackedUp(_ backedUp: [Wallet], at date: Date?) {
+        for wallet in backedUp where wallet.backupDate != date {
+            wallet.backupDate = date
+            repository.saveBackup(of: wallet)
+        }
     }
 
     /// Brings the wallets found back (see `WalletRepository.restoreFoundWallets`), the first of them being the one the screen waits for.
@@ -112,6 +139,7 @@ final class WalletStore {
         wallets.append(contentsOf: restored)
         if restored.isEmpty, wallets.isEmpty { wallets = repository.loadWallets() }
         beginSetup(of: restored.first)
+        if !restored.isEmpty { ICloudBackupManager.shared.noteChange() }
     }
 
     /// The new wallet's first sync starts at once, and the screen it opens on waits for it (`setup`). The mock makes no wallet: its first
@@ -153,6 +181,18 @@ final class WalletStore {
         try await repository.findMatch(for: phrase, passphrase: passphrase, knownScheme: knownScheme, progress: progress)
     }
 
+    /// The wallet that `address` belongs to, whether it is the one it shows now or an earlier one.
+    func wallet(owning address: String) -> Wallet? {
+        wallets.first { repository.ownsAddress(address, wallet: $0) }
+    }
+
+    /// The wallet of the person's that sent `transaction`, when it is a payment received from another of their wallets: that wallet's history has the
+    /// same transaction as one sent. (The chain doesn't say who sent a payment, so this is the only way it is known.)
+    func wallet(sending transaction: WalletTransaction) -> Wallet? {
+        guard transaction.kind == .received else { return nil }
+        return wallets.first { wallet in wallet.transactions.contains { $0.id == transaction.id && $0.kind == .sent } }
+    }
+
     /// Builds a payment from `wallet`, for the review. See `WalletRepository.prepareSend`.
     func prepareSend(from wallet: Wallet, to address: String, amountBTC: Decimal?) async throws -> SendPreview? {
         try await repository.prepareSend(from: wallet, to: address, amountBTC: amountBTC, speed: DevSettings.feeSpeed)
@@ -165,14 +205,14 @@ final class WalletStore {
 
     /// Sends a payment built by `prepareSend`. The wallet doesn't show it yet: see `showLatest`.
     func send(_ preview: SendPreview, from wallet: Wallet) async throws {
-        try await repository.send(preview, from: wallet)
+        try await repository.send(preview, from: wallet, prices: prices)
     }
 
     /// Saves the wallet's name after it was renamed. See `WalletRepository.saveName`.
     func saveName(of wallet: Wallet) {
         repository.saveName(of: wallet)
-        // A wallet with an iCloud backup has its name kept there too, which the restore list shows: told now or when it can be.
-        markBackupDetailsStale(of: wallet)
+        // The iCloud backup holds the name too: it is saved now, or when it can be.
+        ICloudBackupManager.shared.noteChange()
     }
 
     /// The wallet's recovery phrase and passphrase, read when asked and not kept here. Only to be called once the person has been
@@ -181,19 +221,12 @@ final class WalletStore {
         repository.recoverySecret(of: wallet)
     }
 
-    /// Notes that the wallet now has this iCloud backup (its date, and the record so a newer one can take its place), and keeps it.
-    func recordBackup(_ backup: ICloudBackup, for wallet: Wallet) {
-        wallet.backupDate = backup.date
-        wallet.backupRecordID = backup.id
-        // The backup was made with the wallet's look as it is.
-        wallet.backupAppearanceIsStale = false
-        repository.saveBackup(of: wallet)
-    }
-
     /// Removes the wallet from this device (see `WalletRepository.removeWallet`). Throws when that can't be done, with it still here.
     func removeWallet(_ wallet: Wallet) throws {
         try repository.removeWallet(wallet)
         wallets.removeAll { $0.id == wallet.id }
+        // It stays in the iCloud backup, marked as removed, until the person deletes it from there.
+        ICloudBackupManager.shared.noteRemoved(walletID: wallet.id)
         refreshedAt[wallet.id] = nil
         if setup?.walletID == wallet.id { setup = nil }
         if focusedWalletID == wallet.id { focusedWalletID = nil }
@@ -208,48 +241,14 @@ final class WalletStore {
     func reorder(_ reordered: [Wallet]) {
         wallets = reordered
         repository.saveOrder(of: reordered)
+        ICloudBackupManager.shared.noteChange()
     }
 
     /// Saves the wallet's theme and variant, so they are the same next time the app opens. See `WalletRepository.saveAppearance`.
     func saveAppearance(of wallet: Wallet) {
         repository.saveAppearance(of: wallet)
-        // A wallet with an iCloud backup has the look of it kept there too: it is told, now or when it can be.
-        markBackupDetailsStale(of: wallet)
-    }
-
-    /// Notes that the wallet's backup has to be told its new name or look, and tries at once. The flag keeps the old name from when it was
-    /// only the look (`backupAppearanceIsStale`): it now means either.
-    private func markBackupDetailsStale(of wallet: Wallet) {
-        guard wallet.backupRecordID != nil else { return }
-        wallet.backupAppearanceIsStale = true
-        repository.saveBackup(of: wallet)
-        Task { await syncBackupDetails() }
-    }
-
-    /// Tells the iCloud backups of the wallets whose name, theme or variant has changed since, which is tried again at each refresh until
-    /// it has been done. Nothing is said to the person: a backup with an old name or look only restores a wallet that has the older. With
-    /// no connection it waits.
-    func syncBackupDetails() async {
-        if DevSettings.dataSource == .live, NetworkMonitor.shared.isOffline { return }
-        for wallet in wallets { await syncBackupDetails(of: wallet, in: ICloudBackups.store) }
-    }
-
-    /// Tells `store` the wallet's name and look, if its backup hasn't been told. Whatever goes wrong leaves it to be done again later; a
-    /// name or look that changed while it was being told is told again.
-    func syncBackupDetails(of wallet: Wallet, in store: ICloudBackupStore) async {
-        guard wallet.backupAppearanceIsStale, let id = wallet.backupRecordID else { return }
-        let name = wallet.name
-        let appearance = WalletAppearance(of: wallet)
-        do {
-            try await store.updateDetails(id: id, walletName: name, appearance: appearance)
-        } catch {
-            return
-        }
-        guard wallet.name == name, WalletAppearance(of: wallet) == appearance else {
-            return await syncBackupDetails(of: wallet, in: store)
-        }
-        wallet.backupAppearanceIsStale = false
-        repository.saveBackup(of: wallet)
+        // The iCloud backup holds the look too: it is saved now, or when it can be.
+        ICloudBackupManager.shared.noteChange()
     }
 
     /// Shows what is known of the wallet now, a payment just sent included. Called inside an animation, the new row slides in.
@@ -320,8 +319,8 @@ final class WalletStore {
         running = task
         await task.value
         running = nil
-        // Online again, or just refreshed: a good time to tell a backup of a wallet's new name or look.
-        Task { await syncBackupDetails() }
+        // Online again, or just refreshed: a good time to save what the iCloud backup was waiting for.
+        Task { await ICloudBackupManager.shared.saveIfPossible() }
     }
 
     /// The part of a wallet's setup that fetching the prices is, ahead of its first sync.

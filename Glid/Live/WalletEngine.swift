@@ -102,6 +102,13 @@ extension WalletEngine {
         wallet.peekAddress(keychain: .external, index: 0).address.description
     }
 
+    /// Whether `address` is one of the wallet's own, any it has handed out before included (they all keep working), worked out on the
+    /// phone from its public keys, with no network.
+    func ownsAddress(_ address: String) -> Bool {
+        guard let parsed = try? Address(address: BitcoinAddress.extract(from: address), network: network.bdkNetwork) else { return false }
+        return wallet.isMine(script: parsed.scriptPubkey())
+    }
+
     /// Whether the wallet has been synced with the network before, so what it holds is known and not just empty because nothing has
     /// been fetched yet.
     nonisolated var hasSyncedBefore: Bool {
@@ -361,7 +368,8 @@ extension WalletEngine {
 
     /// Signs the payment with the wallet's secret, which the caller has just read and doesn't keep, and sends it to the network, then
     /// syncs so it shows as pending. The servers are tried in order. It blocks while the network answers, so call it off the main thread.
-    nonisolated func signAndBroadcast(_ prepared: PreparedSend, secret: WalletSecret) throws {
+    /// Returns the payment's transaction id, worked out once it is signed (a legacy address's id depends on its signature).
+    nonisolated func signAndBroadcast(_ prepared: PreparedSend, secret: WalletSecret) throws -> String {
         guard try sign(prepared.psbt, with: secret) else { throw SendError.failed }
         let transaction = try prepared.psbt.extractTx()
 
@@ -404,5 +412,6 @@ extension WalletEngine {
         defer { syncLock.unlock() }
         wallet.applyUnconfirmedTxs(unconfirmedTxs: [UnconfirmedTx(tx: transaction, lastSeen: UInt64(Date().timeIntervalSince1970))])
         _ = try? wallet.persist(persister: persister)
+        return transaction.computeTxid().description
     }
 }

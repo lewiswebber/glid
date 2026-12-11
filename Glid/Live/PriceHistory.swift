@@ -35,6 +35,7 @@ enum PriceHistory {
 
     /// Saves `prices` for these transactions.
     static func save(_ prices: [String: Decimal], for txids: [String]) {
+        guard !txids.isEmpty else { return }
         let stored = prices.mapValues { NSDecimalNumber(decimal: $0).doubleValue }
         for txid in txids { saved[txid] = stored }
         do {

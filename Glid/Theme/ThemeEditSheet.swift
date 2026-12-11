@@ -102,6 +102,16 @@ struct ThemeEditSheet: View {
 
     /// One tab for each theme: the one in use is filled.
     private var tabs: some View {
+        // Scrolls sideways when the tabs are wider than the screen (a small phone, or more themes), and is centred when they fit.
+        ScrollView(.horizontal) {
+            tabButtons
+                .padding(.horizontal, UISettings.spacingLarge)
+                .frame(minWidth: optionsWidth)
+        }
+        .scrollIndicators(.hidden)
+    }
+
+    private var tabButtons: some View {
         HStack(spacing: UISettings.spacingXS) {
             ForEach(Theme.all, id: \.id) { theme in
                 let isSelected = theme.id == selectedTheme.id

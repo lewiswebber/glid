@@ -63,6 +63,12 @@ struct SendView: View {
     /// the screen opens; until then, and for the mock, the fee is a fixed one.
     @State private var feeEstimator: FeeEstimator?
     @FocusState private var isFieldFocused: Bool
+    /// The name step's field, and the hidden one that holds the keyboard while focus moves between the address field and it.
+    @FocusState private var nameIsFocused: Bool
+    @FocusState private var holderIsFocused: Bool
+    /// Whether the address is to be saved as a contact, once the payment has gone: ticked on the address step, it asks for the name before the amount.
+    @State private var savesContact = false
+    @State private var newContactName = ""
     /// How far the keyboard rises from the bottom of the screen, or 0 while it is down. The wallet screen ignores
     /// the safe area, keyboard included, so this view keeps clear of the keyboard itself.
     @State private var keyboardHeight: CGFloat = 0
@@ -73,11 +79,8 @@ struct SendView: View {
     @State private var keyboardTop: CGFloat = .infinity
     /// True while the field holds an address: Paste is then just its icon, and Scan has become Next.
     @State private var isAddressReady = false
-    @State private var isScanning = false
-    @Environment(\.isScreenMasked) private var isScreenMasked
-    /// Counts pastes, to trigger the haptic.
-    @State private var pasteCount = 0
-    @Namespace private var namespace
+    /// Set when an address comes from the list of contacts, which has nothing left to type: the keyboard stays down on the way back.
+    @State private var keepsKeyboardDown = false
     @Environment(\.isShortScreen) private var isShort
 
     /// The gap between the heading and the field, as on the other steps with a form.
@@ -145,25 +148,27 @@ struct SendView: View {
             guard step == .address, isOpen else { return }
             await Task.yield()
             guard !Task.isCancelled else { return }
+            if keepsKeyboardDown {
+                keepsKeyboardDown = false
+                return
+            }
             isFieldFocused = true
+        }
+        // The name step brings the keyboard back to the field it has.
+        .task(id: step) {
+            guard step == .name, isOpen else { return }
+            await focusWhenReady($nameIsFocused)
         }
         // A closed screen never holds the keyboard: if anything gives the field focus then, it is taken back.
         .onChange(of: isFieldFocused) { _, isFocused in
             if isFocused && !isOpen { dismissKeyboard() }
         }
-        .onChange(of: address) { updateAddressReady() }
-        // Back from the scanner, the keyboard returns, unless an address was scanned and there is nothing left to type.
-        .onChange(of: isScanning) { _, isScanning in
-            if !isScanning && isOpen && step == .address && !BitcoinAddress.isValid(address) { isFieldFocused = true }
+        .syncsAddressReady(address: $address, isReady: $isAddressReady, onSubmit: goToAmount)
+        // An address that stops being one, or that is a contact's already, has nothing to save.
+        .onChange(of: address) {
+            if savesContact && (!BitcoinAddress.isValid(address) || contact != nil) { savesContact = false }
         }
-        // The screen is square again once the scanner has zoomed back. The cover's `onDismiss` can't be used here: it
-        // fires as the zoom starts, which showed the square corners for a moment.
-        .task(id: isScanning) {
-            guard !isScanning else { return }
-            try? await Task.sleep(for: .seconds(scannerCloseDuration))
-            guard !Task.isCancelled else { return }
-            isScreenMasked.wrappedValue = false
-        }
+        .background(alignment: .topLeading) { KeyboardHolder(isFocused: $holderIsFocused) }
         .task {
             for await notification in NotificationCenter.default.notifications(named: UIResponder.keyboardWillShowNotification) {
                 let frame = keyboardFrame(in: notification)
@@ -181,14 +186,15 @@ struct SendView: View {
     private var flow: some View {
         VStack(spacing: 0) {
             StepHeader(
-                number: step.number,
-                count: SendStep.count,
+                number: step.number(savesContact: savesContact),
+                count: SendStep.count(savesContact: savesContact),
                 onBack: goBack,
                 horizontalInset: contentInset,
                 topPadding: headerTop,
                 // The first step has nowhere to go back to: the Close button is there for leaving.
                 showsBack: step != .address,
-                title: headerTitle
+                title: headerTitle,
+                detail: step == .amount ? quote.balanceTitle : nil
             )
             // The result is the end: nothing to go back to.
             .opacity(step == .result ? 0 : 1)
@@ -231,9 +237,14 @@ struct SendView: View {
     private var headerTitle: StepTitle? {
         switch step {
         case .amount:
-            StepTitle(prefix: "TO: ", value: recipient.abbreviated(prefix: 4, suffix: 4))
+            // A saved contact's name, the address (checked at the review, where the name has its address under it) otherwise.
+            StepTitle(prefix: "TO: ", value: contact?.displayName ?? recipient.abbreviated(prefix: 4, suffix: 4))
         case .review:
             StepTitle(value: "REVIEW", valueOpacity: 0.5)
+        case .contacts:
+            StepTitle(value: "CHOOSE A CONTACT", valueOpacity: 0.5)
+        case .name:
+            StepTitle(prefix: "FOR: ", value: recipient.abbreviated(prefix: 4, suffix: 4))
         case .address, .result:
             nil
         }
@@ -244,6 +255,10 @@ struct SendView: View {
         switch step {
         case .address:
             addressScreen
+        case .contacts:
+            SendContactsView(ownWallets: ownWalletContacts, onPick: pick)
+        case .name:
+            ContactNameStep(name: $newContactName, isFocused: $nameIsFocused, buttonTitle: "Next") { go(to: .amount) }
         case .amount:
             SendAmountView(
                 text: amountText,
@@ -276,6 +291,9 @@ struct SendView: View {
 
                 addressField
                     .padding(.top, fieldGap)
+
+                contactPill
+                    .padding(.top, UISettings.spacingMedium)
             }
             .stepContent()
 
@@ -293,7 +311,7 @@ struct SendView: View {
         ClearableTextField(
             "Bitcoin address",
             text: $address,
-            prompt: "BTC address here",
+            prompt: "Paste or type an address",
             lineLimit: 1...maxAddressLines,
             isFocused: $isFieldFocused
         )
@@ -307,84 +325,103 @@ struct SendView: View {
         .foregroundStyle(.white)
     }
 
-    /// Scan, Paste and Close, with Scan on the left like the wallet screen's. Once the field holds an address, Paste
-    /// collapses away and Scan, now Next, grows into the space. Widths are set explicitly, since a fill can't animate
-    /// into a fixed size.
-    private var buttons: some View {
-        GeometryReader { proxy in
-            let circle = UISettings.sizeXL
-            // The gap after Paste goes with it, but the one before Close stays.
-            let gaps = (isAddressReady ? 1 : 2) * UISettings.spacingXS
-            let free = proxy.size.width - circle - gaps
-            let pasteWidth = isAddressReady ? 0 : free / 2
+    /// The contact the address is of, if a saved one or one of the person's wallets has it.
+    private var contact: Contact? { ContactStore.shared.recipient(forAddress: recipient) }
 
-            HStack(spacing: 0) {
-                mainButton
-                    .sized(width: free - pasteWidth)
-                    // The scanner grows out of this button and shrinks back into it, whatever its width.
-                    .matchedTransitionSource(id: Self.scanTransitionID, in: namespace) { source in
-                        source.clipShape(.rect(cornerRadius: UISettings.sizeXL / 2))
-                    }
-                    .padding(.trailing, UISettings.spacingXS)
+    /// The person's other wallets, to send to like a contact (the one the payment is from is left out).
+    private var ownWalletContacts: [Contact] {
+        ContactStore.shared.ownWalletContacts.filter { $0.ownWalletID != wallet?.id }
+    }
 
-                PillButton("Paste", icon: .paste, style: .flat, action: pasteAddress)
-                    .sized(width: pasteWidth, showsTitle: !isAddressReady)
-                    .opacity(isAddressReady ? 0 : 1)
-                    .allowsHitTesting(!isAddressReady)
-                    .accessibilityHidden(isAddressReady)
-                    .padding(.trailing, isAddressReady ? 0 : UISettings.spacingXS)
+    /// What is under the address field: the contacts to choose from, in a small flat pill ("Choose a contact", or the name once the address is a contact's
+    /// or one of the wallets', to choose another), or, for a valid address that is nobody's, a box to tick to save it as a contact, with no pill.
+    private enum PillKind: Hashable {
+        case choose
+        case contact(Contact.ID)
+        case save
+    }
 
-                CloseButton(style: .flat, action: close)
+    /// It changes with the address: the pill follows it (editing the address puts "Choose a contact" back), and "Save to contacts" comes in its place once
+    /// the address is valid and nobody's. Ticked, the amount is asked for after a name.
+    private var contactPill: some View {
+        // Looked up once: it is asked of every wallet's addresses.
+        let contact = contact
+        let kind: PillKind = contact.map { .contact($0.id) } ?? (isAddressReady ? .save : .choose)
+        let isPill = kind != .save
+        return Button {
+            if kind == .save {
+                savesContact.toggle()
+            } else {
+                go(to: .contacts)
             }
+        } label: {
+            // The words blur in and out as the look changes, with what is beside them.
+            ZStack {
+                HStack(spacing: UISettings.spacingSmall) {
+                    switch kind {
+                    case .save:
+                        CheckboxBox(isOn: savesContact)
+                        Text("Save to contacts")
+                            .appFont(.small)
+                            .opacity(0.5)
+                            .lineLimit(1)
+                    case .contact:
+                        Image(systemName: "person.crop.circle")
+                            .font(.system(size: UISettings.fontRegular))
+                        Text(verbatim: contact?.displayName ?? "")
+                            .appFont(.small)
+                            .lineLimit(1)
+                        AppIcon("chevron_right")
+                    case .choose:
+                        Image(systemName: "person.crop.circle")
+                            .font(.system(size: UISettings.fontRegular))
+                        Text("Choose a contact")
+                            .appFont(.small)
+                            .lineLimit(1)
+                        AppIcon("chevron_right")
+                    }
+                }
+                // The box is at the field's edge, with no pill around it; the pill has room around its words.
+                .padding(.leading, isPill ? UISettings.spacingMedium : 0)
+                .padding(.trailing, isPill ? UISettings.spacingSmall : 0)
+                .id(kind)
+                .transition(.blurReplace)
+            }
+            .foregroundStyle(.white)
+            .padding(.vertical, UISettings.spacingSmall)
+            .background { FlatBackground(shape: Capsule()).opacity(isPill ? 1 : 0) }
+            .contentShape(Capsule())
         }
-        .frame(height: UISettings.sizeXL)
-        .fullScreenCover(isPresented: $isScanning) {
-            ScanView(onAddress: scanned)
-                .presentationBackground(.black)
-                .navigationTransition(.zoom(sourceID: Self.scanTransitionID, in: namespace))
-        }
-        .closesForPrivacy($isScanning)
-        .sensoryFeedback(.impact(flexibility: .soft), trigger: isAddressReady)
-        .sensoryFeedback(.impact(weight: .light), trigger: pasteCount)
+        // The pill reaches a little past the field's edge (its words are in line with the field's); the box is in line with it.
+        .offset(x: isPill ? -UISettings.spacingSmall : 0)
+        .buttonStyle(.plain)
+        .animation(.smooth(duration: 0.3), value: kind)
+        .sensoryFeedback(.selection, trigger: savesContact)
+        .accessibilityLabel(kind == .save ? "Save to contacts" : (contact.map { "Contact: \($0.displayName). Choose another" } ?? "Choose a contact"))
+        .accessibilityValue(kind == .save ? (savesContact ? "On" : "Off") : "")
+        .accessibilityAddTraits(kind == .save ? .isToggle : [])
     }
 
-    /// Scan, which becomes Next once the field holds an address.
-    private var mainButton: PillButton {
-        if isAddressReady {
-            PillButton("Next", icon: .next, iconIsTrailing: true, style: .black, action: goToAmount)
-        } else {
-            PillButton("Scan", icon: .scan, style: .black, action: openScanner)
-        }
+    /// A contact was picked: its address fills the field and the flow is back on the address, ready for Next.
+    private func pick(_ picked: Contact) {
+        address = picked.address
+        keepsKeyboardDown = true
+        go(to: .address)
     }
 
-    private static let scanTransitionID = "scan"
-
-    /// How long the scanner takes to zoom back into its button, tuned by eye to the system's transition.
-    private let scannerCloseDuration = 0.7
-
-    /// Whether the field holds something that looks like a Bitcoin address. Set in an animation, so the buttons morph.
-    private func updateAddressReady() {
-        // A multi-line field takes Return as a new line, and an address has none: it submits instead.
-        if address.contains(where: \.isNewline) {
-            address.removeAll(where: \.isNewline)
-            goToAmount()
-        }
-        let isReady = BitcoinAddress.isValid(address)
-        guard isReady != isAddressReady else { return }
-        withAnimation(.smooth(duration: 0.45)) { isAddressReady = isReady }
-    }
-
-    private func openScanner() {
-        dismissKeyboard()
-        isScreenMasked.wrappedValue = true
-        isScanning = true
-    }
-
-    /// An address the scanner read (it says itself when a code isn't one, and keeps looking). It fills the field, and the
-    /// scanner closes on the Next button that appears with it.
-    private func scanned(_ found: String) {
-        address = found
-        isScanning = false
+    /// Scan, Paste and Close, with Scan on the left like the wallet screen's, which becomes Next once the field holds an address.
+    private var buttons: some View {
+        AddressEntryButtons(
+            address: $address,
+            isReady: isAddressReady,
+            onNext: goToAmount,
+            onClose: close,
+            onScannerOpen: dismissKeyboard,
+            // The keyboard returns, unless an address was scanned and there is nothing left to type.
+            onScannerClose: {
+                if isOpen && step == .address && !BitcoinAddress.isValid(address) { isFieldFocused = true }
+            }
+        )
     }
 
     /// The address as it is sent to: without a payment link's prefix and query.
@@ -518,6 +555,18 @@ struct SendView: View {
     private func confirmSent() {
         isSent = true
         onSendingChange(false)
+        saveNewContact()
+    }
+
+    /// The address that was ticked to be saved, with the name asked for, is a contact once the payment has gone: the history shows the name from then on.
+    /// (Not before: a payment that fails leaves nothing saved.)
+    private func saveNewContact() {
+        guard savesContact else { return }
+        do {
+            try ContactStore.shared.add(name: newContactName, address: recipient)
+        } catch {
+            ToastCenter.shared.show(error.localizedDescription, kind: .error)
+        }
     }
 
     /// Says on a toast why a payment couldn't be built or sent.
@@ -526,15 +575,23 @@ struct SendView: View {
         ToastCenter.shared.show(failure.message, kind: failure.toastKind)
     }
 
+    /// Next on the address: to the name when the address is to be saved as a contact, else to the amount.
     private func goToAmount() {
         guard BitcoinAddress.isValid(address) else { return }
-        go(to: .amount)
+        go(to: savesContact ? .name : .amount)
     }
 
     /// Moves to another step, its content coming in from the side it is on, or rising for the confirmation.
     private func go(to newStep: SendStep) {
-        dismissKeyboard()
-        if newStep != .address {
+        // The address and the name are both typed in: the keyboard stays up between them, with focus resting on the hidden field while one field is
+        // swapped for the other.
+        let keepsKeyboard = (step == .address && newStep == .name) || (step == .name && newStep == .address)
+        if keepsKeyboard {
+            if isFieldFocused || nameIsFocused { holderIsFocused = true }
+        } else {
+            dismissKeyboard()
+        }
+        if newStep != .address && newStep != .name {
             // The keyboard is on its way down, and the room it took is the flow's at once: following it down would move
             // the whole step as it comes in.
             var transaction = Transaction()
@@ -550,7 +607,8 @@ struct SendView: View {
 
     private func goBack() {
         switch step {
-        case .amount: go(to: .address)
+        case .contacts, .name: go(to: .address)
+        case .amount: go(to: savesContact ? .name : .address)
         case .review:
             // The payment is built again from the amount on the way to the review.
             preview = nil
@@ -578,6 +636,8 @@ struct SendView: View {
             entrance = .none
             step = .address
             address = ""
+            savesContact = false
+            newContactName = ""
             amountText = ""
             currency = .fiat
             isMax = false
@@ -602,16 +662,9 @@ struct SendView: View {
     /// app to resign the first responder as well makes sure it goes, whichever view holds it.
     private func dismissKeyboard() {
         isFieldFocused = false
+        nameIsFocused = false
+        holderIsFocused = false
         UIApplication.shared.dismissKeyboard()
-    }
-
-    private func pasteAddress() {
-        guard let pasted = UIPasteboard.general.string else {
-            ToastCenter.shared.show("Nothing to paste.", kind: .warning)
-            return
-        }
-        address = BitcoinAddress.extract(from: pasted)
-        pasteCount += 1
     }
 
     /// The keyboard's frame once it has finished moving, in screen coordinates.
@@ -621,6 +674,8 @@ struct SendView: View {
 
     /// Moves the buttons with the keyboard, over the time it takes.
     private func moveKeyboard(height: CGFloat, top: CGFloat, notification: Notification) {
+        // Only where something is typed in the flow: a sheet's keyboard (adding a contact on the review) is not this screen's to rise for.
+        guard height == 0 || step == .address || step == .contacts || step == .name else { return }
         let duration = notification.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double ?? 0.25
         withAnimation(.smooth(duration: duration)) {
             keyboardHeight = height

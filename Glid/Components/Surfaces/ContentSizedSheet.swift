@@ -35,7 +35,7 @@ private struct ContentSizedSheetModifier: ViewModifier {
 
     /// The sheet's height once the content has been measured, and the half-height detent until then.
     private var detent: PresentationDetent {
-        contentHeight > 0 ? .height(contentHeight + bottomInset) : .medium
+        contentHeight > 0 ? .height((contentHeight + bottomInset).rounded()) : .medium
     }
 
     func body(content: Content) -> some View {
@@ -49,6 +49,9 @@ private struct ContentSizedSheetModifier: ViewModifier {
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { bottomInset = $0 }
+            // A sheet is not part of the step flow that opened it, and its text is in its own colour (a step flow's is white by default), whatever it
+            // shows: the wallet manager's rows read `stepForeground`.
+            .environment(\.stepForeground, .primary)
             // While the app is hidden for privacy everything about the sheet goes: what is on it, its glass and its indicator.
             .fadesForPrivacy(staysOverLock: staysOverLock)
             .presentationDetents([detent])

@@ -77,7 +77,7 @@ struct ReceiveView: View {
                 variant: wallet?.variant ?? themeVariant,
                 icon: .qrCode,
                 title: "Your address",
-                message: "Your address changes once it has been paid, so each payment you receive can go to a new one. That keeps your payments harder to link to you.\n\nEvery address you have had keeps working, forever. If someone pays an old one, the money still reaches this wallet.\n\nOnly send Bitcoin to it. Anything else sent to this address is lost forever and can't be recovered.",
+                message: "Your address changes once it has been paid, so each payment you receive can go to a new one. That keeps your payments harder to link to you.\n\nEvery address you have had keeps working, forever. If someone pays an old one, the money still reaches this wallet.\n\nOnly send bitcoin to it. Anything else sent to this address is lost forever and can't be recovered.",
                 buttonTitle: "Got it",
                 onButton: { showsAddressInfo = false },
                 canDragAway: true,
@@ -212,7 +212,7 @@ struct ReceiveView: View {
         var learnMore = AttributedString("Learn more")
         learnMore.link = URL(string: "glid://address-info")
         learnMore.underlineStyle = .single
-        return AttributedString("Only send Bitcoin assets to this address. Your address changes over time. ")
+        return AttributedString("Only send bitcoin to this address. You get a new address after each payment, and old ones keep working. ")
             + learnMore
     }
 

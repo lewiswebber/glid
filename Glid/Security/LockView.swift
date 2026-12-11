@@ -103,14 +103,14 @@ struct LockView: View {
     }
 
     /// What the sheet says: to wait and try again first, then that a PIN can't be recovered, and the ways back in. Face ID or Touch ID,
-    /// where it is on, opens the app and a new PIN is chosen from the security settings; without it, the only way is to start again and
-    /// import the wallet with its recovery phrase.
+    /// where it is on, opens the app and a new PIN is chosen from Settings; without it, the way back is to delete Glid and install it again,
+    /// when the wallets still on the phone are offered, or can be restored from the iCloud backup or with their recovery phrases.
     private var forgottenPinMessage: LocalizedStringKey {
         let wait = forgottenPinFollowsWait ? "Try entering your PIN again when the timer has run out.\n\n" : ""
         if lock.biometricsEnabled {
-            return "\(wait)A forgotten PIN can't be recovered. But you can open Glid with \(lock.biometricName) (the button at the top right) and choose a new PIN in Security settings."
+            return "\(wait)A forgotten PIN can't be recovered. But you can open Glid with \(lock.biometricName) (the button at the top right) and choose a new PIN in Settings."
         }
-        return "\(wait)A forgotten PIN can't be recovered. The only way back in is to delete Glid, install it again and import your wallet with its recovery phrase. Without that phrase, the money can't be recovered."
+        return "\(wait)A forgotten PIN can't be recovered. The way back in is to delete Glid and install it again. Glid then offers to bring your wallets back, or you can restore them from your iCloud backup or with each recovery phrase. Without one of these, the money can't be recovered."
     }
 
     /// The title, with the back arrow and the Face ID or Touch ID button on either side, in a row as tall as the home screen's.

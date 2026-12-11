@@ -44,6 +44,7 @@ struct TransactionsView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @AppStorage(Currency.storageKey) private var currencyCode = Currency.defaultCode
+    private let contacts = ContactStore.shared
     @State private var scrollPosition = ScrollPosition()
     /// How many of the transactions have rows. Building a row for every one of a long history made swiping to the wallet and
     /// opening and closing the card heavy, so there is a page of them, and the next page is added as the list is scrolled near
@@ -104,6 +105,15 @@ struct TransactionsView: View {
                 }
                 .scrollDisabled(!isScrollEnabled)
                 .scrollIndicators(.hidden)
+                // Rows scrolling up under the title fade away instead of being cut off. The first month's header starts this far in,
+                // so nothing is faded at rest. Closed, the list isn't scrolled and has no fade.
+                .mask {
+                    VStack(spacing: 0) {
+                        LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
+                            .frame(height: showsMonths ? WalletManagerLayout.headerGap : 0)
+                        Color.black
+                    }
+                }
                 .contentMargins(.bottom, bottomInset, for: .scrollContent)
                 .onScrollGeometryChange(for: Bool.self) { geometry in
                     geometry.contentOffset.y <= -geometry.contentInsets.top + 1
@@ -295,7 +305,7 @@ struct TransactionsView: View {
                 // At the largest text sizes the parts don't fit side by side, so each has a line of its own and may wrap.
                 VStack(alignment: .leading, spacing: 0) {
                     Text(transaction.label)
-                    Text(transaction.displayName)
+                    Text(contacts.displayName(of: transaction))
                         .foregroundStyle(.primary.opacity(0.5))
                     date
                     HStack(spacing: 0) {
@@ -309,7 +319,7 @@ struct TransactionsView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         HStack(spacing: UISettings.spacingSmall) {
                             Text(transaction.label)
-                            Text(transaction.displayName)
+                            Text(contacts.displayName(of: transaction))
                                 .foregroundStyle(.primary.opacity(0.5))
                         }
                         date

@@ -15,7 +15,14 @@ struct TransactionDetailView: View {
     let walletName: String
     /// The wallet's variant, for the glass tint (see `contentSizedSheet`).
     let variant: ThemeVariant
+    /// Called with the contact when its name is tapped: the screen opens the contact's page in the wallet manager. Nil where the details are
+    /// opened from that contact's own page, so the name isn't a link.
+    var onOpenContact: ((Contact) -> Void)?
+    /// Called with an address when "Add to contacts" is chosen for it: the screen opens the wallet manager on adding it. Nil where the details are opened
+    /// from a contact's page, where the address already is one.
+    var onAddContact: ((String) -> Void)?
 
+    private let contacts = ContactStore.shared
     @Environment(\.colorScheme) private var colorScheme
     @AppStorage(Currency.storageKey) private var currencyCode = Currency.defaultCode
     @Environment(\.openURL) private var openURL
@@ -111,8 +118,8 @@ struct TransactionDetailView: View {
             row("Date", transaction.date.formatted(.dateTime.month(.abbreviated).day().year().hour().minute()))
             divider
             // The other side's row is left out, with its line, when it isn't known (a real payment received: the chain doesn't
-            // say who sent it).
-            let hasOtherSide = transaction.counterparty != nil || transaction.address != nil
+            // say who sent it, unless it was one of the person's own wallets).
+            let hasOtherSide = transaction.counterparty != nil || transaction.address != nil || contacts.contact(for: transaction) != nil
             if isSent {
                 row("From", walletName)
                 divider
@@ -132,11 +139,20 @@ struct TransactionDetailView: View {
             VStack(spacing: UISettings.spacingMedium) {
                 if let fee = money.feeAmount(of: transaction), let feeBTC = transaction.feeBTC {
                     row(
-                        "Network Fee",
+                        "Network fee",
                         money.currency.format(fee),
                         secondary: feeBTC.formattedBTC(decimals: 6)
                     )
                     divider
+                    // What left the wallet: the amount and the fee. A payment that failed never did.
+                    if transaction.status != .failed, let total = money.totalAmount(of: transaction) {
+                        row(
+                            "Total",
+                            money.currency.format(total),
+                            secondary: (transaction.amountBTC + feeBTC).formattedBTC(decimals: 6)
+                        )
+                        divider
+                    }
                 }
                 copyableRow("Transaction ID", transactionID.abbreviated(prefix: 6, suffix: 4), copying: transactionID)
             }
@@ -145,15 +161,32 @@ struct TransactionDetailView: View {
         .padding(.bottom, UISettings.sizeMedium)
     }
 
-    /// The row for who it was with. A saved contact is shown by name (later a link to the contact); an address that
-    /// isn't saved is shortened, with a button that copies it.
+    /// The row for who it was with. A saved contact is shown by name, which opens the contact's page (softer, to show it will); an address that
+    /// isn't saved is shortened, with a menu to save it as a contact or copy it.
     @ViewBuilder
     private func otherSideRow(_ title: LocalizedStringResource) -> some View {
-        if let name = transaction.counterparty {
-            // Softer, like the name in the history, to show it will open the contact.
+        if let contact = contacts.contact(for: transaction) {
+            if let onOpenContact {
+                Button {
+                    onOpenContact(contact)
+                } label: {
+                    row(title, contact.displayName, valueOpacity: 0.5)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+            } else {
+                row(title, contact.displayName, valueOpacity: 0.5)
+            }
+        } else if let name = transaction.counterparty {
             row(title, name, valueOpacity: 0.5)
         } else if let address = transaction.address {
-            copyableRow(title, address.abbreviated(prefix: 4, suffix: 4), copying: address)
+            HStack(spacing: UISettings.spacingMedium) {
+                Text(title)
+                    .foregroundStyle(.primary.opacity(0.6))
+                Spacer(minLength: UISettings.spacingMedium)
+                Text(address.abbreviated(prefix: 4, suffix: 4))
+                AddressMenu(address: address, onAddContact: onAddContact)
+            }
         }
     }
 
@@ -176,6 +209,7 @@ struct TransactionDetailView: View {
             Spacer(minLength: UISettings.spacingMedium)
             VStack(alignment: .trailing, spacing: 0) {
                 Text(value)
+                    .lineLimit(1)
                     .opacity(valueOpacity)
                 if let secondary {
                     Text(secondary)
@@ -189,7 +223,11 @@ struct TransactionDetailView: View {
     }
 
     /// A row whose value is shortened, with a button that copies the whole of it.
-    private func copyableRow(_ title: LocalizedStringResource, _ shortValue: String, copying value: String) -> some View {
+    private func copyableRow(
+        _ title: LocalizedStringResource,
+        _ shortValue: String,
+        copying value: String
+    ) -> some View {
         HStack(spacing: UISettings.spacingMedium) {
             Text(title)
                 .foregroundStyle(.primary.opacity(0.6))

@@ -5,11 +5,10 @@
 
 import SwiftUI
 
-/// The iCloud backups page of the wallet manager (from Security settings): what the backups are, and every one there is in the person's
-/// iCloud, each with its wallet's name and look, to be removed. A backup of a wallet that is on this phone says so. Removing one asks
-/// first, in a sheet, then Face ID, Touch ID or the PIN. The wallet keeps its keys: it only goes back to "Not backed up".
+/// The older iCloud backups page of the wallet manager (from the iCloud backup page): the backups made before there was one for all the
+/// wallets, one for each wallet, each with its wallet's name and look, to be removed. They still open when a wallet is brought back from
+/// iCloud. Removing one asks first, in a sheet, then Face ID, Touch ID or the PIN. The wallets keep their keys.
 struct WalletManagerBackupsPage: View {
-    let wallets: [Wallet]
     /// The screen's bottom safe area and how far the sheet reaches past it.
     let bottomInset: CGFloat
     /// The space above the header.
@@ -26,13 +25,14 @@ struct WalletManagerBackupsPage: View {
 
     @State private var content = Content.loading
     @State private var removing: ICloudBackup?
+    /// Whether the sheet that asks before every older backup is deleted is up.
+    @State private var isDeletingAll = false
     @Environment(\.themeVariant) private var variant
-    @AppStorage(Currency.storageKey) private var currencyCode = Currency.defaultCode
 
     var body: some View {
         WalletManagerInfoPage(
-            title: "iCloud backups",
-            paragraph: "Encrypted copies of your wallets, kept in your iCloud. Removing one deletes it for good. Your wallet and its money aren't touched.",
+            title: "Older backups",
+            paragraph: "Made before, one for each wallet. They still work. Deleting one can't be undone, and your wallet and its money aren't touched.",
             bottomInset: bottomInset,
             topInset: topInset,
             blocksSwipeDown: $blocksSwipeDown,
@@ -40,54 +40,68 @@ struct WalletManagerBackupsPage: View {
         ) {
             switch content {
             case .loading:
-                WalletManagerNote(text: "Looking in your iCloud...")
+                // Nothing while it looks: it is quick, and a word would flash.
+                EmptyView()
             case .backups(let backups):
                 if backups.isEmpty {
-                    WalletManagerNote(text: "No iCloud backups found")
+                    WalletManagerNote(text: "No older backups found")
+                        .revealsWhenAppearing()
                 } else {
                     list(backups)
+                        .revealsWhenAppearing()
                 }
             case .failed(let problem):
                 failure(problem)
+                    .revealsWhenAppearing()
             }
         }
         .task { await load() }
         .sheet(item: $removing) { backup in
             RemovalSheet(
                 variant: variant,
-                title: "Remove \(backup.name) from iCloud",
-                message: LocalizedStringKey(message(for: backup)),
-                buttonTitle: "Remove from iCloud",
+                title: "Delete \(backup.name) from iCloud",
+                message: "This deletes the backup from your iCloud, and you can't undo it. You won't be able to restore the wallet from it. First, check that you have its recovery phrase, or that the wallet is empty. The money in the wallet doesn't move.",
+                buttonTitle: "Delete backup",
                 onRemove: { remove(backup) }
             )
         }
-        .onChange(of: PrivacyCover.shared.sheetCloseCount) { removing = nil }
+        .sheet(isPresented: $isDeletingAll) {
+            RemovalSheet(
+                variant: variant,
+                title: "Delete all older backups",
+                message: "This deletes every older backup from your iCloud, and you can't undo it. You won't be able to restore those wallets from them. First, check that you have each recovery phrase, or that the wallets are empty. The money in the wallets doesn't move.",
+                buttonTitle: "Delete all backups",
+                onRemove: removeAll
+            )
+        }
+        .onChange(of: PrivacyCover.shared.sheetCloseCount) {
+            removing = nil
+            isDeletingAll = false
+        }
     }
 
     // MARK: The list
 
+    /// The backups in a rounded card, with a red link under it that deletes them all.
     private func list(_ backups: [ICloudBackup]) -> some View {
         VStack(spacing: UISettings.spacingMedium) {
-            ForEach(backups) { backup in
-                row(backup)
-                RowDivider()
-            }
+            WalletManagerCardList(items: backups) { row($0) }
+            WalletManagerRedLink("Delete all older backups") { isDeletingAll = true }
         }
     }
 
     private func row(_ backup: ICloudBackup) -> some View {
         let look = (backup.appearance ?? .newWallet).resolved
         return WalletManagerRow(verbatim: backup.name, detail(of: backup), accessory: .remove, action: { removing = backup }) {
-            ThemeThumbnail(theme: look.theme, variant: look.variant)
+            WalletThumbnail(name: backup.name, theme: look.theme, variant: look.variant)
                 .frame(width: WalletManagerLayout.circleSize, height: WalletManagerLayout.circleSize)
                 .accessibilityHidden(true)
         }
     }
 
-    /// Under the name: when it was made, and that its wallet is on this phone, if it is.
+    /// Under the name: when it was made.
     private func detail(of backup: ICloudBackup) -> String {
-        let date = backup.date.formatted(date: .abbreviated, time: .omitted)
-        return localWallet(of: backup) == nil ? date : String(localized: "On this iPhone, \(date)")
+        backup.date.formatted(date: .abbreviated, time: .omitted)
     }
 
     private func failure(_ problem: BackupStoreError) -> some View {
@@ -99,20 +113,6 @@ struct WalletManagerBackupsPage: View {
     }
 
     // MARK: Removing
-
-    /// The wallet on this phone that the backup is the backup of, if there is one.
-    private func localWallet(of backup: ICloudBackup) -> Wallet? {
-        wallets.first { $0.backupRecordID == backup.id }
-    }
-
-    private func message(for backup: ICloudBackup) -> String {
-        var text = String(localized: "This removes this backup from your iCloud for good, so you can no longer restore the wallet from it. Make sure you still have its recovery phrase, or that the wallet is empty. The money in the wallet isn't touched.")
-        if let wallet = localWallet(of: backup), wallet.hasSynced, wallet.balanceBTC > 0 {
-            let amount = DisplayMoney(code: currencyCode).format(wallet.balanceUSD)
-            text += " " + String(localized: "\(wallet.name) holds \(amount) on this phone.")
-        }
-        return text
-    }
 
     private func load() async {
         content = .loading
@@ -130,7 +130,7 @@ struct WalletManagerBackupsPage: View {
                 ToastCenter.shared.show(problem.message, kind: problem.toastKind)
                 return
             }
-            guard await AppLock.shared.authorize(reason: "Remove \(backup.name) from iCloud") else { return }
+            guard await AppLock.shared.authorize(reason: "Delete \(backup.name) from iCloud") else { return }
             do {
                 try await ICloudBackups.store.delete(id: backup.id)
             } catch {
@@ -138,12 +138,44 @@ struct WalletManagerBackupsPage: View {
                 ToastCenter.shared.show(failure.message, kind: failure.toastKind)
                 return
             }
-            if let wallet = localWallet(of: backup) { WalletStore.shared.forgetBackup(of: wallet) }
             removing = nil
             withAnimation(.smooth) {
                 if case .backups(let backups) = content { content = .backups(backups.filter { $0.id != backup.id }) }
             }
-            ToastCenter.shared.show("Backup removed: \(backup.name)", kind: .success)
+            ToastCenter.shared.show("Backup deleted: \(backup.name)", kind: .success)
+        }
+    }
+
+    /// Deletes every older backup once the person has been approved. If one fails, the ones before it are gone, the list shows what is
+    /// left, and the failure is said on a toast.
+    private func removeAll() {
+        guard case .backups(let backups) = content, !backups.isEmpty else { return }
+        Task {
+            if let problem = await ICloudBackups.problem(checkingAccount: false) {
+                ToastCenter.shared.show(problem.message, kind: problem.toastKind)
+                return
+            }
+            guard await AppLock.shared.authorize(reason: "Delete all older backups from iCloud") else { return }
+            var deleted = Set<String>()
+            var failure: BackupStoreError?
+            for backup in backups {
+                do {
+                    try await ICloudBackups.store.delete(id: backup.id)
+                    deleted.insert(backup.id)
+                } catch {
+                    failure = BackupStoreError(error)
+                    break
+                }
+            }
+            isDeletingAll = false
+            withAnimation(.smooth) {
+                content = .backups(backups.filter { !deleted.contains($0.id) })
+            }
+            if let failure {
+                ToastCenter.shared.show(failure.message, kind: failure.toastKind)
+            } else {
+                ToastCenter.shared.show("Older backups deleted", kind: .success)
+            }
         }
     }
 }

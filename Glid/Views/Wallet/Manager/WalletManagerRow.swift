@@ -12,6 +12,48 @@ enum WalletManagerLayout {
     /// The circle of a wallet's theme, or of a currency's flag. One-off: the design's row is 44pt tall, between the
     /// tokens `sizeSmall` and `sizeMedium`.
     static let circleSize: CGFloat = 44
+    /// How far a card of rows, and the button under one, is from the sheet's edges: closer than the text and the wallets, which keep `inset`.
+    static let cardInset = UISettings.spacingSmall
+    /// The room under a page's header when what is under it scrolls: the content is cut off this far below the header, not right at it. The
+    /// page's own top padding is `spacingXL` less this, so where the content starts doesn't change.
+    static let headerGap = UISettings.spacingMedium
+    /// The red of what can't be undone.
+    static let destructiveColor = Color(hex: 0xD71C2B)
+}
+
+extension View {
+    /// Sets `flag` while a scroll view is scrolled away from its top, so a swipe down scrolls it instead of closing the manager's sheet.
+    func blocksSwipeDownWhenScrolled(_ flag: Binding<Bool>) -> some View {
+        onScrollGeometryChange(for: Bool.self) { geometry in
+            geometry.contentOffset.y <= -geometry.contentInsets.top + 1
+        } action: { _, isAtTop in
+            flag.wrappedValue = !isAtTop
+        }
+    }
+
+    /// Fades a scroll view's content away at its top and bottom edges, over `WalletManagerLayout.headerGap`, instead of cutting it off. The
+    /// edges are where the cut was, so the fade is added to the clear room there (nothing is visible at the very edge). The content has to
+    /// start, and end, at least this far in from the edges (the pages' top and bottom padding do), or it is faded at rest.
+    func fadesAtScrollEdges() -> some View {
+        mask {
+            VStack(spacing: 0) {
+                LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
+                    .frame(height: WalletManagerLayout.headerGap)
+                Color.black
+                LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
+                    .frame(height: WalletManagerLayout.headerGap)
+            }
+        }
+    }
+
+    /// A group of rows in a rounded card, like the one on a wallet's page. The rows keep the usual margin inside it. With `widerThanText` the
+    /// card itself reaches out to `cardInset` from the sheet's edges (for a card in a page whose text and rows have the usual margin).
+    func managerCard(verticalPadding: CGFloat = UISettings.spacingLarge, widerThanText: Bool = false) -> some View {
+        padding(.horizontal, UISettings.spacingLarge)
+            .padding(.vertical, verticalPadding)
+            .background { FlatBackground(shape: RoundedRectangle(cornerRadius: UISettings.cornerRadiusM)) }
+            .padding(.horizontal, widerThanText ? -(WalletManagerLayout.inset - WalletManagerLayout.cardInset) : 0)
+    }
 }
 
 /// An SF Symbol in a circle of the size of a row's, on a flat fill.
@@ -50,6 +92,8 @@ struct WalletManagerRow<Leading: View>: View {
     var accessory = Accessory.chevron
     /// How many lines the text may take before it is cut: one, unless the row is asked to wrap (`wrapsText()`).
     private var lineLimit: Int? = 1
+    /// What a tap on a row that is only a bin's (`Accessory.remove`) does, anywhere but on the bin.
+    private var rowTap: (() -> Void)?
     let action: () -> Void
     @ViewBuilder let leading: () -> Leading
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -96,10 +140,24 @@ struct WalletManagerRow<Leading: View>: View {
         return row
     }
 
+    /// The same row, where a tap anywhere but on its bin does this. Without it only the bin does anything, so a tap on the rest of the row
+    /// can't remove anything by mistake.
+    func onRowTap(_ action: @escaping () -> Void) -> Self {
+        var row = self
+        row.rowTap = action
+        return row
+    }
+
     var body: some View {
         if accessory.isRemove {
             // Only the bin is a button, so a tap on the rest of the row can't remove anything by mistake.
-            content
+            if let rowTap {
+                content
+                    .contentShape(.rect)
+                    .onTapGesture(perform: rowTap)
+            } else {
+                content
+            }
         } else {
             Button(action: action) {
                 content
@@ -116,7 +174,7 @@ struct WalletManagerRow<Leading: View>: View {
             VStack(alignment: .leading, spacing: 0) {
                 title
                 Text(subtitle)
-                    .foregroundStyle(.primary.opacity(0.5))
+                    .stepText(0.5)
             }
             .appFont(.small)
             // Past the default text size a row's words wrap rather than being cut short (the manager's pages are a step flow, so this
@@ -126,7 +184,7 @@ struct WalletManagerRow<Leading: View>: View {
             .fixedSize(horizontal: false, vertical: true)
             .multilineTextAlignment(.leading)
 
-            Spacer(minLength: UISettings.spacingMedium)
+            Spacer(minLength: 0)
 
             switch accessory {
             case .chevron:
@@ -189,12 +247,19 @@ struct WalletManagerParagraph: View {
     }
 }
 
-/// The top of a page that is not the list: the back arrow, and the page's title in the middle.
-struct WalletManagerPageHeader: View {
+/// The top of a page that is not the list: the back arrow, and the page's title in the middle, and what a page may have at the end (a menu).
+struct WalletManagerPageHeader<Trailing: View>: View {
     /// Left out where the screen under the header has its own heading.
     let title: LocalizedStringResource?
     /// Nil leaves the back arrow out (its space stays, so the page is laid out the same): the page can only be left by what is on it.
     let onBack: (() -> Void)?
+    @ViewBuilder let trailing: () -> Trailing
+
+    init(title: LocalizedStringResource?, onBack: (() -> Void)?, @ViewBuilder trailing: @escaping () -> Trailing) {
+        self.title = title
+        self.onBack = onBack
+        self.trailing = trailing
+    }
 
     var body: some View {
         ZStack {
@@ -211,8 +276,16 @@ struct WalletManagerPageHeader: View {
                     .allowsHitTesting(onBack != nil)
                     .accessibilityHidden(onBack == nil)
                 Spacer()
+                trailing()
             }
         }
         .padding(.horizontal, WalletManagerLayout.inset)
+    }
+}
+
+extension WalletManagerPageHeader where Trailing == EmptyView {
+    /// A header with nothing at its end.
+    init(title: LocalizedStringResource?, onBack: (() -> Void)?) {
+        self.init(title: title, onBack: onBack) { EmptyView() }
     }
 }

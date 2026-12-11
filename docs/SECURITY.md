@@ -43,7 +43,8 @@ can't rebuild it ourselves; we trust that release and its checksum.
 | A wallet's record (name, look, order) | A file in Application Support (and a copy in the Keychain) | iOS file protection `completeUnlessOpen`, the folder left out of device backups |
 | The chain history of a wallet | BDK's database in the same folder | Same; it holds public information about addresses |
 | The PIN | The Keychain: a salted PBKDF2 hash (100,000 rounds), never the PIN | A wrong PIN starts a wait after the third try, doubling to 15 minutes (kept in `UserDefaults`) |
-| An iCloud backup | The person's own iCloud, CloudKit private database | Encrypted on the phone first: Argon2id (3 passes, 256 MiB) from the password, then ChaCha20-Poly1305; the header with the settings is authenticated; a new salt and nonce each time. Only the name and the look (theme and variant ids) are readable |
+| The iCloud backup (every wallet's words, name and look, the display currency) and the contacts | The person's own iCloud, CloudKit private database | Encrypted on the phone first: Argon2id (3 passes, 256 MiB) from the password, then ChaCha20-Poly1305; the header with the settings is authenticated; a new salt and nonce each time. iCloud holds ciphertext and a date: not even the names are readable |
+| The backup key (what Argon2id made from the password, with its salt and settings) | The Keychain, `WhenUnlockedThisDeviceOnly`, not synced, not in a device backup, in the same service as the wallets' secrets | Used only once the person is approved (Face ID, Touch ID or the PIN). It opens that one backup, and can't be turned back into the password |
 | Preferences (currency, appearance, lock delay) | `UserDefaults` | Nothing secret |
 
 No secret goes to a log: every `print` is inside `#if DEBUG`. The only things copied to the clipboard are an address and a transaction id; the phrase never is. The
@@ -76,12 +77,14 @@ taps Paste, and shows the full address on the review before anything is signed.
 - A server can ask for a high fee: capped by the fee ceiling and a dollar limit (`FeeService`), and the lower of two servers' answers is used.
 - A server can refuse to answer (the wallet shows a note instead of its balance and says so) or refuse a payment (the next server is tried).
 
-**Someone with the person's Apple ID.** They can download the encrypted backups. They have to guess the password, with Argon2id making each guess cost about a second and
-256 MiB. A weak password is refused (`BackupPassword`); an "okay" one of 8 or 9 characters is the weakest accepted. *Open:* a strong password (12 or more characters) is
+**Someone with the person's Apple ID.** They can download the encrypted backup. They have to guess the password, with Argon2id making each guess cost about a second and
+256 MiB. One password protects every wallet in the backup, so it has to be strong. A weak password is refused (`BackupPassword`); an "okay" one of 8 or 9 characters is the weakest accepted. *Open:* a strong password (12 or more characters) is
 what makes this safe; the screens already say so. A forgotten password can't be recovered, by design.
 
 **Someone who takes the backup from a computer backup of the phone.** The Keychain items are `ThisDeviceOnly` and not in the backup; the wallet files are excluded. A restored
 phone has no keys, and Glid says so ("Wallets from before" finds nothing).
+
+**Someone with the person's unlocked phone and system-level tools.** The backup key is in the Keychain next to the wallets' own secrets, so it adds nothing they couldn't already reach; it can open the backup, and only that.
 
 **A bad update of a dependency.** Blocked by exact pins and the commit in `Package.resolved`; the BDK binary by its checksum.
 

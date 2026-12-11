@@ -12,10 +12,14 @@ import Observation
 @Observable
 final class Wallet: Identifiable, Decodable {
     let id: String
+    /// The most characters a name may have, when it is given and when it is changed.
+    static let maxNameLength = 20
+
     /// Changed by renaming the wallet in the wallet manager.
     var name: String
-    /// The address money is received at.
-    let address: String
+    /// The address money is received at: the first one that hasn't received anything yet, so it changes once it has been paid (a sync finds that,
+    /// `LiveWalletRepository.apply`). Every earlier address keeps working.
+    var address: String
     /// Changed by the theme switcher, together with `variant`.
     var theme: Theme
     /// Changed by the theme switcher, and saved with the wallet's record (`WalletRepository.saveAppearance`; the mock keeps it in
@@ -32,16 +36,14 @@ final class Wallet: Identifiable, Decodable {
     /// Set when it couldn't be synced (no connection) and its balance is shown anyway, as a note, with a message: nothing is known of
     /// it. Not kept: the next launch starts over.
     var showsBalanceBeforeSync = false
-    /// When the wallet was last backed up to iCloud, and the record that backup is, so a newer one can take its place. Nil when it
-    /// never was.
+    /// When the wallet was last put in the iCloud backup (`ICloudBackupManager`). Nil when it never was, or the backup was turned off.
     var backupDate: Date?
-    var backupRecordID: String?
-    /// Set when the wallet's theme or variant has changed since its backup's record was told, so it is told again (when it can be).
-    var backupAppearanceIsStale = false
+    /// When the wallet was made or brought back on this phone, if that is known (a real wallet's record says; the mock's is made up).
+    var createdAt: Date?
     /// When the wallet was last backed up to iCloud, in words for a row, or that it never was.
     var backupSummary: String {
         guard let backupDate else { return "Not backed up" }
-        return "Last Backup: \(backupDate.formatted(.dateTime.month(.abbreviated).day().year()))"
+        return "Last backup: \(backupDate.backupStamp)"
     }
 
     /// Whether the person is reminded to back the wallet up to iCloud when money arrives and it has no backup. Turned off by "Don't

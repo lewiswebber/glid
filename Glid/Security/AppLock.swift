@@ -7,7 +7,7 @@ import LocalAuthentication
 import Observation
 import SwiftUI
 
-/// How long the app can be away before it asks for the PIN again, which the person picks in the security settings.
+/// How long the app can be away before it asks for the PIN again, which the person picks in Settings.
 enum LockDelay: Int, CaseIterable, Identifiable {
     case immediately = 0
     case oneMinute = 60
@@ -16,7 +16,7 @@ enum LockDelay: Int, CaseIterable, Identifiable {
     case thirtyMinutes = 1800
 
     /// Five minutes: long enough that a glance at a message, or a trip to another app and back, doesn't cost a Face ID, short enough that
-    /// a phone put down is shut Only until the person picks another.
+    /// a phone put down is shut (decided 2026-11-29; it was a minute before). Only until the person picks another.
     static let standard = LockDelay.fiveMinutes
 
     var id: Int { rawValue }
@@ -140,7 +140,7 @@ final class AppLock {
     /// Opens the app if `pin` is the right one.
     func unlock(with pin: String) -> PINResult {
         let result = check(pin)
-        if result == .accepted { isLocked = false }
+        if result == .accepted { opened() }
         return result
     }
 
@@ -182,7 +182,7 @@ final class AppLock {
     // MARK: - Face ID and Touch ID
 
     /// Which of the two this phone has, or none (or it isn't set up in Settings). Asking the phone is a call out of the app that takes a
-    /// moment, and a screen asks it for every line it draws (the security settings did, on every frame of a swipe down, which made it
+    /// moment, and a screen asks it for every line it draws (the settings page did, on every frame of a swipe down, which made it
     /// jitter), so the answer is kept until the app comes to the front again, when Settings may have changed it.
     var biometryType: LABiometryType {
         if let knownBiometryType { return knownBiometryType }
@@ -206,6 +206,14 @@ final class AppLock {
     var biometricName: String {
         if usesTouchID { return "Touch ID" }
         return biometryType == .opticID ? "Optic ID" : "Face ID"
+    }
+
+    /// What approving something (showing the recovery phrase, a payment) asks of the person, in words: the phone's own way and the PIN,
+    /// or the PIN alone when Face ID or Touch ID is off.
+    var approvalRequirement: String {
+        biometricsEnabled
+            ? String(localized: "Needs \(biometricName) or your PIN")
+            : String(localized: "Needs your PIN")
     }
 
     /// Whether the person has been asked about Face ID or Touch ID, and answered either way.
@@ -244,10 +252,16 @@ final class AppLock {
         defaults.set(true, forKey: Key.biometricsAsked)
     }
 
+    /// The person got in (the PIN, Face ID or Touch ID): the app is open, and what the iCloud backup was waiting to save is saved.
+    private func opened() {
+        isLocked = false
+        Task { await ICloudBackupManager.shared.saveIfPossible() }
+    }
+
     /// Opens the app with Face ID or Touch ID, if it is on and the phone recognises the person.
     func unlockWithBiometrics() async -> Bool {
         guard biometricsEnabled, await evaluateBiometrics(reason: "Open Glid") else { return false }
-        isLocked = false
+        opened()
         return true
     }
 

@@ -29,8 +29,10 @@ struct ThemeBackground: View {
             .transaction { $0.animation = nil }
             .clipped()
             .allowsHitTesting(false)
+        } else if theme.kind == .gradient {
+            GradientBackground(variant: variant)
         } else {
-            ColorBackground(variant: variant)
+            SolidBackground(variant: variant)
         }
     }
 
@@ -40,7 +42,7 @@ struct ThemeBackground: View {
         case .glow: GlowBackground(variant: variant, time: time, size: size)
         case .wave: WaveBackground(variant: variant, time: time)
         // Static, so drawn above and never here.
-        case .color: EmptyView()
+        case .solid, .gradient: EmptyView()
         }
     }
 }

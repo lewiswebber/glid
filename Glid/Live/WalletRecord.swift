@@ -17,12 +17,9 @@ struct WalletRecord: Codable, Identifiable {
     /// How its addresses are derived. Records saved before imports existed have none, and are `bip84`.
     let scheme: AddressScheme
     let createdAt: Date
-    /// Its latest iCloud backup, if it has one (`Wallet.backupDate`): when it was made, and its record. Records saved before backups
-    /// were kept have none.
+    /// When it was last put in the iCloud backup, if it has been (`Wallet.backupDate`). Records saved before backups were kept have none.
+    /// (Records saved by an older version may carry more about a backup of this wallet alone, which is no longer read.)
     var backupDate: Date?
-    var backupRecordID: String?
-    /// Whether the backup's record still has to be told of a new theme or variant (`Wallet.backupAppearanceIsStale`).
-    var backupAppearanceIsStale = false
     /// Whether the person is reminded to back the wallet up when money arrives (`Wallet.remindsToBackUp`), and when they last were.
     /// Records saved before the reminder have it on and no date.
     var remindsToBackUp = true
@@ -48,8 +45,6 @@ struct WalletRecord: Codable, Identifiable {
         scheme = try container.decodeIfPresent(AddressScheme.self, forKey: .scheme) ?? .bip84
         createdAt = try container.decode(Date.self, forKey: .createdAt)
         backupDate = try container.decodeIfPresent(Date.self, forKey: .backupDate)
-        backupRecordID = try container.decodeIfPresent(String.self, forKey: .backupRecordID)
-        backupAppearanceIsStale = try container.decodeIfPresent(Bool.self, forKey: .backupAppearanceIsStale) ?? false
         remindsToBackUp = try container.decodeIfPresent(Bool.self, forKey: .remindsToBackUp) ?? true
         lastBackupReminder = try container.decodeIfPresent(Date.self, forKey: .lastBackupReminder)
     }

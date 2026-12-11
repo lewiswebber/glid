@@ -36,7 +36,7 @@ struct AddWalletSheet: View {
             VStack(spacing: UISettings.spacingMedium) {
                 WalletManagerRow(
                     "Create a new wallet",
-                    "Get a new recovery phrase to keep safe"
+                    "Make a brand new wallet with its own recovery phrase"
                 ) { onChoose(.create) }
                 .wrapsText()
 

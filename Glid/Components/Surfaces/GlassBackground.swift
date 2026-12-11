@@ -104,8 +104,9 @@ private struct GlassMaterial<S: Shape>: View {
     let shape: S
     let isTinted: Bool
 
+    /// Set by the wallet's theme (`Theme.TintOpacity`), carried by its variant.
     private var tintOpacity: Double {
-        colorScheme == .dark ? 0.25 : 0.1
+        variant.tintOpacity.value(isDark: colorScheme == .dark)
     }
 
     var body: some View {

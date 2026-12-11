@@ -45,7 +45,7 @@ constant constexpr float bodyDepthShadeThumbnail = 0.2;
 constant constexpr float bodyDepthReach = 0.3;
 constant constexpr float bodyToneShade = 1.0;
 
-// The bottom fades to the variant's colour, behind the action buttons and the transactions, like the Color theme's (the
+// The bottom fades to the variant's colour, behind the action buttons and the transactions, like the Solid theme's (the
 // thumbnails too): how much (1 is all the way to the colour at the very bottom), and from where.
 constant constexpr float bottomFade = 1.0;
 constant constexpr float bottomFadeStart = 0.35;

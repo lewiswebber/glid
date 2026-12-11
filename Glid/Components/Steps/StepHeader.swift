@@ -20,7 +20,12 @@ struct StepHeader: View {
     var showsBack = true
     /// What is in the middle of the header, between the arrow and the number. It changes with a fade.
     var title: StepTitle?
+    /// A line in the tiny font, styled like the title, right under it, which takes no room of its own. It fades when it changes.
+    var detail: StepTitle?
     @Environment(\.stepForeground) private var foreground
+    /// How wide the back arrow and the step number are, which the title keeps clear of (it is cut off with dots rather than run under them).
+    @State private var leadingWidth: CGFloat = 0
+    @State private var trailingWidth: CGFloat = 0
 
     init(
         number: Int,
@@ -29,7 +34,8 @@ struct StepHeader: View {
         horizontalInset: CGFloat = StepLayout.contentInset,
         topPadding: CGFloat = UISettings.spacingXL,
         showsBack: Bool = true,
-        title: StepTitle? = nil
+        title: StepTitle? = nil,
+        detail: StepTitle? = nil
     ) {
         self.number = number
         self.count = count
@@ -38,6 +44,7 @@ struct StepHeader: View {
         self.topPadding = topPadding
         self.showsBack = showsBack
         self.title = title
+        self.detail = detail
     }
 
     var body: some View {
@@ -47,6 +54,7 @@ struct StepHeader: View {
 
             HStack {
                 BackButton(action: onBack)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { leadingWidth = $0 }
                     .opacity(showsBack ? 1 : 0)
                     .allowsHitTesting(showsBack)
                     .accessibilityHidden(!showsBack)
@@ -57,9 +65,10 @@ struct StepHeader: View {
                     .appFont(.small)
                     .contentTransition(.numericText(value: Double(number)))
                     .accessibilityLabel("Step \(number) of \(count)")
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { trailingWidth = $0 }
             }
             .foregroundStyle(foreground)
-            // In the middle of the screen, whatever the arrow and the number take at either side.
+            // In the middle of the screen, whatever the arrow and the number take at either side, and no wider than what both leave free.
             .overlay {
                 FadingContent(value: title, key: title) { title in
                     (title?.text ?? Text(" "))
@@ -70,10 +79,26 @@ struct StepHeader: View {
                         .opacity(title == nil ? 0 : 0.7)
                         .accessibilityHidden(title == nil)
                 }
+                .overlay(alignment: .bottom) { detailLine }
+                .padding(.horizontal, max(leadingWidth, trailingWidth) + UISettings.spacingSmall)
             }
         }
         .padding(.horizontal, horizontalInset)
         .padding(.top, topPadding)
+    }
+
+    /// The detail, hung from the title's bottom edge (its top is aligned to it), so the title stays where it is.
+    private var detailLine: some View {
+        FadingContent(value: detail, key: detail) { detail in
+            (detail?.text ?? Text(" "))
+                .appFont(.tiny)
+                .dynamicTypeSize(...DynamicTypeSize.large)
+                .lineLimit(1)
+                .fixedSize()
+                .opacity(detail == nil ? 0 : 0.7)
+                .accessibilityHidden(detail == nil)
+        }
+        .alignmentGuide(.bottom) { $0[.top] }
     }
 }
 

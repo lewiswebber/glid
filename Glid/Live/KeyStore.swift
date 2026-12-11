@@ -100,6 +100,26 @@ enum KeyStore {
         return try read(account: recordAccount(walletID)).map { try decoder.decode(WalletRecord.self, from: $0) }
     }
 
+    // MARK: The backup key
+
+    /// The key the iCloud backup is sealed with (`BackupCrypto.Key`), kept so the backup can be updated without asking for the password again.
+    /// It is what the password made, never the password: nothing can show the password, and the key opens that one backup only. It is kept
+    /// like the secrets, in this Keychain service (one for each network), on this device only, readable while the phone is unlocked, and the
+    /// app only uses it once the person has been approved. The account has a dot in it so it is never taken for a wallet's id.
+    static func saveBackupKey(_ key: BackupCrypto.Key) throws {
+        try store(JSONEncoder().encode(key), account: backupKeyAccount)
+    }
+
+    /// The backup key, or nil when there is none (no backup was made on this phone, or it was turned off).
+    static func backupKey() throws -> BackupCrypto.Key? {
+        try read(account: backupKeyAccount).map { try JSONDecoder().decode(BackupCrypto.Key.self, from: $0) }
+    }
+
+    static func deleteBackupKey() throws {
+        let status = SecItemDelete(baseQuery(account: backupKeyAccount) as CFDictionary)
+        guard status == errSecSuccess || status == errSecItemNotFound else { throw KeyStoreError.unexpectedStatus(status) }
+    }
+
     // MARK: Finding wallets
 
     /// The ids of the wallets there are keys for, whether the app has a record of them or not.
@@ -117,6 +137,7 @@ enum KeyStore {
 
     private static func publicAccount(_ walletID: String) -> String { walletID + ".public" }
     private static func recordAccount(_ walletID: String) -> String { walletID + ".record" }
+    private static let backupKeyAccount = "backup.key"
 
     private static func store(_ data: Data, account: String) throws {
         var query = baseQuery(account: account)

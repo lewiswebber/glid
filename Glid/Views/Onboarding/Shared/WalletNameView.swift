@@ -16,7 +16,7 @@ struct WalletNameView: View {
     @Environment(\.isShortScreen) private var isShort
 
     /// How many characters a wallet name can have.
-    private let maxNameLength = 20
+    private let maxNameLength = Wallet.maxNameLength
     /// The gap between the heading and the name field.
     private var fieldGap: CGFloat { isShort ? StepLayout.fieldGap(isShort: true) : UISettings.spacingXL * 3 }
 
@@ -45,7 +45,7 @@ struct WalletNameView: View {
         VStack(alignment: .leading, spacing: 0) {
             StepHeading(
                 title: "Give your wallet a name",
-                message: "Pick a name you will recognise. It stays on this device, and you can change it any time."
+                message: "Pick a name you will recognise. It stays on this phone, and you can change it any time."
             )
 
             ClearableTextField(

@@ -54,13 +54,18 @@ struct OnboardingView: View {
     /// True once the wait has gone on for `DevSettings.stillLoadingAfter`: its words then say it is still going.
     @State private var importIsTakingLong = false
     /// How the wallet is backed up, chosen on the backup step: it decides the screen after it.
-    @State private var backupMethod = BackupMethod.iCloud
+    @State private var backupMethod = ICloudBackupManager.shared.isOn ? BackupMethod.alreadyOn : BackupMethod.iCloud
     /// The iCloud backup's password chosen on its step, held until it has been typed again, and let go of as the two screens are left.
     @State private var backupPassword = ""
-    /// Whether the iCloud backup has been made: there is no going back to type its password again.
+    /// Whether the iCloud backup has been made (or the wallet put in it): there is no going back to type its password again.
     @State private var backupIsDone = false
-    /// The iCloud backup made for the wallet being created, kept until the wallet is, so the wallet can note it.
-    @State private var madeBackup: ICloudBackup?
+    /// Whether a backup is in iCloud already, which the wallet joins with its password (asked once, not chosen), and whether that password has
+    /// been accepted, which turned the backup on and leaves the wallet to be put in it.
+    @State private var continuesExistingBackup = false
+    @State private var existingPasswordAccepted = false
+    /// The id the wallet being created will have, chosen at the start so the iCloud backup, made before the wallet is, holds it under the
+    /// id it will keep.
+    @State private var newWalletID = UUID().uuidString
     /// The phrase of the wallet being made. The mock shows the design's words, a real wallet its own new ones.
     /// The phrase being imported, its passphrase and where its money was found, held until the wallet is named and made.
     @State private var importedPhrase: RecoveryPhrase?
@@ -69,7 +74,14 @@ struct OnboardingView: View {
     @State private var recoveryPhrase = DevSettings.dataSource == .live ? RecoveryPhrase.generate() : RecoveryPhrase.placeholder
     /// The iCloud backups there are to import (looked for when their step is entered), and the one picked from them.
     @State private var backupsContent = ImportBackupsView.Content.loading
-    @State private var selectedBackup: ICloudBackup?
+    @State private var selectedBackup: ImportBackupsView.Choice?
+    /// Whether the list of backups was skipped, there being one to open: back from its password then goes to where the list was entered from.
+    @State private var skipsBackupList = false
+    /// The backup that holds all the wallets, once it is opened with its password, and the wallets picked from it to be brought back (made
+    /// once the path is finished), with how each one's addresses are derived.
+    @State private var openedBackup: ICloudBackupManager.Opened?
+    @State private var restoringEntries: [BackupContents.Entry] = []
+    @State private var restoringSchemes: [String: AddressScheme] = [:]
     /// The PIN chosen on its step, held until the next step has checked it.
     @State private var chosenPin = ""
     /// Whether the reminder that a PIN can't be recovered is showing, after it has been confirmed.
@@ -113,7 +125,15 @@ struct OnboardingView: View {
 
     /// The screens of the path the person is on, with the numbers of the steps.
     private var plan: OnboardingPlan {
-        OnboardingPlan(branch: branch, backupMethod: backupMethod, security: security)
+        OnboardingPlan(
+            branch: branch, backupMethod: backupMethod, security: security,
+            restoresAllWallets: selectedBackupHoldsAllWallets, skipsBackupList: skipsBackupList
+        )
+    }
+
+    /// Whether the backup picked holds all the wallets (an older one holds a single wallet).
+    private var selectedBackupHoldsAllWallets: Bool {
+        if case .wallets = selectedBackup { true } else { false }
     }
 
     /// The space above the header, and above the import screens' back arrow. In the wallet manager they sit where its other
@@ -246,7 +266,7 @@ struct OnboardingView: View {
                     onBack: goBack,
                     horizontalInset: StepLayout.contentInset,
                     topPadding: headerTop,
-                    showsBack: !backupIsDone
+                    showsBack: !(backupIsDone && (step == .backup || step == .backupPassword || step == .backupPasswordConfirm))
                 )
                 .animation(.easeOut(duration: StepTiming.buttonEnableFade), value: backupIsDone)
             }
@@ -308,8 +328,8 @@ struct OnboardingView: View {
         .stepText()
         .overlay {
             // The list of backups has a title; the other screens have their own heading.
-            if step == .importBackups, case .loaded(let backups) = backupsContent, !backups.isEmpty {
-                Text("iCloud backups")
+            if step == .importBackups, case .loaded(let found) = backupsContent, !found.isEmpty {
+                Text("iCloud backup")
                     .appFont(.tiny)
                     .textCase(.uppercase)
                     .stepText(0.5)
@@ -329,10 +349,26 @@ struct OnboardingView: View {
         case .name:
             WalletNameView(name: $walletName, exampleName: exampleWalletName, onContinue: goNext)
         case .backup:
-            BackupChoiceView(
-                onICloud: { chooseBackup(.iCloud) },
-                onManual: { chooseBackup(.manual) }
-            )
+            if ICloudBackupManager.shared.isOn {
+                // The backup is on: the wallet goes into it, with no password to choose.
+                BackupAddedView(
+                    onAdd: addToBackup,
+                    isDone: $backupIsDone,
+                    onContinue: {
+                        backupMethod = .alreadyOn
+                        goNext()
+                    },
+                    onWriteDown: {
+                        backupMethod = .manual
+                        goNext()
+                    }
+                )
+            } else {
+                BackupChoiceView(
+                    onICloud: { chooseBackup(.iCloud) },
+                    onManual: { chooseBackup(.manual) }
+                )
+            }
         case .recoveryPhraseIntro:
             RecoveryPhraseIntroView(onShow: goNext)
         case .recoveryPhrase:
@@ -342,12 +378,38 @@ struct OnboardingView: View {
                 onContinue: goNext
             )
         case .backupPassword:
-            BackupPasswordView(password: $backupPassword, onContinue: goNext)
+            if continuesExistingBackup {
+                if existingPasswordAccepted {
+                    // The backup is on with the password: the wallet goes into it, as when it was on already.
+                    BackupAddedView(
+                        onAdd: addToBackup,
+                        isDone: $backupIsDone,
+                        onContinue: {
+                            // The backup is on now: nothing comes after it, so the wallet is made.
+                            backupMethod = .alreadyOn
+                            goNext()
+                        }
+                    )
+                } else {
+                    BackupPasswordEntryView(
+                        title: "Enter your backup password",
+                        message: "There's already a backup in your iCloud. Enter its password to add this wallet to it.",
+                        rejectedMessage: "That isn't the password of this backup.",
+                        onSubmit: { password in
+                            try await ICloudBackupManager.shared.turnOn(password: password)
+                            return true
+                        },
+                        onDone: { existingPasswordAccepted = true }
+                    )
+                }
+            } else {
+                BackupPasswordView(password: $backupPassword, onContinue: goNext)
+            }
         case .backupPasswordConfirm:
             BackupPasswordConfirmView(
                 password: backupPassword,
                 isBackedUp: $backupIsDone,
-                onCreate: makeICloudBackup,
+                onCreate: turnOnBackup,
                 onContinue: goNext
             )
         case .pin, .pinConfirm:
@@ -392,8 +454,8 @@ struct OnboardingView: View {
         case .importBackups:
             ImportBackupsView(
                 content: backupsContent,
-                onSelect: { backup in
-                    selectedBackup = backup
+                onSelect: { choice in
+                    selectedBackup = choice
                     go(to: .importBackupPassword)
                 },
                 onRetry: loadBackups,
@@ -401,7 +463,18 @@ struct OnboardingView: View {
             )
         case .importBackupPassword:
             if let selectedBackup {
-                ImportBackupPasswordView(backup: selectedBackup, onRestore: restoreBackup)
+                ImportBackupPasswordView(
+                    choice: selectedBackup,
+                    onOpenedWallets: { opened in
+                        openedBackup = opened
+                        go(to: .importChooseWallets)
+                    },
+                    onOpenedOlder: restoreOlderBackup
+                )
+            }
+        case .importChooseWallets:
+            if let openedBackup {
+                ImportWalletsView(entries: openedBackup.contents.wallets, onRestore: restoreWallets)
             }
         case .importName:
             WalletNameView(name: $walletName, exampleName: exampleWalletName, onContinue: goNext)
@@ -415,7 +488,9 @@ struct OnboardingView: View {
             chosenPin = ""
             backupPassword = ""
             backupIsDone = false
-            madeBackup = nil
+            continuesExistingBackup = false
+            existingPasswordAccepted = false
+            openedBackup = nil
             onFinish()
         }
     }
@@ -453,38 +528,97 @@ struct OnboardingView: View {
         backupsContent = .loading
         Task {
             do {
-                backupsContent = .loaded(try await ICloudBackups.store.backups())
+                let store = ICloudBackups.store
+                let found = ImportBackupsView.Found(wallets: try await store.walletsBackup(), older: try await store.backups())
+                backupsContent = .loaded(found)
+                // The one backup of all the wallets, with no older ones: there is nothing to pick, so it goes straight to its password.
+                skipsBackupList = found.onlyChoice != nil
+                if let only = found.onlyChoice, step == .importBackups {
+                    selectedBackup = only
+                    go(to: .importBackupPassword)
+                }
             } catch {
                 backupsContent = .failed(BackupStoreError(error))
             }
         }
     }
 
-    /// Restores the wallet of the iCloud backup that was opened, given what was in it. A sample of the mock holds nothing (`secret` is
-    /// nil): it plays the wait a real one would have (looking for the wallet, then setting it up on the home screen). With what a real
-    /// backup held, the wallet is looked for like any imported one (the same address types, the same wait) unless the backup knows which
-    /// it is (those made since it was kept do), when there is nothing to wait for; it is made with the backup's name and its own
-    /// passphrase. A wallet that is here already is said on a toast, and the person is back at the list.
-    private func restoreBackup(_ secret: RecoverySecret?) {
+    /// Brings back the wallets picked from the backup that holds all of them: each is looked for on the chain like any imported one, unless the
+    /// backup knows its address type (it does), when there is nothing to wait for. One that is here already is left out. The wallets are made
+    /// when the path is finished, with the names, looks and ids they have in the backup, and the backup goes on being kept up to date from
+    /// this phone. The mock plays the wait a real one has.
+    private func restoreWallets(_ picked: [BackupContents.Entry]) {
+        guard importLoading == nil, let opened = openedBackup else { return }
+        UIApplication.shared.dismissKeyboard()
+        if DevSettings.dataSource == .live,
+           !NetworkMonitor.shared.requireConnection("You're offline. Connect to find your wallets.") {
+            return
+        }
+        let loading = LoadingProgress()
+        let report = loading.reporter
+        importLoading = loading
+        Task {
+            var entries: [BackupContents.Entry] = []
+            var schemes: [String: AddressScheme] = [:]
+            var hereAlready = 0
+            do {
+                for (index, entry) in picked.enumerated() {
+                    // Each wallet's share of the wait.
+                    let share = 1 / Double(picked.count)
+                    let base = Double(index) * share
+                    do {
+                        let secret = entry.secret
+                        let match = try await WalletStore.shared.findMatch(
+                            for: DevSettings.dataSource == .mock ? RecoveryPhrase.placeholder : secret.phrase,
+                            passphrase: secret.passphrase,
+                            knownScheme: secret.scheme,
+                            progress: { value in report(base + value * share) }
+                        )
+                        entries.append(entry)
+                        schemes[entry.id] = match.scheme
+                    } catch ImportError.alreadyImported {
+                        hereAlready += 1
+                    }
+                }
+            } catch {
+                importLoading = nil
+                let failure = error as? ImportError ?? .failed
+                ToastCenter.shared.show(failure.message, kind: failure.toastKind)
+                return
+            }
+            guard !entries.isEmpty else {
+                importLoading = nil
+                ToastCenter.shared.show("Those wallets are on this phone already.", kind: .warning)
+                return
+            }
+            loading.report(1)
+            try? await Task.sleep(for: LoadingProgressView.doneHold)
+            do {
+                try ICloudBackupManager.shared.continueBackup(with: opened.key)
+            } catch {
+                #if DEBUG
+                print("Couldn't keep the backup's key: \(error)")
+                #endif
+            }
+            restoringEntries = entries
+            restoringSchemes = schemes
+            if hereAlready > 0 { ToastCenter.shared.show("Some wallets were on this phone already.", kind: .warning) }
+            goNext()
+            importLoading = nil
+        }
+    }
+
+    /// Restores the wallet of an older backup (one for each wallet, only in a real iCloud) that was opened, given what was in it: the wallet
+    /// is looked for like any imported one (the same address types, the same wait) unless the backup knows which it is (those made since
+    /// it was kept do), when there is nothing to wait for; it is made with the backup's name and its own passphrase. A wallet that is here
+    /// already is said on a toast, and the person is back at the list.
+    private func restoreOlderBackup(_ secret: RecoverySecret) {
         guard importLoading == nil else { return }
         UIApplication.shared.dismissKeyboard()
         // Nothing left from an earlier phrase that was imported and given up on.
         importedPhrase = nil
         importedPassphrase = nil
         let loading = LoadingProgress()
-
-        guard let secret else {
-            guard DevSettings.dataSource == .mock else { return goNext() }
-            importLoading = loading
-            Task {
-                _ = try? await WalletStore.shared.findMatch(for: .placeholder, passphrase: nil, progress: loading.reporter)
-                loading.report(1)
-                try? await Task.sleep(for: LoadingProgressView.doneHold)
-                goNext()
-                importLoading = nil
-            }
-            return
-        }
 
         if DevSettings.dataSource == .live,
            !NetworkMonitor.shared.requireConnection("You're offline. Connect to find your wallet.") {
@@ -505,7 +639,7 @@ struct OnboardingView: View {
                 importedPhrase = secret.phrase
                 importedPassphrase = secret.passphrase
                 importedScheme = match.scheme
-                walletName = selectedBackup?.name ?? walletName
+                if case .older(let backup) = selectedBackup { walletName = backup.name }
                 goNext()
                 importLoading = nil
             } catch {
@@ -527,8 +661,7 @@ struct OnboardingView: View {
         do {
             switch branch {
             case .create:
-                let wallet = try WalletStore.shared.addWallet(name: name, phrase: recoveryPhrase, scheme: DevSettings.newWalletScheme)
-                if let wallet, let madeBackup { WalletStore.shared.recordBackup(madeBackup, for: wallet) }
+                try WalletStore.shared.addWallet(name: name, phrase: recoveryPhrase, scheme: DevSettings.newWalletScheme, id: newWalletID)
             case .importPhrase:
                 guard let importedPhrase else { return true }
                 try WalletStore.shared.addWallet(
@@ -543,6 +676,13 @@ struct OnboardingView: View {
                 foundToRestore = []
                 return true
             case .importBackups:
+                // The wallets of the backup that holds them all.
+                if !restoringEntries.isEmpty {
+                    try WalletStore.shared.addWallets(from: restoringEntries, schemes: restoringSchemes)
+                    restoringEntries = []
+                    restoringSchemes = [:]
+                    return true
+                }
                 guard let importedPhrase else {
                     // A sample of the mock holds nothing: its first wallet is set up, for the wait on the home screen.
                     if DevSettings.dataSource == .mock {
@@ -550,17 +690,15 @@ struct OnboardingView: View {
                     }
                     return true
                 }
-                let wallet = try WalletStore.shared.addWallet(
+                try WalletStore.shared.addWallet(
                     name: name,
                     phrase: importedPhrase,
                     passphrase: importedPassphrase,
                     scheme: importedScheme,
                     isImported: true,
-                    // Looking as it did when it was backed up, and since (a backup that doesn't have it gives the usual look).
-                    appearance: selectedBackup?.appearance
+                    // Looking as it did when it was backed up (a backup that doesn't have it gives the usual look).
+                    appearance: olderBackup?.appearance
                 )
-                // The backup it came from is its backup: a newer one will take its place.
-                if let wallet, let selectedBackup { WalletStore.shared.recordBackup(selectedBackup, for: wallet) }
                 return true
             }
             return true
@@ -588,22 +726,51 @@ struct OnboardingView: View {
         if let first = plan.next(after: .getStarted) { go(to: first) } else { goNext() }
     }
 
-    /// Makes the iCloud backup of the wallet being created, with the password just chosen: its phrase is the one shown to nobody else.
-    /// What goes wrong is said on a toast.
-    private func makeICloudBackup() async -> Bool {
+    /// The wallet being created, as it goes into the iCloud backup before it is on the phone: the words shown to nobody else, its name, the
+    /// usual look (which the person changes later, and the backup follows).
+    private var newWalletEntry: BackupContents.Entry {
+        BackupContents.Entry(
+            id: newWalletID,
+            name: walletName.trimmingCharacters(in: .whitespacesAndNewlines),
+            phrase: recoveryPhrase.words.joined(separator: " "),
+            passphrase: nil,
+            scheme: DevSettings.newWalletScheme,
+            themeID: WalletAppearance.newWallet.themeID,
+            variantID: WalletAppearance.newWallet.variantID
+        )
+    }
+
+    /// The older backup that was picked, if it was one.
+    private var olderBackup: ICloudBackup? {
+        if case .older(let backup) = selectedBackup { backup } else { nil }
+    }
+
+    /// Turns the iCloud backup on, with the password just chosen, with the wallet being created in it. True when it is on; what goes wrong
+    /// is said on a toast.
+    private func turnOnBackup() async -> Bool {
         // The connection could have gone since the backup was chosen. (iCloud itself is asked in the save.)
         if let problem = await ICloudBackups.problem(checkingAccount: false) {
             ToastCenter.shared.show(problem.message, kind: problem.toastKind)
             return false
         }
         do {
-            madeBackup = try await BackupService.make(
-                RecoverySecret(phrase: recoveryPhrase, passphrase: nil, scheme: DevSettings.newWalletScheme),
-                walletName: walletName.trimmingCharacters(in: .whitespacesAndNewlines),
-                // A new wallet has the usual look, which the person changes later (the backup is told then).
-                appearance: .newWallet,
-                password: backupPassword
-            )
+            try await ICloudBackupManager.shared.turnOn(password: backupPassword, extra: [newWalletEntry])
+            return true
+        } catch {
+            let failure = BackupStoreError(error)
+            ToastCenter.shared.show(failure.message, kind: failure.toastKind)
+            return false
+        }
+    }
+
+    /// Puts the wallet being created into the iCloud backup that is on. True when it is in; what goes wrong is said on a toast.
+    private func addToBackup() async -> Bool {
+        if let problem = await ICloudBackups.problem(checkingAccount: false) {
+            ToastCenter.shared.show(problem.message, kind: problem.toastKind)
+            return false
+        }
+        do {
+            try await ICloudBackupManager.shared.backUpNow(including: [newWalletEntry])
             return true
         } catch {
             let failure = BackupStoreError(error)
@@ -623,6 +790,9 @@ struct OnboardingView: View {
                 ToastCenter.shared.show(problem.message, kind: problem.toastKind)
                 return
             }
+            // A backup in iCloud already is joined with its password, not given a new one.
+            continuesExistingBackup = await ICloudBackupManager.shared.backupDateInICloud() != nil
+            existingPasswordAccepted = false
             backupMethod = method
             goNext()
         }
@@ -655,6 +825,8 @@ struct OnboardingView: View {
         // The backup password is only kept while the two screens that ask for it are in use.
         if newStep != .backupPassword && newStep != .backupPasswordConfirm { backupPassword = "" }
         updateBranch(for: newStep)
+        // What a backup held, and the key it gives, are only kept while the wallets are being picked from it.
+        if newStep == .getStarted || newStep == .importChoice || newStep == .importBackups { openedBackup = nil }
         // The backups are looked for each time their step is entered, but not again on the way back from the password: they are there.
         if newStep == .importBackups, !(step == .importBackupPassword && backupsContent.isLoaded) { loadBackups() }
         let crossesGetStarted = step == .getStarted || newStep == .getStarted

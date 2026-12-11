@@ -5,11 +5,11 @@
 
 import Foundation
 
-/// Makes iCloud backups and opens them: what `BackupCrypto` encrypts, and what an `ICloudBackupStore` keeps, put together. Both ways
-/// take a second or two (the key is slow to make on purpose), so the encrypting is done off the main thread.
+/// Seals and opens the iCloud backup (`BackupContents`, with the key `ICloudBackupManager` keeps), and opens the older ones, one for each
+/// wallet, which are no longer made. The key takes a second or two to make from a password, so the work is done off the main thread.
 enum BackupService {
-    /// What an iCloud backup holds, as it is written before it is encrypted. It carries a version, so a later change can still read it.
-    private struct Contents: Codable {
+    /// What an older backup, one for each wallet, holds as it was written before it was encrypted. It carries a version, so it can still be read.
+    struct OlderContents: Codable {
         var version = 1
         let phrase: String
         let passphrase: String?
@@ -17,51 +17,13 @@ enum BackupService {
         let scheme: AddressScheme?
     }
 
-    /// Encrypts the wallet's secret with `password` and keeps it under the wallet's name and look (which aren't encrypted). `replacing` is the record of the wallet's
-    /// last backup, which is taken away once the new one is safe, so the list of backups has one per wallet. A failure to take that
-    /// one away isn't one: the new backup is made. Throws a `BackupStoreError`.
-    static func make(
-        _ secret: RecoverySecret,
-        walletName: String,
-        appearance: WalletAppearance?,
-        password: String,
-        replacing previousID: String? = nil
-    ) async throws -> ICloudBackup {
-        try await make(
-            secret, walletName: walletName, appearance: appearance, password: password, replacing: previousID, store: ICloudBackups.store
-        )
-    }
-
-    /// The same with the store, and how costly the key is, given: for a test, which has no iCloud and no time to spare.
-    static func make(
-        _ secret: RecoverySecret,
-        walletName: String,
-        appearance: WalletAppearance?,
-        password: String,
-        replacing previousID: String? = nil,
-        store: ICloudBackupStore,
-        settings: BackupCrypto.KeySettings = .moderate
-    ) async throws -> ICloudBackup {
-        do {
-            let contents = try JSONEncoder().encode(
-                Contents(phrase: secret.phrase.words.joined(separator: " "), passphrase: secret.passphrase, scheme: secret.scheme)
-            )
-            let payload = try await Task.detached { try BackupCrypto.seal(contents, password: password, settings: settings) }.value
-            let backup = try await store.save(walletName: walletName, payload: payload, appearance: appearance)
-            if let previousID, previousID != backup.id { try? await store.delete(id: previousID) }
-            return backup
-        } catch {
-            throw BackupStoreError(error)
-        }
-    }
-
     /// The secret inside `backup`, if `password` is the one it was made with. Throws a `BackupCrypto.Failure`: the password is wrong
     /// or the backup damaged (`wrongPasswordOrDamaged`, which can't be told apart), it was made by a newer version (`unsupported`), or
-    /// it holds nothing to open, as a sample's doesn't (`notABackup`).
+    /// it holds nothing readable (`notABackup`).
     static func open(_ backup: ICloudBackup, password: String) async throws -> RecoverySecret {
-        guard let payload = backup.payload else { throw BackupCrypto.Failure.notABackup }
+        let payload = backup.payload
         let data = try await Task.detached { try BackupCrypto.open(payload, password: password) }.value
-        guard let contents = try? JSONDecoder().decode(Contents.self, from: data), contents.version == 1 else {
+        guard let contents = try? JSONDecoder().decode(OlderContents.self, from: data), contents.version == 1 else {
             throw BackupCrypto.Failure.unsupported
         }
         let words = contents.phrase.split(separator: " ").map(String.init)
@@ -70,5 +32,29 @@ enum BackupService {
         let acceptsAnyWords = DevSettings.dataSource == .mock && DevSettings.acceptsAnyRecoveryPhrase
         guard acceptsAnyWords || RecoveryPhrase.isValid(words) else { throw BackupCrypto.Failure.notABackup }
         return RecoverySecret(phrase: RecoveryPhrase(words: words), passphrase: contents.passphrase, scheme: contents.scheme)
+    }
+
+    // MARK: - The backup of all the wallets
+
+    /// `contents` sealed with `key`, off the main thread. The contents are written as JSON first.
+    static func seal(_ contents: BackupContents, key: BackupCrypto.Key) async throws -> Data {
+        let data = try JSONEncoder().encode(contents)
+        return try await Task.detached { try BackupCrypto.seal(data, key: key) }.value
+    }
+
+    /// What `payload` holds, if `key` opens it. Throws a `BackupCrypto.Failure`: the key doesn't open it, or it was changed
+    /// (`wrongPasswordOrDamaged`, which can't be told apart), it was made by a newer version (`unsupported`), or holds nothing readable
+    /// (`notABackup`).
+    static func open(_ payload: Data, key: BackupCrypto.Key) async throws -> BackupContents {
+        let data = try await Task.detached { try BackupCrypto.open(payload, key: key) }.value
+        guard let contents = try? JSONDecoder().decode(BackupContents.self, from: data) else { throw BackupCrypto.Failure.notABackup }
+        guard contents.version <= BackupContents.currentVersion else { throw BackupCrypto.Failure.unsupported }
+        // The words of every wallet in it were valid when they were backed up: one that isn't was never one. (The mock's wallets all have the
+        // design's placeholder, which `DevSettings.acceptsAnyRecoveryPhrase` allows to be any words.)
+        let acceptsAnyWords = DevSettings.dataSource == .mock && DevSettings.acceptsAnyRecoveryPhrase
+        for entry in contents.wallets where !acceptsAnyWords && !RecoveryPhrase.isValid(entry.phrase.split(separator: " ").map(String.init)) {
+            throw BackupCrypto.Failure.notABackup
+        }
+        return contents
     }
 }

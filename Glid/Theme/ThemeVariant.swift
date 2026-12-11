@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// One look of a `Theme`, e.g. Sky or Sunset in the Color theme: the colours of its background, the
+/// One look of a `Theme`, e.g. Sky or Sunset in the Solid theme: the colours of its background, the
 /// pull-to-refresh glow that suits it, and its accent colour. Only the middle of the background gradient, the
 /// glow and the accent vary between variants.
 ///
@@ -26,6 +26,9 @@ struct ThemeVariant {
     /// The variant's accent: the tint over its frosted-glass surfaces and the colour of text, icons and dots on them.
     /// Write the colour as hex: `Color(hex: 0xRRGGBB)`.
     let tintColor: Color
+    /// How strong the tint is over glass, in light and dark mode. Set by the theme the variant is used in (`Theme.TintOpacity`), so
+    /// the same variant can be stronger in one theme than in another.
+    var tintOpacity: Theme.TintOpacity = .standard
 }
 
 extension ThemeVariant {

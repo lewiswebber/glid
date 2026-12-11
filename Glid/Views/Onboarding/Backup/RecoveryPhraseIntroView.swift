@@ -12,7 +12,7 @@ struct RecoveryPhraseIntroView: View {
     var body: some View {
         OnboardingChoiceView(
             headline: "Your recovery phrase",
-            message: "A recovery phrase is a series of 12 words in a specific order. This word combination is unique to your wallet. Make sure to have pen and paper ready so you can write it down.",
+            message: "These 12 words, in this order, are the key to your wallet. With them, you can get it back on any phone. Get a pen and paper ready to write them down.",
             primaryTitle: "Show my phrase",
             onPrimary: onShow
         )

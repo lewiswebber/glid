@@ -7,8 +7,10 @@ import Foundation
 
 /// How the wallet is backed up, chosen on the backup step. It decides which screen follows it.
 enum BackupMethod {
-    /// Encrypted with a password and kept in iCloud.
+    /// Encrypted with a password and kept in iCloud: the first backup, whose password is chosen next.
     case iCloud
+    /// The iCloud backup is on already: the wallet goes into it, and there is no password to choose.
+    case alreadyOn
     /// The recovery phrase, written down by hand.
     case manual
 }
@@ -59,11 +61,13 @@ enum OnboardingStep: Int {
     case importName
     case importBackups
     case importBackupPassword
+    /// Which wallets of the iCloud backup to bring back.
+    case importChooseWallets
 
     /// Whether this is one of the import screens, which have a back arrow at the top instead of the progress header.
     var isImport: Bool {
         self == .importChoice || self == .importPhrase || self == .importName || self == .importBackups
-            || self == .importBackupPassword
+            || self == .importBackupPassword || self == .importChooseWallets
     }
 }
 
@@ -83,6 +87,11 @@ struct OnboardingPlan {
     let branch: OnboardingBranch
     let backupMethod: BackupMethod
     let security: SecuritySetup
+    /// Whether the backup picked on the import path is the one that holds all the wallets, which has its wallets to choose from after its
+    /// password (an older one holds a single wallet, which is brought back at once).
+    var restoresAllWallets = false
+    /// Whether the list of backups was skipped (there was one to open), so the screens after it go back past it.
+    var skipsBackupList = false
 
     /// The screens in order, from Get Started to the last one. Finishing comes after it.
     var path: [OnboardingStep] {
@@ -90,11 +99,15 @@ struct OnboardingPlan {
         switch branch {
         case .create:
             steps += [.name, .backup]
-            steps += backupMethod == .iCloud ? [.backupPassword, .backupPasswordConfirm] : [.recoveryPhraseIntro, .recoveryPhrase]
+            switch backupMethod {
+            case .iCloud: steps += [.backupPassword, .backupPasswordConfirm]
+            case .manual: steps += [.recoveryPhraseIntro, .recoveryPhrase]
+            case .alreadyOn: break
+            }
         case .importPhrase:
             steps += [.importChoice, .importPhrase, .importName]
         case .importBackups:
-            steps += [.importChoice, .importBackups, .importBackupPassword]
+            steps += [.importChoice, .importBackups, .importBackupPassword] + (restoresAllWallets ? [.importChooseWallets] : [])
         case .restoreFound:
             break
         }
@@ -135,6 +148,9 @@ struct OnboardingPlan {
     /// the PIN that was chosen is forgotten once it has been confirmed, so a confirmation would have nothing to match.
     func previous(of step: OnboardingStep) -> OnboardingStep? {
         if step == .faceID, security.needsPIN { return .pin }
+        // The wallets of a backup are chosen from what was opened with the password: back from them is the list, not the password again.
+        if skipsBackupList, step == .importBackupPassword || step == .importChooseWallets { return .importChoice }
+        if step == .importChooseWallets { return .importBackups }
         if !securitySteps.isEmpty, step == (branch == .create ? .name : .importChoice) { return .getStarted }
         guard let index = path.firstIndex(of: step), index > 0 else { return nil }
         return path[index - 1]

@@ -21,14 +21,16 @@ protocol WalletRepository {
 
     /// Makes a wallet from a recovery phrase (a new one, or one being imported) and saves it. Returns it, or nil when
     /// this repository makes no wallets (the mock). `scheme` is how its addresses are derived (see `findMatch`). An imported
-    /// wallet may hold money that hasn't been fetched yet, and a new one is known to be empty.
+    /// wallet may hold money that hasn't been fetched yet, and a new one is known to be empty. `id` is the wallet's id when it is known
+    /// beforehand: one brought back from the iCloud backup keeps the id it has there, so the backup finds it again.
     func addWallet(
         name: String,
         phrase: RecoveryPhrase,
         passphrase: String?,
         scheme: AddressScheme,
         isImported: Bool,
-        appearance: WalletAppearance?
+        appearance: WalletAppearance?,
+        id: String?
     ) throws -> Wallet?
 
     /// For a phrase to import: looks for where its money is, on the network, and returns how its addresses are derived. Throws
@@ -60,13 +62,18 @@ protocol WalletRepository {
     /// can't be fetched.
     func feeEstimator(for wallet: Wallet, speed: FeeSpeed) async -> FeeEstimator?
 
+    /// Whether `address` is one of `wallet`'s own, an earlier receiving address included. Worked out on the phone. The mock knows only
+    /// the wallet's one address.
+    func ownsAddress(_ address: String, wallet: Wallet) -> Bool
+
     /// Builds a payment from `wallet` of `amountBTC` to `address` (everything it can spend when nil, less the fee), at the fee
     /// `speed` asks. Nothing is sent yet. Nil for a repository that sends nothing (the mock). Throws a `SendError`.
     func prepareSend(from wallet: Wallet, to address: String, amountBTC: Decimal?, speed: FeeSpeed) async throws -> SendPreview?
 
     /// Signs and sends a prepared payment. Throws a `SendError`. The wallet's own balance and transactions are left as they were:
-    /// the payment is shown by `update`, when the screen is ready for it to slide in.
-    func send(_ preview: SendPreview, from wallet: Wallet) async throws
+    /// the payment is shown by `update`, when the screen is ready for it to slide in. `prices` are the prices of a bitcoin the person saw
+    /// while typing and reviewing: the payment is kept at them, so its history reads what was typed, not an hourly price.
+    func send(_ preview: SendPreview, from wallet: Wallet, prices: [String: Decimal]) async throws
 
     /// Sets what is known about the wallet (its balance and transactions, as last synced, in dollars at `usdPerBTC`) on it, without
     /// asking the network.
@@ -87,7 +94,7 @@ protocol WalletRepository {
     /// read. The mock's is the design's placeholder.
     func recoverySecret(of wallet: Wallet) -> RecoverySecret?
 
-    /// Saves which iCloud backup the wallet has (`Wallet.backupDate` and `backupRecordID`), so it is kept between launches.
+    /// Saves when the wallet was last put in the iCloud backup (`Wallet.backupDate`), so it is kept between launches.
     func saveBackup(of wallet: Wallet)
 
     /// The wallets whose keys this device holds but that have no record: what a fresh install finds, as keys in the Keychain outlive the app.
@@ -126,7 +133,10 @@ struct MockWalletRepository: WalletRepository {
             decoder.dateDecodingStrategy = .iso8601
             let data = try Data(contentsOf: url)
             let wallets = try decoder.decode([Wallet].self, from: data)
-            for wallet in wallets { wallet.backupDate = Self.madeUpBackupDate }
+            for wallet in wallets {
+                wallet.backupDate = Self.madeUpBackupDate
+                wallet.createdAt = Self.madeUpCreationDate
+            }
             return wallets
         } catch {
             assertionFailure("Failed to load \(resource).json: \(error)")
@@ -140,10 +150,14 @@ struct MockWalletRepository: WalletRepository {
         passphrase: String?,
         scheme: AddressScheme,
         isImported: Bool,
-        appearance: WalletAppearance?
+        appearance: WalletAppearance?,
+        id: String?
     ) throws -> Wallet? {
         nil
     }
+
+    /// When the sample wallets were made: 2 Aug 2026.
+    private static let madeUpCreationDate = Calendar.current.date(from: DateComponents(year: 2026, month: 8, day: 2))
 
     /// When the sample wallets were last backed up: 11 Dec 2025.
     private static let madeUpBackupDate = Calendar.current.date(from: DateComponents(year: 2025, month: 12, day: 11))
@@ -182,9 +196,13 @@ struct MockWalletRepository: WalletRepository {
 
     func feeEstimator(for wallet: Wallet, speed: FeeSpeed) async -> FeeEstimator? { nil }
 
+    func ownsAddress(_ address: String, wallet: Wallet) -> Bool {
+        BitcoinAddress.extract(from: address).lowercased() == wallet.address.lowercased()
+    }
+
     func prepareSend(from wallet: Wallet, to address: String, amountBTC: Decimal?, speed: FeeSpeed) async throws -> SendPreview? { nil }
 
-    func send(_ preview: SendPreview, from wallet: Wallet) async throws {}
+    func send(_ preview: SendPreview, from wallet: Wallet, prices: [String: Decimal]) async throws {}
 
     func update(_ wallet: Wallet, usdPerBTC: Decimal) {}
 
@@ -267,13 +285,14 @@ final class LiveWalletRepository: WalletRepository {
         passphrase: String?,
         scheme: AddressScheme,
         isImported: Bool,
-        appearance: WalletAppearance?
+        appearance: WalletAppearance?,
+        id: String?
     ) throws -> Wallet? {
         let secret = WalletSecret(phrase: phrase.words.joined(separator: " "), passphrase: passphrase)
         // The look it comes with (from a backup), as this version knows it, or a new wallet's.
         let look = (appearance ?? .newWallet).resolved
         let record = WalletRecord(
-            id: UUID().uuidString,
+            id: id ?? UUID().uuidString,
             name: name,
             themeID: look.theme.id,
             variantID: look.variant.id,
@@ -317,6 +336,10 @@ final class LiveWalletRepository: WalletRepository {
         wallet.hasSynced = true
     }
 
+    func ownsAddress(_ address: String, wallet: Wallet) -> Bool {
+        engines[wallet.id]?.ownsAddress(address) ?? (address == wallet.address)
+    }
+
     func feeEstimator(for wallet: Wallet, speed: FeeSpeed) async -> FeeEstimator? {
         guard let engine = engines[wallet.id],
               let rate = try? await FeeService.satsPerVByte(speed: speed, network: engine.network) else { return nil }
@@ -348,13 +371,16 @@ final class LiveWalletRepository: WalletRepository {
         )
     }
 
-    func send(_ preview: SendPreview, from wallet: Wallet) async throws {
+    func send(_ preview: SendPreview, from wallet: Wallet, prices: [String: Decimal]) async throws {
         guard let engine = engines[wallet.id], let prepared = preview.prepared else { throw SendError.failed }
         // The secret is read now, for the moment of signing (the person has been approved: `AppLock.authorize`), and not kept: nothing
         // holds it once the payment is signed. Signing and the network are waited for off the main thread. The engine knows of the
         // payment afterwards, but the wallet isn't told: the row slides in when the send screen has closed.
         guard let secret = try? KeyStore.secret(walletID: wallet.id) else { throw SendError.failed }
-        try await Task.detached { try engine.signAndBroadcast(prepared, secret: secret) }.value
+        let txid = try await Task.detached { try engine.signAndBroadcast(prepared, secret: secret) }.value
+        // Kept at the prices the person saw, so the details read the amount they typed. Saved before the screen brings the row in, which
+        // finds it by id. With no price known there is nothing to keep, and the hourly price is fetched as for any transaction.
+        if prices["USD"] != nil { PriceHistory.save(prices, for: [txid]) }
     }
 
     /// Sets what the engine knows on the wallet, in dollars at `usdPerBTC`. Also for a new price alone, without a sync.
@@ -400,8 +426,6 @@ final class LiveWalletRepository: WalletRepository {
         changeRecords("the backup of \(wallet.name)") { file in
             guard let index = file.wallets.firstIndex(where: { $0.id == wallet.id }) else { return }
             file.wallets[index].backupDate = wallet.backupDate
-            file.wallets[index].backupRecordID = wallet.backupRecordID
-            file.wallets[index].backupAppearanceIsStale = wallet.backupAppearanceIsStale
         }
     }
 
@@ -413,7 +437,10 @@ final class LiveWalletRepository: WalletRepository {
                 id: id,
                 name: found.record.name,
                 detail: found.firstAddress.abbreviated(prefix: 4, suffix: 4),
-                appearance: WalletAppearance(themeID: found.record.themeID, variantID: found.record.variantID)
+                appearance: WalletAppearance(themeID: found.record.themeID, variantID: found.record.variantID),
+                address: found.firstAddress,
+                // A made-up record (nothing kept but the keys) has made-up dates too.
+                createdAt: found.hasName ? found.record.createdAt : nil
             )
             return (wallet, found.firstAddress, found.hasName)
         }
@@ -536,6 +563,8 @@ final class LiveWalletRepository: WalletRepository {
     private func apply(_ engine: WalletEngine, to wallet: Wallet, usdPerBTC: Decimal, includingTransactions: Bool = true) {
         wallet.balanceBTC = engine.balanceBTC
         wallet.balanceUSD = SendQuote.rounded(wallet.balanceBTC * usdPerBTC, places: 2)
+        // What a sync found may have used the address: the one to receive at is the next.
+        if let next = try? engine.receiveAddress(), next != wallet.address { wallet.address = next }
         if includingTransactions {
             wallet.setTransactions(pricedTransactions(of: engine, usdPerBTC: usdPerBTC))
             fetchMissingPrices(for: wallet)
@@ -586,8 +615,10 @@ final class LiveWalletRepository: WalletRepository {
                 var forTransactions: [String: [String: Decimal]] = [:]
                 for (time, prices) in fetched {
                     let ids = byHour[time, default: []].map(\.id)
-                    PriceHistory.save(prices, for: ids)
-                    for id in ids { forTransactions[id] = prices }
+                    // One already kept (a payment sent here, at the price the person saw, may have been saved while this was fetched)
+                    // is not replaced by the hour's.
+                    PriceHistory.save(prices, for: ids.filter { PriceHistory.prices(for: $0) == nil })
+                    for id in ids { forTransactions[id] = PriceHistory.prices(for: id) ?? prices }
                 }
                 wallet.setPricesAtTime(forTransactions)
                 if fetched.count < batch.count { break }
@@ -608,7 +639,7 @@ final class LiveWalletRepository: WalletRepository {
         )
         engines[record.id] = engine
         let price = PriceService.lastKnownPrices?["USD"] ?? 0
-        let theme = Theme.all.first { $0.id == record.themeID } ?? Theme.all[0]
+        let theme = Theme.matching(id: record.themeID) ?? Theme.all[0]
         let wallet = Wallet(
             id: record.id,
             name: record.name,
@@ -622,8 +653,7 @@ final class LiveWalletRepository: WalletRepository {
             hasSynced: isKnownEmpty || engine.hasSyncedBefore
         )
         wallet.backupDate = record.backupDate
-        wallet.backupRecordID = record.backupRecordID
-        wallet.backupAppearanceIsStale = record.backupAppearanceIsStale
+        wallet.createdAt = record.createdAt
         wallet.remindsToBackUp = record.remindsToBackUp
         wallet.lastBackupReminder = record.lastBackupReminder
         return wallet

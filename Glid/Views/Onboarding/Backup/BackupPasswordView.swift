@@ -35,7 +35,7 @@ struct BackupPasswordView: View {
         if isCommon { return "That password is too common. Choose another." }
         if strength == .weak { return "Too easy to guess. Make it longer, or mix in capitals, numbers and symbols." }
         if strength != .strong { return "Longer is stronger. A few random words works well." }
-        return "We can't reset it. If you forget it, the backup can't be opened."
+        return "We can't reset it. Write it down somewhere safe."
     }
 
     var body: some View {
@@ -43,7 +43,7 @@ struct BackupPasswordView: View {
             VStack(alignment: .leading, spacing: 0) {
                 StepHeading(
                     title: "Create a backup password",
-                    message: "It encrypts your wallet before it goes to iCloud, so only you can open it. It isn't stored by Glid or Apple, so write it down somewhere safe."
+                    message: "This password protects your wallets and contacts in iCloud, so only you can open them. We never see or save it. Only a code made from it stays on this phone, so your backup can update itself."
                 )
 
                 RevealablePasswordField(

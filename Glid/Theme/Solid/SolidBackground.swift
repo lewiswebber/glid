@@ -1,5 +1,5 @@
 //
-//  ColorBackground.swift
+//  SolidBackground.swift
 //  Glid
 //
 //  Created by Lewis Webber on 31/10/2026.
@@ -7,9 +7,9 @@
 
 import SwiftUI
 
-/// The Color theme's background: a gradient in the variant's colours, in the light or dark version that suits
+/// The Solid theme's background: a gradient in the variant's colours, in the light or dark version that suits
 /// the current colour scheme.
-struct ColorBackground: View {
+struct SolidBackground: View {
     let variant: ThemeVariant
     @Environment(\.colorScheme) private var colorScheme
 

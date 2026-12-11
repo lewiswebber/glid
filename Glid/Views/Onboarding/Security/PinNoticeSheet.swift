@@ -13,8 +13,12 @@ struct PinNoticeSheet: View {
     /// The wallet's variant, for the glass tint (see `contentSizedSheet`).
     let variant: ThemeVariant
     var icon: PillIcon = .lock
+    /// A picture in the place of the icon, in a circle of the same size (a wallet's look, on the sheets about a wallet).
+    var iconView: AnyView?
     let title: LocalizedStringKey
     let message: LocalizedStringKey
+    /// How solid the message is: full by default, softer where it is only to read (the sheets about a wallet).
+    var messageOpacity: Double = 1
     /// Anything under the message, above the checkbox and the button.
     var extra: AnyView?
     /// How far `extra` and the button reach out past the sheet's usual inset on each side: wider than the text.
@@ -45,10 +49,17 @@ struct PinNoticeSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            icon
-                .glassColorScheme(iconStyle)
-                .frame(width: UISettings.sizeLarge, height: UISettings.sizeLarge)
-                .background { GlassBackground(shape: Circle(), style: iconStyle).environment(\.themeVariant, variant) }
+            if let iconView {
+                iconView
+                    .frame(width: UISettings.sizeLarge, height: UISettings.sizeLarge)
+                    .clipShape(Circle())
+                    .accessibilityHidden(true)
+            } else {
+                icon
+                    .glassColorScheme(iconStyle)
+                    .frame(width: UISettings.sizeLarge, height: UISettings.sizeLarge)
+                    .background { GlassBackground(shape: Circle(), style: iconStyle).environment(\.themeVariant, variant) }
+            }
 
             Text(title)
                 .appFont(.small)
@@ -60,6 +71,7 @@ struct PinNoticeSheet: View {
             Text(message)
                 .appFont(.small)
                 .tracking(UISettings.fontSmall * StepLayout.paragraphTracking)
+                .foregroundStyle(.primary.opacity(messageOpacity))
                 .multilineTextAlignment(.center)
                 .padding(.top, UISettings.spacingXL)
 
@@ -70,9 +82,7 @@ struct PinNoticeSheet: View {
             }
 
             if let checkbox {
-                // In the sheet's own text colour: a step flow's is white.
                 CheckboxToggle(checkbox.title, isOn: checkbox.isOn)
-                    .environment(\.stepForeground, .primary)
                     // As wide as it is, so it sits in the middle under the centred message and not at the start of the row.
                     .fixedSize(horizontal: true, vertical: false)
                     .padding(.top, UISettings.spacingXL)
@@ -123,7 +133,7 @@ private struct PinReminderSheetModifier: ViewModifier {
                 PinNoticeSheet(
                     variant: variant,
                     title: "Remember your PIN",
-                    message: "A PIN can't be recovered. If you forget it, only your recovery phrase can get you back in, so keep that phrase safe.",
+                    message: "A PIN can't be recovered. If you forget it, you'd have to install Glid again and bring your wallets back from your iCloud backup or your recovery phrases, so keep those safe.",
                     buttonTitle: "I understand"
                 ) {
                     isAcknowledged = true

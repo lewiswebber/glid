@@ -7,110 +7,105 @@ import Foundation
 import Testing
 @testable import Glid
 
-/// Checks that a wallet's secret goes into an iCloud backup and comes out of it, through the real encryption and a store that keeps it in
-/// memory, with a cheap key so each test takes no time.
+/// Opening the older iCloud backups, one for each wallet (no longer made), and the backup of all the wallets: the secrets come back through
+/// the real encryption, with a cheap key so each test takes no time.
 @MainActor
 struct BackupServiceTests {
     private static let cheap = BackupCrypto.KeySettings(opsLimit: 1, memLimit: 8_388_608)
     private static let password = "correct horse battery staple"
-    private static let phrase = RecoveryPhrase(
-        words: "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about".split(separator: " ").map(String.init)
-    )
+    private static let words = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+    private static let phrase = RecoveryPhrase(words: words.split(separator: " ").map(String.init))
 
-    private func make(
-        _ secret: RecoverySecret? = nil,
-        in store: ICloudBackupStore,
-        appearance: WalletAppearance? = nil,
-        replacing previousID: String? = nil
-    ) async throws -> ICloudBackup {
-        try await BackupService.make(
-            secret ?? RecoverySecret(phrase: Self.phrase, passphrase: nil), walletName: "Savings", appearance: appearance,
-            password: Self.password, replacing: previousID, store: store, settings: Self.cheap
-        )
+    /// An older backup as it was made: the wallet's secret as JSON, sealed with the password.
+    private func older(
+        passphrase: String? = nil,
+        scheme: AddressScheme? = nil,
+        appearance: WalletAppearance? = nil
+    ) throws -> ICloudBackup {
+        let contents = BackupService.OlderContents(phrase: Self.words, passphrase: passphrase, scheme: scheme)
+        let payload = try BackupCrypto.seal(JSONEncoder().encode(contents), password: Self.password, settings: Self.cheap)
+        return ICloudBackup(id: "id", name: "Savings", date: .now, payload: payload, appearance: appearance)
     }
 
-    @Test func aSecretGoesIntoABackupAndComesBackOut() async throws {
-        let store = MockICloudBackupStore(hasSamples: false)
-        let backup = try await make(in: store)
-        #expect(backup.name == "Savings")
-        let opened = try await BackupService.open(backup, password: Self.password)
+    @Test func anOlderBackupOpensWithItsPassword() async throws {
+        let opened = try await BackupService.open(try older(), password: Self.password)
         #expect(opened == RecoverySecret(phrase: Self.phrase, passphrase: nil))
     }
 
     /// Without the passphrase, the same words are a different wallet: it has to come back too.
     @Test func aPassphraseComesBackToo() async throws {
-        let store = MockICloudBackupStore(hasSamples: false)
-        let secret = RecoverySecret(phrase: Self.phrase, passphrase: "my own passphrase")
-        let backup = try await make(secret, in: store)
-        #expect(try await BackupService.open(backup, password: Self.password) == secret)
+        let opened = try await BackupService.open(try older(passphrase: "my own passphrase"), password: Self.password)
+        #expect(opened == RecoverySecret(phrase: Self.phrase, passphrase: "my own passphrase"))
     }
 
     /// So a restore needn't search the four ways a wallet can be read: it is kept, and a backup made before it was has none.
     @Test func theAddressTypeComesBackToo() async throws {
-        let store = MockICloudBackupStore(hasSamples: false)
-        let secret = RecoverySecret(phrase: Self.phrase, passphrase: nil, scheme: .bip49)
-        let backup = try await make(secret, in: store)
-        #expect(try await BackupService.open(backup, password: Self.password).scheme == .bip49)
-
-        let older = try await make(in: store)
-        #expect(try await BackupService.open(older, password: Self.password).scheme == nil)
-    }
-
-    /// The wallet's look is kept beside its name, in the clear, and not inside what is encrypted.
-    @Test func theLookIsKeptBesideTheNameAndNotInTheEncryptedPart() async throws {
-        let store = MockICloudBackupStore(hasSamples: false)
-        let look = WalletAppearance(themeID: "glow", variantID: "ember")
-        let backup = try await make(in: store, appearance: look)
-        #expect(backup.appearance == look)
-        #expect(try await store.backups().first?.appearance == look)
-        let payload = try #require(backup.payload)
-        #expect(payload.range(of: Data("glow".utf8)) == nil && payload.range(of: Data("ember".utf8)) == nil)
-
-        // A backup made without one has none, which restores as a new wallet looks.
-        #expect(try await make(in: store).appearance == nil)
-    }
-
-    @Test func theBackupHoldsNoReadableWords() async throws {
-        let store = MockICloudBackupStore(hasSamples: false)
-        let backup = try await make(in: store)
-        let payload = try #require(backup.payload)
-        #expect(payload.range(of: Data("abandon".utf8)) == nil)
+        #expect(try await BackupService.open(try older(scheme: .bip49), password: Self.password).scheme == .bip49)
+        #expect(try await BackupService.open(try older(), password: Self.password).scheme == nil)
     }
 
     @Test func aWrongPasswordDoesNotOpenIt() async throws {
-        let store = MockICloudBackupStore(hasSamples: false)
-        let backup = try await make(in: store)
+        let backup = try older()
         await #expect(throws: BackupCrypto.Failure.wrongPasswordOrDamaged) {
             try await BackupService.open(backup, password: "not the password")
         }
     }
 
-    @Test func aSampleHasNothingToOpen() async throws {
-        await #expect(throws: BackupCrypto.Failure.notABackup) {
-            try await BackupService.open(ICloudBackup.samples[0], password: Self.password)
+    @Test func aBackupThatIsNotOneOfOursDoesNotOpen() async throws {
+        let payload = try BackupCrypto.seal(Data("not json".utf8), password: Self.password, settings: Self.cheap)
+        let backup = ICloudBackup(id: "id", name: "Savings", date: .now, payload: payload, appearance: nil)
+        await #expect(throws: BackupCrypto.Failure.unsupported) {
+            try await BackupService.open(backup, password: Self.password)
         }
     }
 
-    @Test func aNewBackupTakesTheOldOnesPlaceInTheList() async throws {
-        let store = MockICloudBackupStore(hasSamples: false)
-        let first = try await make(in: store)
-        let second = try await make(in: store, replacing: first.id)
-        let backups = try await store.backups()
-        #expect(backups.map(\.id) == [second.id])
+    // MARK: The backup of all the wallets
+
+    private func contents() -> BackupContents {
+        BackupContents(
+            wallets: [
+                BackupContents.Entry(
+                    id: "a", name: "Savings", phrase: Self.words, passphrase: "pass", scheme: .bip86, themeID: "glow", variantID: "ember"
+                )
+            ],
+            currencyCode: "GBP"
+        )
     }
 
-    @Test func aFirstBackupHasNothingToReplace() async throws {
-        let store = MockICloudBackupStore(hasSamples: true)
-        _ = try await make(in: store)
-        #expect(try await store.backups().count == ICloudBackup.samples.count + 1)
+    @Test func theWalletsComeBackWithTheirNamesLooksAndAddressTypes() async throws {
+        let key = try BackupCrypto.makeKey(password: Self.password, settings: Self.cheap)
+        let sealed = try await BackupService.seal(contents(), key: key)
+        let opened = try await BackupService.open(sealed, key: key)
+        #expect(opened == contents())
+        #expect(opened.wallets[0].secret == RecoverySecret(phrase: Self.phrase, passphrase: "pass", scheme: .bip86))
     }
 
-    @Test func aFailureComesOutAsOneWithWordsForThePerson() async throws {
-        await #expect(throws: BackupStoreError.offline) {
-            try await BackupService.make(
-                RecoverySecret(phrase: Self.phrase, passphrase: nil), walletName: "Savings", appearance: nil, password: Self.password,
-                store: FailingStore(error: .offline), settings: Self.cheap
-            )
+    @Test func nothingReadableIsInTheBackupOfAllTheWallets() async throws {
+        let key = try BackupCrypto.makeKey(password: Self.password, settings: Self.cheap)
+        let sealed = try await BackupService.seal(contents(), key: key)
+        for word in ["abandon", "Savings", "glow", "ember", "GBP", "pass"] {
+            #expect(sealed.range(of: Data(word.utf8)) == nil)
+        }
+    }
+
+    @Test func aBackupMadeByANewerVersionIsNotOpened() async throws {
+        var newer = contents()
+        newer.version = BackupContents.currentVersion + 1
+        let key = try BackupCrypto.makeKey(password: Self.password, settings: Self.cheap)
+        let sealed = try BackupCrypto.seal(JSONEncoder().encode(newer), key: key)
+        await #expect(throws: BackupCrypto.Failure.unsupported) { try await BackupService.open(sealed, key: key) }
+    }
+
+    @Test func wordsThatAreNotAPhraseAreNotABackup() async throws {
+        var wrong = contents()
+        wrong.wallets[0] = BackupContents.Entry(
+            id: "a", name: "Savings", phrase: "one two three", passphrase: nil, scheme: nil, themeID: "solid", variantID: "sky"
+        )
+        let key = try BackupCrypto.makeKey(password: Self.password, settings: Self.cheap)
+        let sealed = try BackupCrypto.seal(JSONEncoder().encode(wrong), key: key)
+        // Only the mock accepts any words (`DevSettings.acceptsAnyRecoveryPhrase`), which these tests don't depend on.
+        if !(DevSettings.dataSource == .mock && DevSettings.acceptsAnyRecoveryPhrase) {
+            await #expect(throws: BackupCrypto.Failure.notABackup) { try await BackupService.open(sealed, key: key) }
         }
     }
 }
@@ -147,8 +142,9 @@ private struct FailingStore: ICloudBackupStore {
     let error: BackupStoreError
     func checkAvailability() async throws { throw error }
     func backups() async throws -> [ICloudBackup] { throw error }
-    func save(walletName: String, payload: Data, appearance: WalletAppearance?) async throws -> ICloudBackup { throw error }
-    func updateDetails(id: String, walletName: String, appearance: WalletAppearance) async throws { throw error }
+    func walletsBackup() async throws -> WalletsBackup? { throw error }
+    func saveWalletsBackup(payload: Data, replacing revision: String?) async throws -> WalletsBackup { throw error }
+    func deleteWalletsBackup() async throws { throw error }
     func delete(id: String) async throws { throw error }
 }
 
@@ -156,7 +152,8 @@ private struct FailingStore: ICloudBackupStore {
 private struct SlowStore: ICloudBackupStore {
     func checkAvailability() async throws { try await Task.sleep(for: .seconds(30)) }
     func backups() async throws -> [ICloudBackup] { [] }
-    func save(walletName: String, payload: Data, appearance: WalletAppearance?) async throws -> ICloudBackup { throw BackupStoreError.failed }
-    func updateDetails(id: String, walletName: String, appearance: WalletAppearance) async throws {}
+    func walletsBackup() async throws -> WalletsBackup? { nil }
+    func saveWalletsBackup(payload: Data, replacing revision: String?) async throws -> WalletsBackup { throw BackupStoreError.failed }
+    func deleteWalletsBackup() async throws {}
     func delete(id: String) async throws {}
 }

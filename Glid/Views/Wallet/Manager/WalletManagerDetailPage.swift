@@ -33,11 +33,10 @@ struct WalletManagerDetailPage: View {
     /// How long the row says it has copied.
     private let copiedDuration = 1.5
 
-    /// The red of what can't be undone.
-    private let destructiveColor = Color(hex: 0xD71C2B)
+    private let destructiveColor = WalletManagerLayout.destructiveColor
     /// The settings card, and the button under it, are as wide as the sheet less this at each side: wider than the content
     /// above them.
-    private let cardInset = UISettings.spacingSmall
+    private let cardInset = WalletManagerLayout.cardInset
 
     var body: some View {
         VStack(spacing: 0) {
@@ -95,6 +94,10 @@ struct WalletManagerDetailPage: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
                 .onAppear { draftName = wallet.name }
+                // The same limit as when the wallet was named.
+                .onChange(of: draftName) {
+                    if draftName.count > Wallet.maxNameLength { draftName = String(draftName.prefix(Wallet.maxNameLength)) }
+                }
                 .onChange(of: wallet.name) { _, name in
                     if !isRenaming { draftName = name }
                 }
@@ -125,7 +128,7 @@ struct WalletManagerDetailPage: View {
 
     /// Keeps the name that was typed, unless it is empty.
     private func finishRenaming() {
-        let name = draftName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let name = String(draftName.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Wallet.maxNameLength))
         if !name.isEmpty, name != wallet.name {
             wallet.name = name
             WalletStore.shared.saveName(of: wallet)
@@ -146,19 +149,20 @@ struct WalletManagerDetailPage: View {
             }
             RowDivider()
             WalletManagerRow(
-                "My BTC Address",
+                "Your address",
                 didCopyAddress ? "Copied" : wallet.address.abbreviated(prefix: 4, suffix: 4),
                 accessory: .copy,
                 action: copyAddress
             )
             RowDivider()
-            WalletManagerRow("Backup with iCloud", wallet.backupSummary, action: onICloudBackup)
+            // Only says whether the wallet is in the iCloud backup; one that isn't opens the backup page, to turn it on.
+            WalletManagerRow("iCloud backup", wallet.backupSummary, accessory: wallet.backupDate == nil ? .chevron : .none) {
+                if wallet.backupDate == nil { onICloudBackup() }
+            }
             RowDivider()
-            WalletManagerRow("Show Secret Phrase", "Password or biometric required", action: onShowSecretPhrase)
+            WalletManagerRow("Show recovery phrase", AppLock.shared.approvalRequirement, action: onShowSecretPhrase)
         }
-        .padding(.horizontal, UISettings.spacingLarge)
-        .padding(.vertical, UISettings.spacingXL)
-        .background { FlatBackground(shape: RoundedRectangle(cornerRadius: UISettings.cornerRadiusM)) }
+        .managerCard(verticalPadding: UISettings.spacingXL)
     }
 
     /// Copies the address, and says so for a moment. Copying again starts the wait over.

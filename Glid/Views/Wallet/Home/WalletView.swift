@@ -154,6 +154,11 @@ struct WalletView: View {
     @State private var isManagerOpen = false
     /// The wallet the manager is asked to open on the iCloud backup of (the reminder's button).
     @State private var backupRequest: Wallet.ID?
+    /// The contact's page, or adding one, that the manager is asked to open on (from a transaction's details), which it takes and clears. Back from there
+    /// closes the manager, to the transactions.
+    @State private var contactRequest: ContactRequest?
+    /// What was chosen in the details, kept while that sheet goes away: the manager opens once it has gone.
+    @State private var contactAfterDetails: ContactRequest?
     // The reminder to back a wallet up to iCloud, a sheet that comes up when money arrives in a wallet that has no backup.
     /// The wallet it is up for, if it is up.
     @State private var backupReminderWallet: Wallet?
@@ -442,7 +447,7 @@ struct WalletView: View {
         .background {
             ZStack {
                 WalletBackground(
-                    themes: hasNoWallet ? [.color] : wallets.map(\.theme),
+                    themes: hasNoWallet ? [.solid] : wallets.map(\.theme),
                     variants: hasNoWallet ? [.sky] : wallets.map(\.variant),
                     themeIndex: themeIndex,
                     previousThemeIndex: previousThemeIndex,
@@ -459,19 +464,31 @@ struct WalletView: View {
         }
         .simultaneousGesture(cardDrag)
         .environment(\.themeVariant, activeVariant)
-        .sheet(item: $selectedTransaction) { transaction in
+        .sheet(item: $selectedTransaction, onDismiss: detailsClosed) { transaction in
             // The wallet's own copy, so the sheet shows what arrives while it is open (the price at the time).
             let current = currentWallet?.transactions.first { $0.id == transaction.id } ?? transaction
-            TransactionDetailView(transaction: current, walletName: currentWallet?.name ?? "", variant: activeVariant)
+            TransactionDetailView(
+                transaction: current,
+                walletName: currentWallet?.name ?? "",
+                variant: activeVariant,
+                onOpenContact: { contact in
+                    contactAfterDetails = .open(contact.id)
+                    selectedTransaction = nil
+                },
+                onAddContact: { address in
+                    contactAfterDetails = .add(address: address)
+                    selectedTransaction = nil
+                }
+            )
         }
         .sheet(item: $backupReminderWallet, onDismiss: backupReminderClosed) { wallet in
             PinNoticeSheet(
                 variant: wallet.variant,
                 icon: .icloud,
-                title: "Back up \(wallet.name)",
+                title: "Back up your wallets",
                 message: backupReminderMessage(for: wallet),
                 checkbox: ("Don't remind me again", $reminderOptOut),
-                buttonTitle: "Backup with iCloud",
+                buttonTitle: "Back up to iCloud",
                 onButton: {
                     reminderBackupWalletID = wallet.id
                     backupReminderWallet = nil
@@ -483,6 +500,7 @@ struct WalletView: View {
         // Closed, at once, when the app goes to the background: see `PrivacyCover`.
         .onChange(of: PrivacyCover.shared.sheetCloseCount) {
             selectedTransaction = nil
+            contactAfterDetails = nil
             backupReminderWallet = nil
         }
         // Money arriving in a wallet with no backup, once the screen is calm enough to be asked about it.
@@ -863,6 +881,8 @@ struct WalletView: View {
             bottomOverhang: cardBottomOverhang,
             blocksSwipeDown: $managerBlocksSwipeDown,
             backupRequest: $backupRequest,
+            contactRequest: $contactRequest,
+            screenCornerRadius: screenCornerRadius,
             onReorder: reorderWallets,
             onFinishAddWallet: finishAddWallet,
             onRemoveWallet: walletRemoved,
@@ -1380,6 +1400,11 @@ struct WalletView: View {
     /// The appearance's name, shown in place of the wallet's name for a moment after the appearance button is tapped.
     @State private var appearanceNotice: String?
     @State private var appearanceNoticeTask: Task<Void, Never>?
+    /// The save of each wallet's new look (by wallet id), waiting for the fade to end (`applyEdit`). One for each wallet, so a choice on one
+    /// wallet never cancels the save of another's.
+    @State private var appearanceSaveTasks: [String: Task<Void, Never>] = [:]
+    /// How long after the fade the look is saved: a moment for the last frames to be drawn.
+    private let appearanceSaveDelay = 0.1
     /// True from the moment the switcher starts closing until it has closed, so a second tap does nothing.
     @State private var isThemeSwitcherClosing = false
     /// How tall the sheet to change the theme and variant is, as measured from its content. The preview takes the room
@@ -1681,7 +1706,6 @@ struct WalletView: View {
                 shownVariant = variant
                 shownTheme = theme
                 variantBlend = 1
-                WalletStore.shared.saveAppearance(of: wallet)
             } completion: {
                 // Done fading: the old background underneath is no longer needed. Not if another choice has started
                 // a fade since.
@@ -1690,6 +1714,16 @@ struct WalletView: View {
                     previousPreviewVariant = nil
                 }
             }
+        }
+        // Saved once the fade is over, a choice that follows quickly saving only the last: the save reads and writes the records file and
+        // the Keychain's copies on the main thread, which in the middle of the fade drops its first frames and makes it look like a cut.
+        appearanceSaveTasks[wallet.id]?.cancel()
+        appearanceSaveTasks[wallet.id] = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(Theme.variantFadeDuration + appearanceSaveDelay))
+            guard !Task.isCancelled else { return }
+            appearanceSaveTasks[wallet.id] = nil
+            // Reads the wallet's look as it is now, so the record and the iCloud backup get the last choice.
+            WalletStore.shared.saveAppearance(of: wallet)
         }
     }
 
@@ -1772,7 +1806,8 @@ struct WalletView: View {
             arrival = .received
         }
         wallet.takeReceipt()
-        guard wallet.isDueBackupReminder() else { return }
+        // Nothing to remind about once the iCloud backup is on: it takes the wallet in by itself.
+        guard !ICloudBackupManager.shared.isOn, wallet.isDueBackupReminder() else { return }
         wallet.lastBackupReminder = .now
         WalletStore.shared.saveBackupReminder(of: wallet)
         reminderOptOut = false
@@ -1780,15 +1815,15 @@ struct WalletView: View {
         backupReminderWallet = wallet
     }
 
-    /// What the reminder says: which wallet, what it has had, and what an iCloud backup is for.
+    /// What the reminder says: which wallet has had money, and what the backup is for.
     private func backupReminderMessage(for wallet: Wallet) -> LocalizedStringKey {
         switch reminderArrival {
         case .arriving:
-            "\(wallet.name) is receiving bitcoin, and isn't backed up to iCloud. Keep an encrypted copy of it in iCloud, so you can get it back if you lose this phone. Only you can open it, with a password you choose."
+            "\(wallet.name) is receiving bitcoin. Back up your wallets to iCloud, so you can get them back if you lose this phone."
         case .justReceived:
-            "\(wallet.name) just received bitcoin, and isn't backed up to iCloud. Keep an encrypted copy of it in iCloud, so you can get it back if you lose this phone. Only you can open it, with a password you choose."
+            "\(wallet.name) just received bitcoin. Back up your wallets to iCloud, so you can get them back if you lose this phone."
         case .received:
-            "\(wallet.name) has received bitcoin, and isn't backed up to iCloud. Keep an encrypted copy of it in iCloud, so you can get it back if you lose this phone. Only you can open it, with a password you choose."
+            "\(wallet.name) has received bitcoin. Back up your wallets to iCloud, so you can get them back if you lose this phone."
         }
     }
 
@@ -1797,6 +1832,14 @@ struct WalletView: View {
         guard let id = reminderBackupWalletID else { return }
         reminderBackupWalletID = nil
         backupRequest = id
+        setManagerOpen(true)
+    }
+
+    /// The transaction's details have gone: if a contact's name or "Add to contacts" was chosen in them, the manager opens on that.
+    private func detailsClosed() {
+        guard let request = contactAfterDetails else { return }
+        contactAfterDetails = nil
+        contactRequest = request
         setManagerOpen(true)
     }
 

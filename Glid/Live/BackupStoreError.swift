@@ -20,12 +20,20 @@ nonisolated enum BackupStoreError: Error, Equatable {
     case storageFull
     /// The service asked to be tried again in a while.
     case busy
+    /// The backup was changed from another phone while this one was updating it.
+    case conflict
+    /// A backup is in the person's iCloud already, made with another password: it is never written over.
+    case otherPassword
+    /// The backup in iCloud was made with another password since (on another phone): this phone can't update it any more.
+    case passwordChanged
+    /// The backup is gone from iCloud: it was turned off on another phone, which deletes it. This phone stops keeping one.
+    case deletedElsewhere
     case failed
 
     var toastKind: ToastKind {
         switch self {
-        case .offline, .busy, .temporarilyUnavailable: .warning
-        case .noAccount, .restricted, .storageFull, .failed: .error
+        case .offline, .busy, .temporarilyUnavailable, .conflict, .deletedElsewhere: .warning
+        case .noAccount, .restricted, .storageFull, .otherPassword, .passwordChanged, .failed: .error
         }
     }
 
@@ -37,6 +45,10 @@ nonisolated enum BackupStoreError: Error, Equatable {
         case .offline: "You're offline. Connect to use iCloud backup."
         case .storageFull: "Your iCloud storage is full. Free up some space and try again."
         case .busy: "iCloud is busy right now. Try again in a moment."
+        case .conflict: "Your backup was changed on another phone. Try again."
+        case .otherPassword: "A backup with another password is already in your iCloud. Use its password, or delete it first."
+        case .passwordChanged: "Your backup now has another password. Set a new one to keep it up to date."
+        case .deletedElsewhere: "Your iCloud backup was turned off on another phone."
         case .failed: "Something went wrong with iCloud. Try again."
         }
     }
@@ -75,6 +87,7 @@ nonisolated enum BackupStoreError: Error, Equatable {
         case .accountTemporarilyUnavailable: self = .temporarilyUnavailable
         case .quotaExceeded: self = .storageFull
         case .serviceUnavailable, .requestRateLimited, .zoneBusy: self = .busy
+        case .serverRecordChanged: self = .conflict
         case .partialFailure:
             // One thing in a batch went wrong: what it was is what to say.
             let underlying = (error.partialErrorsByItemID ?? [:]).values.first

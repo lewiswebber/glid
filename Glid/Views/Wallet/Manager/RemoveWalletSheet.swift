@@ -15,8 +15,8 @@ struct RemoveWalletSheet: View {
     let onRemove: () -> Void
 
     /// The card of rows, and the button under it, are as wide as the sheet less this at each side, as on the wallet's page
-    /// (`WalletManagerDetailPage.cardInset`).
-    private let cardInset = UISettings.spacingSmall
+    /// (`WalletManagerLayout.cardInset`).
+    private let cardInset = WalletManagerLayout.cardInset
 
     @State private var asksToConfirm = false
     @Environment(\.dismiss) private var dismiss
@@ -27,7 +27,7 @@ struct RemoveWalletSheet: View {
             variant: wallet.variant,
             icon: .warning,
             title: "Remove wallet: \(wallet.name)",
-            message: "This removes this wallet from this phone, and it can't be undone. To get it back later, you need its iCloud backup or its recovery phrase, so back it up first. An iCloud backup you already have stays in iCloud.",
+            message: LocalizedStringKey(removalMessage),
             extra: AnyView(rows),
             widenedBy: WalletManagerLayout.inset - cardInset,
             buttonTitle: "Remove Wallet",
@@ -45,16 +45,26 @@ struct RemoveWalletSheet: View {
         }
     }
 
-    /// The two ways to back the wallet up, in a card as they are on its page in the manager.
+    /// The two ways to get the wallet back, in a card as they are on its page in the manager.
     private var rows: some View {
         VStack(spacing: UISettings.spacingMedium) {
-            WalletManagerRow("Backup with iCloud", wallet.backupSummary, action: onICloudBackup)
+            // Says whether the wallet is in the iCloud backup; one that isn't opens the backup page.
+            WalletManagerRow("iCloud backup", wallet.backupSummary, accessory: wallet.backupDate == nil ? .chevron : .none) {
+                if wallet.backupDate == nil { onICloudBackup() }
+            }
             RowDivider()
-            WalletManagerRow("Show Secret Phrase", "Password or biometric required", action: onShowSecretPhrase)
+            WalletManagerRow("Show recovery phrase", AppLock.shared.approvalRequirement, action: onShowSecretPhrase)
         }
-        .padding(.horizontal, UISettings.spacingLarge)
-        .padding(.vertical, UISettings.spacingXL)
-        .background { FlatBackground(shape: RoundedRectangle(cornerRadius: UISettings.cornerRadiusM)) }
+        .managerCard(verticalPadding: UISettings.spacingXL)
+    }
+
+    /// What the sheet says: what removing means, and whether the iCloud backup keeps the wallet.
+    private var removalMessage: String {
+        let plain = String(localized: "This removes this wallet from this phone, and you can't undo it. To get it back, you need your iCloud backup or its recovery phrase.")
+        let backup = wallet.backupDate == nil
+            ? String(localized: "Back it up first.")
+            : String(localized: "Your iCloud backup keeps it until you delete it there.")
+        return plain + " " + backup
     }
 
     /// What the alert says. A wallet that holds money and has no iCloud backup says so first: the phrase may be all that is left of it.
@@ -62,7 +72,7 @@ struct RemoveWalletSheet: View {
         let plain = String(localized: "This can't be undone. This wallet will be deleted from this phone.")
         guard wallet.hasSynced, wallet.balanceBTC > 0, wallet.backupDate == nil else { return plain }
         let amount = DisplayMoney(code: currencyCode).format(wallet.balanceUSD)
-        let warning = String(localized: "\(wallet.name) holds \(amount) and has no iCloud backup. If you haven't saved its recovery phrase, that money will be lost for good.")
+        let warning = String(localized: "\(wallet.name) holds \(amount) and has no iCloud backup. If you haven't saved its recovery phrase, that money can't be recovered.")
         return warning + "\n\n" + plain
     }
 }

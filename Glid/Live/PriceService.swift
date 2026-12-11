@@ -27,8 +27,8 @@ nonisolated enum PriceService {
     /// The price of a bitcoin in each supported currency at `date`, the nearest hour before it. Throws when the service can't be
     /// reached or has none for then.
     ///
-    /// Note: this is one request per hour of transactions to a public server, which limits requests per address and learns when a
-    /// person's payments happened. See `docs/KEY-HANDLING.md` (Network).
+    /// TODO: Read these from a server of our own: a request per transaction to a public server doesn't hold up with many users,
+    /// and it tells that server when a person's payments happened. See `docs/KEY-HANDLING.md` (Network).
     static func prices(at date: Date) async throws -> [String: Decimal] {
         // Always the Bitcoin network's prices: the service has none for a test network, and a signet coin has no value of its own
         // (the current price is the real one too).

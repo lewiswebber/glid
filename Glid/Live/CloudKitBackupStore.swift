@@ -6,19 +6,22 @@
 import CloudKit
 import Foundation
 
-/// Keeps the iCloud backups in CloudKit's private database: only the person can read them, they count towards their iCloud storage,
-/// and they go to a new phone with the Apple ID.
+/// Keeps the iCloud backup in CloudKit's private database: only the person can read it, it counts towards their iCloud storage, and it goes
+/// to a new phone with the Apple ID.
 ///
-/// A backup is a record of type `Backup` in a record zone of its own (so the list is read as the zone's changes, which needs nothing set
-/// up in the CloudKit Console, where a query with an order would need indexes). Its fields are `walletName` (readable, so a list can show
-/// names before the password is asked), `themeID` and `variantID` (readable too: the wallet's look, which isn't secret, so it can follow the
-/// wallet when it is changed without the password and a restored wallet looks as it did), `payload` (the bytes `BackupCrypto` made) and
-/// `createdAt`, `network` (which Bitcoin network the wallet is on, so a list only shows the build's own; none means signet), and
-/// `formatVersion` for a day the layout changes. The record's name is a random id. Nothing in it says what the wallet holds, and the readable fields are separate from `payload`: changing them (as anyone with the Apple ID could) can't change what the
-/// encryption protects, and only changes how a restored wallet looks (what is read back is only ever looked up in this version's themes).
+/// The backup of all the wallets is one record of type `Backup`, named for the network (`all-wallets-bitcoin`), in a record zone of its own
+/// (so the older ones are read as the zone's changes, which needs nothing set up in the CloudKit Console, where a query with an order
+/// would need indexes). Its fields are `payload` (the bytes `BackupCrypto` made: every wallet, its name and look too, are inside), `createdAt`,
+/// `network` and `formatVersion` (2). Nothing readable in it says what the wallet holds, or even how many there are.
 ///
-/// With the development environment of the container the record type is made by the first save. Before a release build uses it, the layout
-/// has to be deployed to production in the CloudKit Console.
+/// The contacts are one more record in the zone, `contacts-bitcoin`, with the same fields: a `payload` sealed with the same key (every contact,
+/// name and address, is inside it), `createdAt`, `network` and a `formatVersion` (1) of its own. It is merged, not replaced, when two phones change it.
+///
+/// The older backups, one record for each wallet and no longer made, are read too: `walletName`, `themeID` and `variantID` (readable beside
+/// the encrypted `payload`, with `createdAt`, `network` and a `formatVersion` of 1 or none). A record with none of a network counts as signet.
+///
+/// With the development environment of the container the record type is made by the first save. Before TestFlight the layout has to be
+/// deployed to production in the CloudKit Console (the record layout is promoted to Production there).
 final class CloudKitBackupStore: ICloudBackupStore {
     static let containerIdentifier = "iCloud.cash.glid.ios"
 
@@ -33,7 +36,11 @@ final class CloudKitBackupStore: ICloudBackupStore {
     }
 
     private static let recordType = "Backup"
-    private static let currentFormatVersion: Int64 = 1
+    /// The format of the one record that holds all the wallets (`walletsBackup`), apart from the older one record for each wallet.
+    private static let walletsFormatVersion: Int64 = 2
+    /// The format of the record that holds the contacts. Both are found by their names; neither is read as one of the older backups, which
+    /// have a `walletName`.
+    private static let contactsFormatVersion: Int64 = 1
     private static let zoneID = CKRecordZone.ID(zoneName: "Backups", ownerName: CKCurrentUserDefaultName)
 
     private let container: CKContainer
@@ -86,32 +93,106 @@ final class CloudKitBackupStore: ICloudBackupStore {
         }
     }
 
-    func save(walletName: String, payload: Data, appearance: WalletAppearance?) async throws -> ICloudBackup {
+    // MARK: - The backup of all the wallets
+
+    /// The record that holds all the wallets of a network: one, with a name of its own, so it is found by name and updated in place.
+    private var walletsRecordID: CKRecord.ID {
+        CKRecord.ID(recordName: "all-wallets-\(network.rawValue)", zoneID: Self.zoneID)
+    }
+
+    func walletsBackup() async throws -> WalletsBackup? {
+        try await fetch(walletsRecordID, formatVersion: Self.walletsFormatVersion)
+    }
+
+    func saveWalletsBackup(payload: Data, replacing revision: String?) async throws -> WalletsBackup {
+        try await save(payload, as: walletsRecordID, formatVersion: Self.walletsFormatVersion, replacing: revision)
+    }
+
+    func deleteWalletsBackup() async throws {
+        try await remove(walletsRecordID)
+    }
+
+    /// The backup of all the wallets a record holds, or nil if it isn't one.
+    static func walletsBackup(from record: CKRecord) -> WalletsBackup? {
+        backup(from: record, formatVersion: walletsFormatVersion)
+    }
+
+    // MARK: - The contacts
+
+    /// The record that holds the contacts of a network, named like the wallets' (`contacts-bitcoin`) and kept in the same zone.
+    private var contactsRecordID: CKRecord.ID {
+        CKRecord.ID(recordName: "contacts-\(network.rawValue)", zoneID: Self.zoneID)
+    }
+
+    func contactsBackup() async throws -> WalletsBackup? {
+        try await fetch(contactsRecordID, formatVersion: Self.contactsFormatVersion)
+    }
+
+    func saveContactsBackup(payload: Data, replacing revision: String?) async throws -> WalletsBackup {
+        try await save(payload, as: contactsRecordID, formatVersion: Self.contactsFormatVersion, replacing: revision)
+    }
+
+    func deleteContactsBackup() async throws {
+        try await remove(contactsRecordID)
+    }
+
+    // MARK: - One record with a sealed payload, for the wallets and the contacts
+
+    private func fetch(_ id: CKRecord.ID, formatVersion: Int64) async throws -> WalletsBackup? {
+        try await run {
+            try await requireAccount()
+            do {
+                return Self.backup(from: try await database.record(for: id), formatVersion: formatVersion)
+            } catch where BackupStoreError.isMissingRecord(error) || BackupStoreError.isMissingZone(error) {
+                return nil
+            }
+        }
+    }
+
+    private func save(_ payload: Data, as id: CKRecord.ID, formatVersion: Int64, replacing revision: String?) async throws -> WalletsBackup {
         try await run {
             try await requireAccount()
             try await makeZoneIfNeeded()
-            let record = Self.makeRecord(
-                id: UUID().uuidString, walletName: walletName, payload: payload, date: .now, appearance: appearance, network: network
-            )
+            var existing: CKRecord?
+            do {
+                existing = try await database.record(for: id)
+            } catch where BackupStoreError.isMissingRecord(error) || BackupStoreError.isMissingZone(error) {
+                existing = nil
+            }
+            // Changed since the update was made from it (another phone): not overwritten.
+            guard existing?.recordChangeTag == revision else { throw BackupStoreError.conflict }
+            let record = existing ?? CKRecord(recordType: Self.recordType, recordID: id)
+            record[Field.payload] = payload as CKRecordValue
+            record[Field.createdAt] = Date.now as CKRecordValue
+            record[Field.network] = network.rawValue as CKRecordValue
+            record[Field.formatVersion] = formatVersion as CKRecordValue
+            // CloudKit refuses to save over a record that changed in the meantime too: that comes out as `conflict`.
             let saved = try await database.save(record)
-            guard let backup = Self.backup(from: saved) else { throw BackupStoreError.failed }
+            guard let backup = Self.backup(from: saved, formatVersion: formatVersion) else { throw BackupStoreError.failed }
             return backup
         }
     }
 
-    func updateDetails(id: String, walletName: String, appearance: WalletAppearance) async throws {
+    private func remove(_ id: CKRecord.ID) async throws {
         try await run {
             try await requireAccount()
             do {
-                let record = try await database.record(for: CKRecord.ID(recordName: id, zoneID: Self.zoneID))
-                record[Field.walletName] = walletName as CKRecordValue
-                Self.set(appearance, on: record)
-                _ = try await database.save(record)
+                try await database.deleteRecord(withID: id)
             } catch where BackupStoreError.isMissingRecord(error) || BackupStoreError.isMissingZone(error) {
-                // The backup is gone: nothing to keep up to date.
+                // Already gone: that is what was wanted.
             }
         }
     }
+
+    /// The sealed payload a record holds, if it is a record of that format.
+    private static func backup(from record: CKRecord, formatVersion: Int64) -> WalletsBackup? {
+        guard record.recordType == recordType, let payload = record[Field.payload] as? Data,
+              (record[Field.formatVersion] as? Int64) == formatVersion,
+              let date = record[Field.createdAt] as? Date ?? record.creationDate else { return nil }
+        return WalletsBackup(date: date, payload: payload, revision: record.recordChangeTag)
+    }
+
+    // MARK: - Backups of one wallet each (older, no longer made)
 
     func delete(id: String) async throws {
         try await run {
@@ -147,33 +228,10 @@ final class CloudKitBackupStore: ICloudBackupStore {
 
     // MARK: - The records
 
-    static func makeRecord(
-        id: String,
-        walletName: String,
-        payload: Data,
-        date: Date,
-        appearance: WalletAppearance? = nil,
-        network: BitcoinNetwork = DevSettings.network
-    ) -> CKRecord {
-        let record = CKRecord(recordType: recordType, recordID: CKRecord.ID(recordName: id, zoneID: zoneID))
-        record[Field.walletName] = walletName as CKRecordValue
-        record[Field.network] = network.rawValue as CKRecordValue
-        if let appearance { set(appearance, on: record) }
-        record[Field.payload] = payload as CKRecordValue
-        record[Field.createdAt] = date as CKRecordValue
-        record[Field.formatVersion] = currentFormatVersion as CKRecordValue
-        return record
-    }
-
     /// The network a record is a backup for. A backup made before the field was kept was made on signet, the only network then, and so is
     /// one with a value that isn't a network of this version's.
     static func network(of record: CKRecord) -> BitcoinNetwork {
         (record[Field.network] as? String).flatMap(BitcoinNetwork.init(rawValue:)) ?? .signet
-    }
-
-    static func set(_ appearance: WalletAppearance, on record: CKRecord) {
-        record[Field.themeID] = appearance.themeID as CKRecordValue
-        record[Field.variantID] = appearance.variantID as CKRecordValue
     }
 
     /// The look a record keeps, if it has one. Ids are short; a longer one is not ours and is left out.

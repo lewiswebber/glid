@@ -1,0 +1,10 @@
+[
+  { "id": "mock-lena-fischer", "name": "Lena Fischer", "address": "bc1q5feryxhrdz9m6y09mr8wrerwzgj6f8ntxvhxyr" },
+  { "id": "mock-marcus-webb", "name": "Marcus Webb", "address": "bc1qdlm5aahn0t09nl4ujy8624fl6zy54klay937yr" },
+  { "id": "mock-dianne-russell", "name": "Dianne Russell", "address": "bc1qnujckpak28lrdjg0eel92ue3gm36kcwf9tfwwq" },
+  { "id": "mock-tomas-rivera", "name": "Tomas Rivera", "address": "bc1qltsjqf6h5graeeeex7ervydu284rxqfxhpydcf" },
+  { "id": "mock-priya-nair", "name": "Priya Nair", "address": "bc1qskh788la77n9fx4s72pdhfpn9sh2kw4wv0ewvl" },
+  { "id": "mock-harbor-coffee", "name": "Harbor Coffee", "address": "bc1qkpp37svkukh9wxw7v4d7q7k98cv7tm49eae922" },
+  { "id": "mock-studio-rent", "name": "Studio Rent", "address": "bc1qgpfaf7kfgpqxgmvdpsdj05s6grka6gfputqftf" },
+  { "id": "mock-acme-hosting", "name": "Acme Hosting", "address": "bc1q78r57xr0v3zxupyu5v3u70svug68eu5y0mydn8" }
+]

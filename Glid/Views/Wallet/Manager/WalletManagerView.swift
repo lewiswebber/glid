@@ -8,7 +8,7 @@ import SwiftUI
 /// The wallet manager: a sheet that rises over the wallet screen, opened by the wallets pill. It is the glass card of the
 /// open transactions card, and moves like it: the wallet screen fades out behind it while the balance and actions follow it
 /// up (see `WalletView.coverProgress`). It has more than one page, which slide past each other like the steps of the
-/// wallet creation flow: the list of wallets, one wallet's settings, the display currency, and the flow that adds a wallet.
+/// wallet creation flow: the list of wallets, one wallet's page, the settings (with the display currency), the iCloud backup, and the flow that adds a wallet.
 ///
 /// The sheet is positioned by `WalletView`, which also closes it with a swipe down.
 struct WalletManagerView: View {
@@ -21,9 +21,14 @@ struct WalletManagerView: View {
     /// Set while something in the sheet needs a swipe down for itself (a wallet being dragged into a new place, a list
     /// scrolled away from its top), so it doesn't also close the sheet.
     @Binding var blocksSwipeDown: Bool
-    /// Set by the screen to have the manager open on a wallet's iCloud backup (the reminder's button), which it takes and clears. Going
-    /// back from there is the wallet, then the list.
+    /// Set by the screen to have the manager open on the iCloud backup's password (the reminder's button), which it takes and clears. Going
+    /// back from there is the iCloud backup page, then the list.
     @Binding var backupRequest: Wallet.ID?
+    /// Set by the screen to have the manager open on a contact's page, or on adding one (from a transaction's details), which it takes and clears.
+    /// Back from there closes the manager, to where the person was, not to the list of contacts.
+    @Binding var contactRequest: ContactRequest?
+    /// The display's corner radius, which a page whose panel runs to the screen's edge rounds its corners by (0 when unknown).
+    let screenCornerRadius: CGFloat
     /// Called with the new order after a wallet has been dragged to a new place.
     let onReorder: ([Wallet]) -> Void
     /// Called when the wallet is made or imported in the flow, which is the last page.
@@ -42,18 +47,30 @@ struct WalletManagerView: View {
         case list
         case wallet(Wallet.ID)
         case currency
-        /// The PIN and Face ID settings, and choosing a new PIN from them.
-        case security
+        /// The contacts (from the settings), and one contact's page from there.
+        case contacts
+        case contact(Contact.ID)
+        /// Adding a contact, from the contacts list or a transaction's details (`addContactAddress`).
+        case addContact
+        /// The settings (the PIN, Face ID, the display currency), and choosing a new PIN or a currency from them.
+        case settings
         case changePIN
-        /// Removing iCloud backups, and wallets' keys left on this iPhone: from the security settings.
-        case iCloudBackups
+        /// The iCloud backup (from the list), and the older ones, one for each wallet, from there. The wallets' keys left on this iPhone are
+        /// from the settings.
+        case iCloudBackup
+        case backupWallets
+        case olderBackups
+        /// Typing the iCloud backup's password: its new one, changed on another phone, or the one of the backup in iCloud that is continued
+        /// from this phone when the backup is turned on.
+        case newBackupPassword
+        case existingBackupPassword
         case keptWallets
         /// The flow that adds a wallet, from the screen it opens on.
         case addWallet(OnboardingStep)
-        /// A wallet's iCloud backup (its password, then the same typed again), and its recovery phrase (the intro, then the words):
-        /// screens of the creation flow, which go back to the wallet when done.
-        case iCloudBackup(Wallet.ID)
-        case iCloudBackupConfirm(Wallet.ID)
+        /// The iCloud backup's password (then the same typed again), for turning it on or choosing a new one, and a wallet's recovery phrase
+        /// (the intro, then the words): screens of the creation flow, which go back to where they were opened from when done.
+        case backupPassword(BackupSetup)
+        case backupPasswordConfirm(BackupSetup)
         case secretPhraseIntro(Wallet.ID)
         case secretPhrase(Wallet.ID)
 
@@ -61,9 +78,9 @@ struct WalletManagerView: View {
         var depth: Int {
             switch self {
             case .list: 0
-            case .wallet, .currency, .security, .addWallet: 1
-            case .iCloudBackup, .secretPhraseIntro, .changePIN, .iCloudBackups, .keptWallets: 2
-            case .secretPhrase, .iCloudBackupConfirm: 3
+            case .wallet, .settings, .addWallet, .iCloudBackup: 1
+            case .currency, .contacts, .backupPassword, .secretPhraseIntro, .changePIN, .olderBackups, .keptWallets, .backupWallets, .newBackupPassword, .existingBackupPassword: 2
+            case .secretPhrase, .backupPasswordConfirm, .contact, .addContact: 3
             }
         }
 
@@ -75,10 +92,16 @@ struct WalletManagerView: View {
 
         var entersBackupPassword: Bool {
             switch self {
-            case .iCloudBackup, .iCloudBackupConfirm: true
+            case .backupPassword, .backupPasswordConfirm: true
             default: false
             }
         }
+    }
+
+    /// What the iCloud backup's password is chosen for.
+    enum BackupSetup: Hashable {
+        case turnOn
+        case changePassword
     }
 
     @State private var page = Page.list
@@ -101,10 +124,17 @@ struct WalletManagerView: View {
     @State private var backupPassword = ""
     /// Whether the iCloud backup has been made: there is no going back to type its password again.
     @State private var backupIsDone = false
+    /// Whether the contact's page (or adding one) on show was asked for from outside (`contactRequest`), so back closes the sheet.
+    @State private var contactBackCloses = false
+    /// The address adding a contact starts with (from a transaction's details), and the contact just added, which the list animates in.
+    @State private var addContactAddress: String?
+    @State private var newContactID: Contact.ID?
     @Environment(\.themeVariant) private var variant
     @Environment(\.isShortScreen) private var isShort
     /// How long the sheet takes to go once closed, before it goes back to the list.
     private let closeDelay = 0.6
+    /// How long after a change that needed the person's approval its toast waits, so its haptic is felt.
+    private let toastDelayAfterApproval = 0.4
 
     /// Whether the Add wallet flow is up, which the sheet can't be swiped away from.
     private var isAddingWallet: Bool {
@@ -127,10 +157,9 @@ struct WalletManagerView: View {
                     onSelect: { go(to: .wallet($0.id)) },
                     onChangeTheme: onChangeTheme,
                     onReorder: onReorder,
-                    onOpenSecurity: { go(to: .security) },
-                    onOpenCurrency: { go(to: .currency) },
-                    onAddWallet: { isAddOptionsOpen = true },
-                    onHomeScreen: onHomeScreen
+                    onOpenSettings: { go(to: .settings) },
+                    onOpenICloudBackup: { go(to: .iCloudBackup) },
+                    onAddWallet: { isAddOptionsOpen = true }
                 )
                 .transition(.identity)
             case .wallet(let id):
@@ -140,25 +169,88 @@ struct WalletManagerView: View {
                         bottomInset: bottomInset + bottomOverhang,
                         topInset: contentTop,
                         onChangeTheme: { onChangeTheme(wallet) },
-                        onICloudBackup: { startICloudBackup(of: id) },
+                        onICloudBackup: { go(to: .iCloudBackup) },
                         onShowSecretPhrase: { go(to: .secretPhraseIntro(id)) },
                         onRemove: { removingWallet = wallet },
                         onBack: { go(to: .list) }
                     )
                     .transition(.identity)
                 }
-            case .iCloudBackup(let id):
-                stepPage("iCloud backup", back: .wallet(id)) {
-                    BackupPasswordView(password: $backupPassword, onContinue: { go(to: .iCloudBackupConfirm(id)) })
+            case .iCloudBackup:
+                WalletManagerICloudBackupPage(
+                    bottomInset: bottomInset + bottomOverhang,
+                    topInset: contentTop,
+                    blocksSwipeDown: $blocksSwipeDown,
+                    onTurnOn: { startBackupPassword(.turnOn) },
+                    onChangePassword: { startBackupPassword(.changePassword) },
+                    onShowWallets: { go(to: .backupWallets) },
+                    onOlderBackups: { go(to: .olderBackups) },
+                    onNewPasswordNeeded: { go(to: .newBackupPassword) },
+                    onBack: { go(to: .list) }
+                )
+                .transition(.identity)
+            case .backupWallets:
+                WalletManagerBackupWalletsPage(
+                    wallets: wallets,
+                    bottomInset: bottomInset + bottomOverhang,
+                    topInset: contentTop,
+                    blocksSwipeDown: $blocksSwipeDown,
+                    onBack: { go(to: .iCloudBackup) }
+                )
+                .transition(.identity)
+            case .newBackupPassword:
+                stepPage("iCloud backup", back: .list) {
+                    BackupPasswordEntryView(
+                        title: "Enter your new backup password",
+                        message: "The password of your iCloud backup was changed on another phone. Enter it to keep this phone's backup up to date.",
+                        rejectedMessage: "That isn't the new password of this backup.",
+                        onSubmit: { password in
+                            try await ICloudBackupManager.shared.resumeBackup(password: password)
+                            return true
+                        },
+                        onDone: {
+                            go(to: .iCloudBackup)
+                            ToastCenter.shared.show(ICloudBackupManager.upToDateMessage, kind: .success)
+                        },
+                        // Forgotten: a new password starts the backup again from the wallets on this phone.
+                        onForgot: { startBackupPassword(.changePassword) }
+                    )
                 }
-            case .iCloudBackupConfirm(let id):
+            case .existingBackupPassword:
+                stepPage("iCloud backup", back: .iCloudBackup) {
+                    BackupPasswordEntryView(
+                        title: "Enter your backup password",
+                        message: "There's already a backup in your iCloud. Enter its password to keep it up to date from this phone.",
+                        rejectedMessage: "That isn't the password of this backup.",
+                        onSubmit: { password in
+                            // It reads this phone's recovery phrases to add them, so the person is approved first.
+                            guard await AppLock.shared.authorize(reason: "Turn on iCloud backup") else { return false }
+                            try await ICloudBackupManager.shared.turnOn(password: password)
+                            return true
+                        },
+                        onDone: {
+                            go(to: .iCloudBackup)
+                            ToastCenter.shared.show("iCloud backup is on", kind: .success)
+                        }
+                    )
+                }
+            case .backupPassword(let setup):
+                stepPage("iCloud backup", back: .iCloudBackup) {
+                    BackupPasswordView(password: $backupPassword, onContinue: { go(to: .backupPasswordConfirm(setup)) })
+                }
+            case .backupPasswordConfirm(let setup):
                 // Once the backup is made there is no way back but Continue.
-                stepPage("iCloud backup", back: backupIsDone ? nil : .iCloudBackup(id)) {
+                stepPage("iCloud backup", back: backupIsDone ? nil : .backupPassword(setup)) {
                     BackupPasswordConfirmView(
                         password: backupPassword,
                         isBackedUp: $backupIsDone,
-                        onCreate: { await backUp(walletID: id) },
-                        onContinue: { go(to: .wallet(id)) }
+                        onCreate: { await createBackup(setup) },
+                        onContinue: { go(to: .iCloudBackup) },
+                        buttonTitle: setup == .turnOn ? "Create backup" : "Change password",
+                        workingTitle: setup == .turnOn ? "Creating backup..." : "Changing password...",
+                        // Only for turning it on: a new password goes straight back to the iCloud page (see `createBackup`).
+                        doneTitle: "Your wallets are backed up",
+                        doneMessage: "If you lose this phone, you can get your wallets back from iCloud with your backup password."
                     )
                 }
             case .secretPhraseIntro(let id):
@@ -189,23 +281,25 @@ struct WalletManagerView: View {
                 )
                 .stepContent()
                 .transition(.identity)
-            case .security:
-                WalletManagerSecurityPage(
+            case .settings:
+                WalletManagerSettingsPage(
                     bottomInset: bottomInset + bottomOverhang,
                     topInset: contentTop,
                     onChangePIN: askForOldPIN,
-                    onManageBackups: { go(to: .iCloudBackups) },
                     onManageKeptWallets: { go(to: .keptWallets) },
+                    onOpenContacts: { go(to: .contacts) },
+                    onOpenCurrency: { go(to: .currency) },
+                    onLogOut: onHomeScreen,
+                    blocksSwipeDown: $blocksSwipeDown,
                     onBack: { go(to: .list) }
                 )
                 .transition(.identity)
-            case .iCloudBackups:
+            case .olderBackups:
                 WalletManagerBackupsPage(
-                    wallets: wallets,
                     bottomInset: bottomInset + bottomOverhang,
                     topInset: contentTop,
                     blocksSwipeDown: $blocksSwipeDown,
-                    onBack: { go(to: .security) }
+                    onBack: { go(to: .iCloudBackup) }
                 )
                 .transition(.identity)
             case .keptWallets:
@@ -214,23 +308,67 @@ struct WalletManagerView: View {
                     bottomInset: bottomInset + bottomOverhang,
                     topInset: contentTop,
                     blocksSwipeDown: $blocksSwipeDown,
-                    onBack: { go(to: .security) }
+                    onBack: { go(to: .settings) }
                 )
                 .transition(.identity)
             case .changePIN:
-                stepPage(nil, back: .security) {
+                stepPage(nil, back: .settings) {
                     WalletManagerChangePinPage(onDone: {
-                        go(to: .security)
+                        go(to: .settings)
                         ToastCenter.shared.show("PIN changed", kind: .success)
                     })
                 }
+            case .contacts:
+                WalletManagerContactsPage(
+                    bottomInset: bottomInset + bottomOverhang,
+                    topInset: contentTop,
+                    blocksSwipeDown: $blocksSwipeDown,
+                    revealing: $newContactID,
+                    onAdd: {
+                        addContactAddress = nil
+                        go(to: .addContact)
+                    },
+                    onSelect: { go(to: .contact($0.id)) },
+                    onBack: { go(to: .settings) }
+                )
+                .transition(.identity)
+            case .contact(let id):
+                if let contact = ContactStore.shared.contact(id: id) {
+                    WalletManagerContactPage(
+                        contact: contact,
+                        wallets: wallets,
+                        bottomInset: bottomInset,
+                        bottomOverhang: bottomOverhang,
+                        screenCornerRadius: screenCornerRadius,
+                        topInset: contentTop,
+                        blocksSwipeDown: $blocksSwipeDown,
+                        onBack: {
+                            if contactBackCloses {
+                                onClose()
+                            } else {
+                                go(to: .contacts)
+                            }
+                        }
+                    )
+                    .transition(.identity)
+                }
+            case .addContact:
+                WalletManagerAddContactPage(
+                    initialAddress: addContactAddress,
+                    bottomInset: bottomInset,
+                    bottomOverhang: bottomOverhang,
+                    blocksSwipeDown: $blocksSwipeDown,
+                    onLeave: leaveAddContact,
+                    onAdded: contactAdded
+                )
+                .transition(.identity)
             case .currency:
                 WalletManagerCurrencyPage(
                     bottomInset: bottomInset,
                     bottomOverhang: bottomOverhang,
                     topInset: contentTop,
                     blocksSwipeDown: $blocksSwipeDown,
-                    onBack: { go(to: .list) }
+                    onBack: { go(to: .settings) }
                 )
                 .transition(.identity)
             }
@@ -274,9 +412,21 @@ struct WalletManagerView: View {
         .onChange(of: PrivacyCover.shared.sheetCloseCount) { removingWallet = nil }
         .task(id: page) { await letGoOfSecrets(notOn: page) }
         .onChange(of: backupRequest) { _, id in
-            guard let id else { return }
+            guard id != nil else { return }
             backupRequest = nil
-            startICloudBackup(of: id)
+            startBackupPassword(.turnOn)
+        }
+        .onChange(of: contactRequest) { _, request in
+            guard let request else { return }
+            contactRequest = nil
+            contactBackCloses = true
+            switch request {
+            case .open(let id):
+                go(to: .contact(id))
+            case .add(let address):
+                addContactAddress = address
+                go(to: .addContact)
+            }
         }
         .allowsHitTesting(isOpen)
         .accessibilityHidden(!isOpen)
@@ -299,6 +449,9 @@ struct WalletManagerView: View {
             withTransaction(transaction) {
                 page = .list
                 entrance = .none
+                contactBackCloses = false
+                addContactAddress = nil
+                newContactID = nil
             }
         }
     }
@@ -355,7 +508,7 @@ struct WalletManagerView: View {
         guard let next = removalNext, case .wallet(let id) = page else { return }
         removalNext = nil
         switch next {
-        case .iCloudBackup: startICloudBackup(of: id)
+        case .iCloudBackup: go(to: .iCloudBackup)
         case .secretPhrase: go(to: .secretPhraseIntro(id))
         }
     }
@@ -380,42 +533,47 @@ struct WalletManagerView: View {
 
     /// Opens the iCloud backup's password, if iCloud can be used: if not (no connection, no account) that is said now, not after a password
     /// has been typed.
-    private func startICloudBackup(of id: Wallet.ID) {
+    private func startBackupPassword(_ setup: BackupSetup) {
         Task {
             if let problem = await ICloudBackups.problem() {
                 ToastCenter.shared.show(problem.message, kind: problem.toastKind)
                 return
             }
+            // A backup already in iCloud is continued with its own password, not given a new one.
+            if setup == .turnOn, await ICloudBackupManager.shared.backupDateInICloud() != nil {
+                go(to: .existingBackupPassword)
+                return
+            }
             // A fresh start, whatever the last time left behind.
             backupPassword = ""
             backupIsDone = false
-            go(to: .iCloudBackup(id))
+            go(to: .backupPassword(setup))
         }
     }
 
-    /// Backs the wallet up to iCloud with the password just chosen, once the person has been approved (it reads the phrase). The wallet's
-    /// last backup is taken away when the new one is made. True when it is made; what goes wrong is said on a toast.
-    private func backUp(walletID: Wallet.ID) async -> Bool {
-        guard let wallet = wallets.first(where: { $0.id == walletID }) else { return false }
+    /// Turns the iCloud backup on, or gives it a new password, with the password just chosen, once the person has been approved (it reads
+    /// the recovery phrases). True when it is done and the password page shows that; what goes wrong is said on a toast.
+    private func createBackup(_ setup: BackupSetup) async -> Bool {
         // The connection could have gone since the backup was chosen. (iCloud itself is asked in the save.)
         if let problem = await ICloudBackups.problem(checkingAccount: false) {
             ToastCenter.shared.show(problem.message, kind: problem.toastKind)
             return false
         }
-        guard await AppLock.shared.authorize(reason: "Back up your wallet to iCloud") else { return false }
-        guard let secret = WalletStore.shared.recoverySecret(of: wallet) else {
-            ToastCenter.shared.show("Couldn't read your recovery phrase.", kind: .error)
-            return false
-        }
+        let reason = setup == .turnOn ? "Turn on iCloud backup" : "Change your backup password"
+        guard await AppLock.shared.authorize(reason: reason) else { return false }
         do {
-            let backup = try await BackupService.make(
-                secret,
-                walletName: wallet.name,
-                appearance: WalletAppearance(of: wallet),
-                password: backupPassword,
-                replacing: wallet.backupRecordID
-            )
-            WalletStore.shared.recordBackup(backup, for: wallet)
+            switch setup {
+            case .turnOn: try await ICloudBackupManager.shared.turnOn(password: backupPassword)
+            case .changePassword:
+                try await ICloudBackupManager.shared.changePassword(to: backupPassword)
+                // No screen of its own: back to the iCloud page, which says so. False, so the password page doesn't go on to its own done screen.
+                go(to: .iCloudBackup)
+                // The toast, and the haptic that comes with it, once the page has come back: straight after the approval (Face ID or the PIN) the
+                // haptic was not felt.
+                try? await Task.sleep(for: .seconds(toastDelayAfterApproval))
+                ToastCenter.shared.show("Your iCloud backup password has been changed", kind: .success)
+                return false
+            }
             return true
         } catch {
             let failure = BackupStoreError(error)
@@ -436,6 +594,22 @@ struct WalletManagerView: View {
         }
     }
 
+    /// Closing the add-contact page without adding: back to the contacts, or out of the sheet when it was opened from a transaction.
+    private func leaveAddContact() {
+        if contactBackCloses {
+            onClose()
+        } else {
+            go(to: .contacts)
+        }
+    }
+
+    /// A contact has been added: said on a toast, and the list it joins animates it in, or the sheet closes when it was opened from a transaction.
+    private func contactAdded(_ contact: Contact) {
+        ToastCenter.shared.show("Contact added: \(contact.displayName)", kind: .success)
+        newContactID = contact.id
+        leaveAddContact()
+    }
+
     private func go(to newPage: Page) {
         // A second tap on the row that opened the page, as it comes in, would turn the way it comes in around: the page is
         // already the new one, so it would count as going back.
@@ -443,4 +617,12 @@ struct WalletManagerView: View {
         entrance = newPage.depth > page.depth ? .forward : .back
         withAnimation(StepTiming.step) { page = newPage }
     }
+}
+
+/// What the screen asks the wallet manager to open on, from outside it (a transaction's details).
+enum ContactRequest: Equatable {
+    /// One contact's page.
+    case open(Contact.ID)
+    /// Adding a contact for this address.
+    case add(address: String)
 }

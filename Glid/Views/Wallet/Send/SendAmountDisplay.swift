@@ -23,15 +23,24 @@ struct SendAmountDisplay: View {
     /// How long the digits take to roll to the amount in the other currency.
     private let currencySwitchDuration = 0.4
 
-    /// The amount as a number, for the numeric text transition, which animates between values.
-    private func numericValue(_ quote: SendQuote) -> Double {
-        NSDecimalNumber(decimal: quote.currency == .fiat ? quote.amountFiat : quote.amountBTC).doubleValue
-    }
+    /// How far the amount moves and how much it blurs as it gives way to the other currency's (a distance and a blur, not layout sizes).
+    private let currencySwitchShift: CGFloat = 16
+    private let currencySwitchBlur: CGFloat = 10
 
     var body: some View {
         VStack(spacing: UISettings.spacingMedium) {
-            // Switching currency rolls the digits to the new amount, like the balance on the wallet screen counting up.
-            amount(quote)
+            // Switching currency lifts the old amount away, blurred and fading, and brings the new one up from below.
+            ZStack {
+                amount(quote)
+                    .id(quote.currency)
+                    .transition(.asymmetric(
+                        insertion: .modifier(active: BlurShift(y: currencySwitchShift, blur: currencySwitchBlur), identity: BlurShift()),
+                        removal: .modifier(active: BlurShift(y: -currencySwitchShift, blur: currencySwitchBlur), identity: BlurShift())
+                    ))
+            }
+            // Only a change of currency is animated. Nothing else is: the text fitting itself to the width as the
+            // step comes in showed as the amount scaling, and moved what is under it.
+            .animation(.smooth(duration: currencySwitchDuration), value: quote.currency)
 
             // And fades the old equivalent out and the new one in, like the wallet's name on the home screen. Typing
             // doesn't fade: it changes the amount, not its currency.
@@ -60,12 +69,6 @@ struct SendAmountDisplay: View {
                 .tracking(UISettings.fontAmount * -0.03)
                 .lineLimit(1)
                 .minimumScaleFactor(0.4)
-                .contentTransition(.numericText(value: numericValue(quote)))
-                // Only a change of currency is animated. Nothing else is: the text fitting itself to the width as the
-                // step comes in showed as the amount scaling, and moved what is under it. (The animation is set inside,
-                // after the transaction outside has cleared it.)
-                .animation(.smooth(duration: currencySwitchDuration), value: quote.currency)
-                .transaction { $0.animation = nil }
             if quote.currency == .btc {
                 Text("BTC")
                     .appFont(.large, weight: .medium)
@@ -130,5 +133,18 @@ struct SendAmountDisplay: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Send everything")
+    }
+}
+
+/// The change of an amount as it comes in or goes out: shifted, blurred and faded. The identity is the amount as it rests.
+private struct BlurShift: ViewModifier {
+    var y: CGFloat = 0
+    var blur: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .offset(y: y)
+            .blur(radius: blur)
+            .opacity(blur > 0 ? 0 : 1)
     }
 }

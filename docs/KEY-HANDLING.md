@@ -56,14 +56,25 @@ could go wrong and who could do what, see [`SECURITY.md`](SECURITY.md).
 | Topic | How it works |
 | --- | --- |
 | Recovery phrase | Shown at creation, with an "I have backed up my recovery phrase" checkbox, and at any time later in the wallet manager, behind Face ID, Touch ID or the PIN. |
-| iCloud backup | The phrase is encrypted **on the phone first**, so iCloud only holds ciphertext. The key comes from a password only you know, through **Argon2id** (libsodium, 256 MiB, above OWASP's minimum), and the cipher is **ChaCha20-Poly1305**. The settings are stored in an authenticated header, so they can be raised later. |
-| Where it is stored | CloudKit's private database in the container `iCloud.cash.glid.ios`, one record per backup: the encrypted phrase and header, a date, a random id, and the wallet's name and look in the clear so the restore list can show them. |
+| iCloud backup | One backup for all the wallets: every wallet's recovery phrase, name and look, and the display currency, **encrypted on the phone first**, so iCloud only holds ciphertext and a date. The key comes from a password only you know, through **Argon2id** (libsodium, 256 MiB, above OWASP's minimum), and the cipher is **ChaCha20-Poly1305**. The settings are stored in an authenticated header, so they can be raised later. |
+| Where it is stored | CloudKit's private database, in the container `iCloud.cash.glid.ios`, in a `Backups` record zone: one record for all the wallets (and one for the contacts, sealed the same way). Not even the names are readable in iCloud. Older backups, one record for each wallet, are still opened when a wallet is brought back, and can be deleted. |
+| Keeping it up to date | The phone keeps the key Argon2id made, **never the password**, in the Keychain (`ThisDeviceOnly`, not synced, not in a device backup). It is used only once the person has been approved (Face ID, Touch ID or the PIN), so the backup updates itself after a new wallet, a rename, a new look or a removal. The key opens that one backup and can't be turned back into the password. |
+| Removed wallets | A wallet removed from the phone stays in the backup, marked as removed, until the person deletes it from the backup page. Removing a wallet never takes its way back with it. |
 | Password rule | At least 8 characters, not a very common password, and not weak. A Weak, Okay or Strong indicator shows the strength. Strength comes from length and a mix of kinds of characters. |
 | Forgotten backup password | Not recoverable, by design. The wording says so. |
-| The wallet's look | A backup keeps the wallet's theme and variant ids in the clear beside its name. They aren't secret, and they follow a changed theme without needing the password. |
+| Changing or turning off | A new password seals the backup again from the wallets on the phone, and a phone that still held the old one is asked for the new one. Turning the backup off deletes it from iCloud. |
 | Reminder | A wallet with no iCloud backup gets a reminder sheet when money arrives in it, at most once a day, until it is backed up or the person ticks "Don't remind me again". It is never a block. |
 | Wallets from before | The Keychain outlives the app, so a fresh install can find keys it has no record of. It offers them on Get Started and never restores silently. Bringing them back asks the phone's owner to confirm with Face ID, Touch ID or the phone's passcode. "Start fresh" only closes the sheet: the keys are kept, because deleting them could lose funds that aren't backed up. |
 | New phone | The iCloud backup or the recovery phrase. Keychain items don't move between devices. |
+
+## Contacts
+
+| Topic | How it works |
+| --- | --- |
+| What a contact is | A name saved against a public bitcoin address. It holds no key and needs no account, and has one address. |
+| Where they are kept | A file in the network's folder in Application Support with complete file protection. The person's own wallets are offered as recipients but never saved as contacts. |
+| In the iCloud backup | With the backup on, the contacts are merged with iCloud's, never replaced, in a record of their own sealed with the backup's key. A deleted contact stays deleted. |
+| Safety | The send review shows a contact's name with its address under it, and an address that belongs to a contact or to one of the person's wallets can't be given to another contact. |
 
 ## Architecture
 

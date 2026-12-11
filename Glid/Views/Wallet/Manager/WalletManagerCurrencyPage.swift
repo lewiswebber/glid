@@ -6,7 +6,7 @@
 import SwiftUI
 
 /// The display currency's page of the wallet manager: the most used currencies, then all that are supported, each with its flag, and
-/// a search bar at the bottom that filters the list as it is typed in. A tap picks the currency.
+/// a search bar at the bottom that filters the list as it is typed in. A tap picks the currency, which shows its tick for a moment and then goes back.
 struct WalletManagerCurrencyPage: View {
     /// The screen's bottom safe area and how far the sheet reaches past it: the search bar sits above both.
     let bottomInset: CGFloat
@@ -25,6 +25,8 @@ struct WalletManagerCurrencyPage: View {
     @State private var searchBarHeight: CGFloat = 0
     /// Counts the picks, for the haptic.
     @State private var pickCount = 0
+    /// How long the tick is seen before the page goes back, in seconds.
+    private let pickedHold = 0.45
 
     private var matches: [Currency] {
         let text = query.trimmingCharacters(in: .whitespaces)
@@ -41,6 +43,7 @@ struct WalletManagerCurrencyPage: View {
     var body: some View {
         VStack(spacing: 0) {
             WalletManagerPageHeader(title: "Display currency", onBack: onBack)
+                .padding(.bottom, WalletManagerLayout.headerGap)
                 .stepContent()
 
             ScrollView {
@@ -68,16 +71,13 @@ struct WalletManagerCurrencyPage: View {
                     }
                 }
                 .padding(.horizontal, WalletManagerLayout.inset)
-                .padding(.top, UISettings.spacingXL)
+                .padding(.top, UISettings.spacingXL - WalletManagerLayout.headerGap)
             }
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
             .contentMargins(.bottom, searchBarHeight, for: .scrollContent)
-            .onScrollGeometryChange(for: Bool.self) { geometry in
-                geometry.contentOffset.y <= -geometry.contentInsets.top + 1
-            } action: { _, isAtTop in
-                blocksSwipeDown = !isAtTop
-            }
+            .fadesAtScrollEdges()
+            .blocksSwipeDownWhenScrolled($blocksSwipeDown)
             .stepContent()
         }
         .padding(.top, topInset)
@@ -89,22 +89,9 @@ struct WalletManagerCurrencyPage: View {
         }
         .sensoryFeedback(.selection, trigger: pickCount)
         // The search is what the page is for: its keyboard comes up as the page does.
-        .task { await focusSearch() }
+        .task { await focusWhenReady($searchIsFocused) }
         .tracksKeyboard(height: $keyboardHeight)
         .onDisappear { blocksSwipeDown = false }
-    }
-
-    /// Brings the keyboard up as the page is inserted. Asked for before the field is on screen, the request can be lost, so it
-    /// waits a moment, and asks again if the field still hasn't taken focus.
-    private func focusSearch() async {
-        for _ in 0..<3 {
-            try? await Task.sleep(for: .milliseconds(50))
-            guard !Task.isCancelled else { return }
-            searchIsFocused = true
-            try? await Task.sleep(for: .milliseconds(150))
-            guard !Task.isCancelled else { return }
-            if searchIsFocused { return }
-        }
     }
 
     /// Currencies as rows, each with a line under it. Lazy: each has a flag.
@@ -117,7 +104,14 @@ struct WalletManagerCurrencyPage: View {
                     accessory: .checkmark(isOn: currency.code == selectedCode)
                 ) {
                     selectedCode = currency.code
+                    ICloudBackupManager.shared.noteChange()
                     pickCount += 1
+                    // The tick is seen for a moment, then the page goes back to Settings.
+                    searchIsFocused = false
+                    Task {
+                        try? await Task.sleep(for: .seconds(pickedHold))
+                        onBack()
+                    }
                 } leading: {
                     CurrencyFlag(currency: currency)
                         .frame(width: WalletManagerLayout.circleSize, height: WalletManagerLayout.circleSize)
@@ -129,41 +123,11 @@ struct WalletManagerCurrencyPage: View {
 
     // MARK: Search
 
-    /// The search bar, as the system's: a capsule with a magnifying glass, the text, and a clear button once there is some.
     private var searchBar: some View {
-        HStack(spacing: UISettings.spacingSmall) {
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: UISettings.fontMedium))
-                .foregroundStyle(.primary.opacity(0.5))
-                .accessibilityHidden(true)
-
-            TextField("Search", text: $query)
-                .appFont(.regular)
-                .focused($searchIsFocused)
-                .submitLabel(.search)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-
-            if !query.isEmpty {
-                Button {
-                    query = ""
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: UISettings.fontMedium))
-                        .foregroundStyle(.primary.opacity(0.5))
-                        .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Clear search")
-            }
-        }
-        .padding(.horizontal, UISettings.spacingLarge)
-        .frame(height: UISettings.sizeMedium)
-        // The system's Liquid Glass, as its own search bars.
-        .glassEffect(.regular, in: Capsule())
-        .padding(.horizontal, WalletManagerLayout.inset)
-        // Above the keyboard while it is up, and the bottom of the screen while it isn't.
-        .padding(.bottom, (keyboardHeight > 0 ? keyboardHeight : bottomInset) + bottomOverhang + UISettings.spacingSmall)
-        .padding(.top, UISettings.spacingSmall)
+        SearchBar(text: $query, isFocused: $searchIsFocused)
+            .padding(.horizontal, WalletManagerLayout.inset)
+            // Above the keyboard while it is up, and the bottom of the screen while it isn't.
+            .padding(.bottom, (keyboardHeight > 0 ? keyboardHeight : bottomInset) + bottomOverhang + UISettings.spacingSmall)
+            .padding(.top, UISettings.spacingSmall)
     }
 }

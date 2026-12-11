@@ -76,12 +76,16 @@ enum DevSettings {
     /// the wallets whose keys are in the Keychain without a record.
     static let mockFoundWallets = true
 
-    /// True: Import from iCloud lists the sample backups. False: it finds none, to see that screen.
+    /// True: Settings has the "Wallets on this phone" link, to see and remove the wallets whose keys the Keychain holds. False: it doesn't.
+    /// Either way the keys are kept, and the sheet at Get Started that offers the wallets found there on a fresh install still comes up.
+    static let showsKeychainWalletsInSettings = true
+
+    /// True: Import from iCloud finds the sample backup (and the iCloud backup is on from the start). False: it finds none, to see that screen.
     static let iCloudHasBackups = true
 
-    /// True: any password opens a sample iCloud backup, so testers aren't stuck on the password screen while those backups are mocks
-    /// (they hold nothing to open). False: only `ICloudBackup.samplePassword` does. For the mock only: `ICloudBackup.opens(with:)` is false
-    /// with real wallets whatever this says, so it can never reach `.live`.
+    /// True: any password opens the sample iCloud backup, so testers aren't stuck on the password screen while it is a mock (it holds nothing
+    /// to open). False: only `ICloudBackup.samplePassword` does. For the mock only: `ICloudBackupManager.open(password:)` ignores this with
+    /// real wallets, so it can never reach `.live`.
     static let acceptsAnyBackupPassword = true
 
     /// True: with the mock data, any 12 words from the list import a wallet, whatever their order, so testers needn't have a

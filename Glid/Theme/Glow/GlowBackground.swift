@@ -8,7 +8,7 @@
 import SwiftUI
 
 /// The Glow theme's background: a gradient in the variant's colours with soft lights drifting over it.
-/// It draws its own gradient rather than using the Color theme's, so the two themes can change independently.
+/// It draws its own gradient rather than using the Solid theme's, so the two themes can change independently.
 ///
 /// The lights are drawn by a Metal shader (`GlowShader.metal`) in one pass over the gradient, not as blurred views.
 struct GlowBackground: View {
@@ -50,11 +50,11 @@ struct GlowBackground: View {
         ),
         Light(
             tone: 0, darkOpacity: 0.6, lightOpacity: 0.5, diameter: 250, centre: CGPoint(x: 0.4, y: 0.4),
-            orbitRadii: CGSize(width: 50, height: 50), startAngle: 90, scaleChange: 0.2, blurRadii: 40...80
+            orbitRadii: CGSize(width: 50, height: 50), startAngle: 90, scaleChange: 0.2, blurRadii: 50...80
         ),
         Light(
             tone: 1, darkOpacity: 0.6, lightOpacity: 0.4, diameter: 300, centre: CGPoint(x: 0.6, y: 0.4),
-            orbitRadii: CGSize(width: 50, height: 50), startAngle: -90, scaleChange: 0.2, blurRadii: 40...80
+            orbitRadii: CGSize(width: 50, height: 50), startAngle: -90, scaleChange: 0.2, blurRadii: 50...80
         )
     ]
 
@@ -62,7 +62,7 @@ struct GlowBackground: View {
     private let lightOpacity = 0.7
     /// Seconds for one lap round a light's path, and for its blur to go from one end of its range and back. A swell
     /// or shrink takes this long each way.
-    private let lapDuration = 4.0
+    private let lapDuration = 5.0
 
     /// Where the lights are depends only on the time, not on when this view appeared. A background that is
     /// swapped for another (swiping to another wallet, picking a variant) then shows the lights exactly where the
@@ -80,7 +80,7 @@ struct GlowBackground: View {
     private var stops: [Gradient.Stop] {
         let isDark = colorScheme == .dark
         return [
-            .init(color: Color(hex: 0x000000), location: isDark ? -0.2 : -0.3),
+            .init(color: Color(hex: 0x000000), location: isDark ? -0.2 : -0.2),
             .init(color: variant.darkGradientColor, location: isDark ? 0.5 : 0.4),
             .init(color: Color(hex: isDark ? 0x7C7C7C : 0xBBBBBB), location: isDark ? 0.9 : 1)
         ]

@@ -7,11 +7,12 @@ How the code is organised and the conventions it follows. Read this before chang
 Under `Glid/` (Xcode folders are synchronised, so a file moved on disk is moved in the project):
 
 - `Components/`: views and modifiers used by more than one screen, never tied to one flow.
-  - `Buttons`: `PillButton` (+ `PillIcon`), `CloseButton`, `BackButton`, `TextButton`, `CheckboxToggle`,
+  - `Buttons`: `CopyConfirmation` (copies and says "Copied" for a moment, with the haptic's count), `PillButton` (+ `PillIcon`), `CloseButton`, `BackButton`, `TextButton`, `CheckboxToggle`,
     `PasswordVisibilityButton`, `SlideToSend`.
-  - `Inputs`: `ClearableTextField`, `PasswordTextField`, `PhrasePill`, `Keypad` (with `KeypadTiming` and `stepKey`),
-    `KeyboardHeight` (`tracksKeyboard`).
-  - `Icons`: `AppIcon` (and `iconsAreDark`).
+  - `Inputs`: `KeyboardHolder` (a hidden field that holds the keyboard up while focus moves between two steps' fields), `AddressEntryButtons` (Scan/Next, Paste and Close under an address field, with the scanner), `ClearableTextField`, `PasswordTextField`, `PhrasePill`, `Keypad` (with `KeypadTiming` and `stepKey`),
+    `KeyboardHeight` (`tracksKeyboard`), `SearchBar` (the glass search capsule of the currency and contact lists, with `focusWhenReady`, which brings the keyboard up as their screen comes in).
+  - `Icons`: `AppIcon` (and `iconsAreDark`), `WalletThumbnail` (a wallet's `ThemeThumbnail` with the initials of its name, wherever the circle stands for the wallet: the wallet lists, their info sheets, the backups' lists, the import lists; where it stands for a theme (a wallet page's Theme row, the theme switcher) it is the plain `ThemeThumbnail`).
+  - `Contacts`: `ContactAvatar`, `ContactNameStep` (the name step shared by adding a contact and by saving the address being sent to), `AddressMenu`, `ContactHistoryRows` (with `ContactPayment`) and `ContactIconButton` (see Contacts).
   - `Surfaces`: `GlassBackground`, `FlatBackground`, `CardBackground`, `ContentSizedSheet`, `RevealOverlay`, `DragHandle`,
     `RowDivider`, `EmptyStateImage`, `CurrencyFlag`.
   - `Toast`: `ToastCenter` (the one place any screen shows a message: `ToastCenter.shared.show(_:kind:position:)`, kind error, warning
@@ -36,7 +37,7 @@ Under `Glid/` (Xcode folders are synchronised, so a file moved on disk is moved 
   address, the balance, building and signing a payment), `WalletImporter` and `AddressScheme` (importing from a recovery
   phrase: which of the four address types has funds), `ImportError`, `SendError`, `FeeService` and `PriceService` (fee
   estimates from both servers with a dollar cap, the price of a bitcoin now and at a past time), `PriceHistory` (the price at the time of each transaction, saved so it is
-  fetched once), `KeyStore` (the recovery phrase, in the Keychain only), `BackupCrypto` (encrypts and opens an iCloud backup: Argon2id from libsodium, `Clibsodium`, then ChaCha20-Poly1305; a header with the settings that is authenticated; slow on purpose, so off the main thread), `CloudKitBackupStore` (keeps the backups in CloudKit's private database, in a `Backups` record zone, behind `ICloudBackupStore`) and `BackupStoreError` (what goes wrong with iCloud, in words for the person), `WalletRecord` and `LiveStorage` (what is
+  fetched once), `KeyStore` (the recovery phrase, in the Keychain only), `BackupCrypto` (encrypts and opens an iCloud backup: Argon2id from libsodium, `Clibsodium`, then ChaCha20-Poly1305; a header with the settings that is authenticated; slow on purpose, so off the main thread; and `BackupCrypto.Key`, what a password made, which the phone keeps in the Keychain to update the backup, never the password), `CloudKitBackupStore` (keeps the backup in CloudKit's private database, in a `Backups` record zone, behind `ICloudBackupStore`) and `BackupStoreError` (what goes wrong with iCloud, in words for the person), `WalletRecord` and `LiveStorage` (what is
   saved apart from the keys, in a folder of its own in Application Support, so the mock can't mix with it), `BitcoinNetwork`
   (which network a wallet is on: `DevSettings.network`, from `AppEnvironment`), `ChainServers` (which public server to try first, and `timeLimited`: the chain
   library's requests can't be cancelled, so a slow server is given up on, not waited for). Test servers with the chain library
@@ -44,10 +45,10 @@ Under `Glid/` (Xcode folders are synchronised, so a file moved on disk is moved 
 - `NetworkMonitor` (in `Live/`): whether the phone has any connection (`NWPathMonitor`, offline once it has been gone a second).
   `OfflineIndicator` shows the pill from the design while it is offline (turned green and "Online" for two seconds as it comes back), at the top right under the status bar, over the mock as
   well. `WalletView` sets `isLowered` while the open transactions card or the wallet manager is up, which moves it down a little
-  (`DevSettings.simulatesOffline` shows it always, to design with).
+  (`DevSettings.simulatesOffline` shows it always, to design with). The rest of offline mode is not built.
 - `Security/`: the app's lock and privacy cover (`AppLock`, `PINStore`, `PinProblem`, `LockView`, `LockWindow`, `PrivacyCover`,
   `AppSwitcherMarkWindow`; see No wallet, and Add wallet below).
-- `Theme/`, `Models/` (`DisplayMoney` among them: amounts shown in the display currency; `BackupService`, `ICloudBackupStore` and the mock store: the iCloud backups' make, open and keep), `Settings/` (`UISettings`, `DevSettings`), `Extensions/`, `MockData/`.
+- `Theme/`, `Models/` (`Contact` and `ContactStore` among them; `DisplayMoney`: amounts shown in the display currency; `BackupContents` (what the one iCloud backup holds), `BackupService`, `ICloudBackupStore` and the mock store, and `ICloudBackupManager`, which runs the backup: see The iCloud backup), `Settings/` (`UISettings`, `DevSettings`), `Extensions/`, `MockData/`.
 
 **Where something goes:** if a second flow uses it, it is a component with a neutral name (not `Onboarding…`), and its
 timing lives with it. If only the creation flow uses it, it stays in `Views/Onboarding` with its numbers in
@@ -65,14 +66,14 @@ corner radii, icon and font sizes, and size constants such as `private let someH
 
 - Match each measurement to the closest `UISettings` value, even when it is a few points off. Don't copy the
   Figma number.
-- Only when nothing is close, hardcode the number, and say so in the pull request: list each one with its file, line,
-  value and the nearest token, so the reviewer can decide whether to add a token.
+- Only when nothing is close, hardcode the number, and **tell me afterwards**: list each one with its file, line,
+  value and the nearest token, so I can decide whether to add a token.
 
-### Building without a design
+### Building something I ask for (no design given)
 
 - Don't invent sizes. Look for a fitting token first: the same kind of element elsewhere in the app (e.g. what
   the other pill buttons or fields use) is the best guide.
-- If no token fits, hardcode it as a named constant with a short comment, and say so in the pull request in the same way.
+- If no token fits, hardcode it as a named constant with a short comment, and tell me afterwards in the same way.
 
 ### Not covered
 
@@ -132,15 +133,14 @@ A new use of a 27-only API fails the build at the 26.0 target: wrap it the same 
 
 - **Text size (Dynamic Type):** type is `appFont` (a `@ScaledMetric` on the design's sizes), so it grows with the setting. The screens are fixed layouts in the
   display's height, so how far it grows is capped where a bigger size broke one (checked in the simulator at the largest accessibility size, on a 390pt-wide
-  phone): the wallet screen at `.accessibility1` (`ContentView`: past it the screen was taller than the display and Receive's buttons went off the
+  phone, 2026-11-29): the wallet screen at `.accessibility1` (`ContentView`: past it the screen was taller than the display and Receive's buttons went off the
   bottom), every step flow at `.xxLarge` (`StepFlowModifier`: with the keyboard up, the name step's Continue went under it at `.xxxLarge` and the address
   field at `.accessibility1`), every `contentSizedSheet` at `.xxxLarge` (and past the default size it measures its content's own height, `fixedSize`, as the
   half sheet it starts as cut the text short; the transaction details, the tallest, went past the screen at `.accessibility1`), Receive at `.xLarge` (its address is in rows of six groups),
   a pill's title at `.xxxLarge` (the pill has one height), and a step header's title at the default size (it sits between the arrow and the number). The
   manager's pages are inside a step flow, so they see `.xxLarge` at most, never an accessibility size: a row there wraps past the default size
   (`WalletManagerRow`, `dynamicTypeSize > .large`), not at `isAccessibilitySize`. The transactions card lays a row out in a stack at accessibility sizes
-  (`TransactionsView.transactionRow`), the transaction details' two buttons stack when they don't fit across (`ViewThatFits`), the wallet manager's wallet rows shrink their
-  words a little, as they keep one height (the drag works it out), the review's value column grows with the text (`ScaledMetric`), a checkbox's label wraps, and a step's title wraps
+  (`TransactionsView.transactionRow`), the transaction details' two buttons stack when they don't fit across (`ViewThatFits`), the wallet manager's wallet rows keep one height (the drag works it out) and cut a long name off with dots, at the same size as every other, the review's value column grows with the text (`ScaledMetric`), a checkbox's label wraps, and a step's title wraps
   (`StepHeading`). A new fixed screen takes a cap like these and is looked at at the largest size.
 - **Display text doesn't grow with the setting:** `appFont` caps by the style's text style (`Font.TextStyle.largestDynamicTypeSize`): `.largeTitle` (the balance,
   the amount being sent, the percentage, the onboarding headline: `.xl`, `.amount`, `OnboardingHeadline`) stops at the default size, `.title` and `.title2`
@@ -155,7 +155,7 @@ A new use of a 27-only API fails the build at the 26.0 target: wrap it the same 
 
 ## Short and wide screens (iPhone Duo)
 
-- `isShortScreen` (environment, set once by `readsScreenSpace()` in `ContentView` from the whole display's height against
+- `isShortScreen` (environment, set by `readsScreenSpace()` in `ContentView` from the app window's height, which the keyboard doesn't change (a view's height did, and made tall phones look short while it was up), against
   `UISettings.shortScreenHeight`) is true on a folding iPhone's closed display, its open display in landscape and small iPhones.
   The flows read it for their tighter values: `StepLayout.headingGap/fieldGap/keyboardGap/bottomInset(isShort:)`, the keypad's
   keys (`PillSize.keypadKey`, so `SendAmountView.height(isShort:)`), the wallet manager's `contentTop`. A new screen with gaps
@@ -173,9 +173,11 @@ A new use of a 27-only API fails the build at the 26.0 target: wrap it the same 
 
 ## Theme backgrounds and motion
 
-Each theme draws its own background in its own folder (`Theme/Color`, `Glow`, `Wave`); `ThemeBackground` only picks which.
+Each theme draws its own background in its own folder (`Theme/Solid`, `Gradient`, `Glow`, `Wave`); `ThemeBackground` only picks which.
 
-- `Theme.Kind.isAnimated` says whether a theme moves. A static theme (Color) is drawn once. An animated one is drawn by
+`Theme.TintOpacity` (light and dark) is how strong the variant's tint is over the theme's glass; each theme passes its own as `tintOpacity` in `Theme.swift`. It is carried by the theme's variants (`ThemeVariant.tintOpacity`, set when the `Theme` is made), so `GlassBackground` reads it from `themeVariant` and the sheets that are only given a variant need nothing more. A variant must therefore come from `theme.variants` / `theme.variant(id:)`, not `ThemeVariant.sky` directly (the no-wallet and onboarding screens use the standard values).
+
+- `Theme.Kind.isAnimated` says whether a theme moves. A static theme (Solid, Gradient) is drawn once. An animated one is drawn by
   `ThemeBackground` from the time of the shared `BackgroundClock` through `MotionTimeline` (30 redraws a second), so a
   theme view (`GlowBackground`, `WaveBackground`) only draws one moment, given `time`. It has no timer, pause or Reduce
   Motion logic of its own. A new animated theme means a new `Kind` case with `isAnimated` true, and a `time` input.
@@ -186,8 +188,8 @@ Each theme draws its own background in its own folder (`Theme/Color`, `Glow`, `W
   never in the theme switcher, whose previews run by the same clock). Don't set it anywhere else.
 - `animatesBackground` (environment) is separate: a hard off for a background that can't be seen (the previews far from
   the middle one, the real screen once the switcher has zoomed out).
-- `Theme.Kind.coveredBlurRadius` is how much a theme's background blurs while an overlay covers the screen (Color 0, so it
-  pays for no blur; Glow and Wave 80). `WalletView` reads it for the theme showing (the larger of the two while one fades
+- `Theme.Kind.coveredBlurRadius` is how much a theme's background blurs while an overlay covers the screen (Solid and Gradient 0, so they
+  pay for no blur; Glow and Wave 80). `WalletView` reads it for the theme showing (the larger of the two while one fades
   into another), so there is no per-theme condition there. The content's own blur (`overlayBlurRadius`) is separate.
   The blur is on the theme background only (`WalletBackground.blurRadius`), never on the pull glow and ripples above it:
   inside a blur, even one easing back to 0, they are drawn at a low resolution and come out blocky (seen on Glow and Wave
@@ -280,7 +282,7 @@ Each theme draws its own background in its own folder (`Theme/Color`, `Glow`, `W
   (animated, 0.2s out and 0.12s back in, as nobody waits for what is going away) and `isForced` (on top of it, with no animation, set
   when the app is in the background, as that is when the system takes its picture and a fade could be caught half way). Face ID has no
   hold after its answer: the content comes back at once, even while the prompt's island animation still runs, which keeps the app
-  inactive for a moment longer than the answer takes (`isInactiveForPrompt`). It also looks at the app's own
+  inactive for a moment longer than the answer takes (`isInactiveForPrompt`; Trust Wallet does the same). It also looks at the app's own
   state every 25ms while hidden, as the system's
   word that the app is active again was seen to come a second or two late. The lock is decided as the app becomes active, before the
   content can start to fade back in (`AppLock.appBecameActive`, called from `PrivacyCover`), or the unlocked app would flash. Things
@@ -289,7 +291,7 @@ Each theme draws its own background in its own folder (`Theme/Color`, `Glow`, `W
   `Material` is solid white in light mode; a `UIVisualEffectView` is drawn a moment after it is set, so the system's snapshot sometimes
   beat it; a blurred picture of the screen in a window of its own worked but cross-dissolved to a copy instead of fading the real
   content, and a picture of the screen can't be taken as the app comes back to the front (it comes out empty).
-- **A forgotten PIN:** once the wait after too many wrong PINs starts, `LockView` brings up a `PinNoticeSheet` (a "Dismiss" button, and its handle can drag it away): try again after the timer; a forgotten PIN can't be recovered; with Face ID or Touch ID on, open the app with it and change the PIN in Security settings; without, delete Glid, install it again and import with the recovery phrase. Once, not for each wrong PIN after. An underlined "Forgot your PIN?" under the title, there whenever the keypad is, brings the same sheet up at any time, without the line about the timer. It is the one sheet that stays visible over the lock (`staysOverLock`, on `contentSizedSheet` and `fadesForPrivacy`: only the app going away hides it).
+- **A forgotten PIN:** once the wait after too many wrong PINs starts, `LockView` brings up a `PinNoticeSheet` (a "Dismiss" button, and its handle can drag it away): try again after the timer; a forgotten PIN can't be recovered; with Face ID or Touch ID on, open the app with it and change the PIN in Settings; without, delete Glid and install it again (the wallets still on the phone are offered, or restore from the iCloud backup or with the recovery phrases). Once, not for each wrong PIN after. An underlined "Forgot your PIN?" under the title, there whenever the keypad is, brings the same sheet up at any time, without the line about the timer. It is the one sheet that stays visible over the lock (`staysOverLock`, on `contentSizedSheet` and `fadesForPrivacy`: only the app going away hides it).
 - **Only with real wallets** (`AppLock.isEnforced`): the mock never locks or approves, and always shows the PIN screens, so screens can
   be designed. The wrong PIN that starts the wait is in `DevSettings`; the time away is the person's choice (`LockDelay`). The Face ID screen shows the fingerprint (`TouchIDFingerprint`) on a Touch ID phone,
   the Face ID picture otherwise (`DevSettings.simulatesTouchID` shows it on any phone).
@@ -307,30 +309,30 @@ Each theme draws its own background in its own folder (`Theme/Color`, `Glow`, `W
   glass is `CardBackground`, also the card's. It rises from below the screen; only a swipe down closes it (`dragManager`,
   in `cardDrag`, not while a row is being dragged: `managerIsReordering`).
 - Its pages slide past each other like the creation flow's steps (`stepFlow`, `stepContent`): `WalletManagerListPage` (the
-  wallets, which scroll between the fixed heading and the fixed bottom (security settings, currency, Add new wallet), reorderable by hold and
-  drag (`HoldAndDragRecognizer`, a UIKit long press behind the list: SwiftUI's own long press and drag gestures on the rows, in any form, kept the list from scrolling), the list scrolling by itself when the held row is at its top or bottom edge, the security settings, the display currency, Add new wallet, and Log out, a temporary link to Get
-  Started, only with the mock), `WalletManagerDetailPage` (one wallet: inline rename, and the settings) and `WalletManagerCurrencyPage`. iCloud
-  Backup and Show Secret Phrase are screens of the creation flow (`BackupPasswordView`, `RecoveryPhraseIntroView` and
-  `RecoveryPhraseView`) as pages of their own (`WalletManagerStepPage`), which go back to the wallet when done. iCloud Backup is real (see Importing from iCloud below): its password is two screens, the first step of the creation flow's iCloud path and a page of the manager each (`OnboardingStep.backupPassword`
-  and `.backupPasswordConfirm`, `Page.iCloudBackup` and `.iCloudBackupConfirm`): `BackupPasswordView` chooses it by the real rule (`BackupPassword`: 8
-  characters, not a very common password, and not weak; okay and strong are accepted) with a Weak, Okay or Strong indicator (bars and a word), and
-  `BackupPasswordConfirmView` has it typed again (its strength isn't looked at again) and then shows that the wallet is backed up. The flow holds the
-  password (`backupPassword`) between them, so going back finds it filled in, and lets go of it once the two screens are left. Once the
-  backup is made (`isBackedUp`, a binding the flow reads as `backupIsDone`) the back arrow is left out: only Continue leads on.
-  `RevealablePasswordField` is the field and its eye. "Create backup" makes the backup (`onCreate`: `BackupService.make` encrypts the wallet's
-  phrase and passphrase with the password, off the main thread, keeps it with `ICloudBackups.store` and takes the wallet's previous backup away;
-  a failure is said on a toast and the screen stays, ready to try again). The manager asks `AppLock.authorize` first, as it reads the phrase; the
-  creation flow already has it. Whether iCloud can be used (the connection, and the account, which is asked quickly and not waited for
-  longer than a second: `ICloudBackups.problem`) is checked and said on a toast where the backup is chosen (tapping iCloud Backup, choosing
-  iCloud while creating), before a password is asked for; the connection again when "Create backup" is tapped. The wallet notes its backup (`Wallet.backupDate`, `backupRecordID`, in its `WalletRecord`: `WalletStore.recordBackup`),
-  and the details row says "Last Backup: <date>" or "Not backed up" (the mock's wallets have a made-up date). Show Secret Phrase asks
+  wallets, which scroll between the fixed heading and the fixed bottom (the iCloud backup and Settings links in a card like a wallet's page has, and Add new wallet under it, as wide as the card: both 8pt from the sheet's edges), reorderable by hold and
+  drag (`HoldAndDragRecognizer`, a UIKit long press behind the list: SwiftUI's own long press and drag gestures on the rows, in any form, kept the list from scrolling), the list scrolling by itself when the held row is at its top or bottom edge, the settings, the iCloud backup and Add new wallet), `WalletManagerDetailPage` (one wallet: inline rename, and the settings), `WalletManagerICloudBackupPage` and `WalletManagerCurrencyPage`.
+  Show recovery phrase is a screen of the creation flow (`RecoveryPhraseIntroView` and `RecoveryPhraseView`) as pages of its own
+  (`WalletManagerStepPage`), which go back to the wallet when done. The iCloud backup is one for all the wallets (see The iCloud backup below), with a
+  row on the list and a page of its own. A wallet's page only says whether it is in it (`Wallet.backupSummary`: "Last backup: <date>" or
+  "Not backed up"; a wallet that isn't opens the backup page). The backup's password is two screens, the first step of the creation flow's iCloud
+  path and a page of the manager each (`OnboardingStep.backupPassword` and `.backupPasswordConfirm`, `Page.backupPassword(_)` and
+  `.backupPasswordConfirm(_)`, for turning the backup on or choosing a new password): `BackupPasswordView` chooses it by the real rule
+  (`BackupPassword`: 8 characters, not a very common password, and not weak; okay and strong are accepted) with a Weak, Okay or Strong indicator
+  (bars and a word), and `BackupPasswordConfirmView` has it typed again (its strength isn't looked at again) and then shows that the wallets are
+  backed up. The flow holds the password (`backupPassword`) between them, so going back finds it filled in, and lets go of it once the two screens
+  are left. Once the backup is made (`isBackedUp`, a binding the flow reads as `backupIsDone`) the back arrow is left out: only Continue leads on.
+  `RevealablePasswordField` is the field and its eye. "Create backup" turns the backup on (`onCreate`: `ICloudBackupManager.turnOn`, off the main
+  thread; a failure is said on a toast and the screen stays, ready to try again). The manager asks `AppLock.authorize` first, as it reads the
+  phrases; the creation flow already has it. Whether iCloud can be used (the connection, and the account, which is asked quickly and not waited for
+  longer than a second: `ICloudBackups.problem`) is checked and said on a toast before a password is asked for; the connection again when
+  "Create backup" is tapped. Show recovery phrase asks
   `AppLock.authorize` (Face ID, Touch ID or the PIN) when "Show my phrase" is tapped, then reads the real phrase through
   `WalletRepository.recoveryPhrase(of:)` (from the Keychain; the mock's is the placeholder) into `WalletManagerView.shownPhrase`, which
   is let go of once its page has slid away. The words are visible at once. The phrase page has no back arrow (`stepPage(back: nil)`:
   the header keeps its space): only the checkbox and Continue lead off it, as a check that it is written down. A swipe down still closes
   the sheet, for an emergency. **A screenshot of the phrase** (`RecoveryPhraseView`, so the creation flow too) brings up a
   `PinNoticeSheet` (a warning SF Symbol, "Screenshot taken", "I understand"), every time one is taken: it is detected
-  (`userDidTakeScreenshotNotification`), never blocked. My BTC Address copies the address. Rows are
+  (`userDidTakeScreenshotNotification`), never blocked. Your address copies the address. Rows are
   `WalletManagerRow`. A tap on a wallet's circle opens the theme switcher on it; anywhere else on the row opens its page.
   Theme opens the theme switcher (a wallet's theme and variant are saved as they are picked, `WalletStore.saveAppearance`, in
   its record; the mock keeps them in memory); Remove wallet is a sheet (see Remove wallet below). A rename and the order of the wallets are saved too (`WalletStore.saveName`, `reorder`).
@@ -341,32 +343,40 @@ Each theme draws its own background in its own folder (`Theme/Color`, `Glow`, `W
 - **Add new wallet** opens an iOS sheet (`AddWalletSheet`, sized to its content like the transaction details): Create a new
   wallet or Import wallet. The choice closes the sheet at once and the manager slides to that flow's page
   (`.addWallet`, see Add wallet above).
-- **Security settings** (`WalletManagerSecurityPage`, from the row above Display currency, a lock SF Symbol in a `FlatBackground` circle,
-  `WalletManagerSymbol`, as all its rows have; its title is in the header, like the currency page's) has three rows at the top, then a "Manage backups" heading and two rows
-  under it (see Manage iCloud backups, below):
+- **Settings** (`WalletManagerSettingsPage`, from the row in the manager's links card, a gear SF Symbol in a `FlatBackground` circle,
+  `WalletManagerSymbol`, as all its rows have; "Security, currency, contacts" under it; its title is in the header) is three cards of rows, 8pt from the sheet's edges,
+  with no headings, scrolling if the screen is short (it sets `blocksSwipeDown`): **Contacts** ("Manage your contacts": a placeholder that opens nothing yet) and the display currency (its flag and
+  name, opening the currency page, whose back goes here, by itself a moment after a currency is picked, once its tick has been seen); then the security rows; then **Wallets on this phone** (see below). With the mock, "Log out" goes to Get Started, to design it with (real wallets have none): fixed at the bottom centre while the cards fit above it, under the last card (scrolling with them) when they don't. The security rows:
   - **Change PIN** first asks `AppLock.authorize` (Face ID or Touch ID if on, else the old PIN on the lock window), then
     `WalletManagerChangePinPage`: `PinView(isChangingPin:)` twice, the "Remember your PIN" sheet (`pinReminderSheet`, as the
     onboarding's), `AppLock.setPIN`, back to the settings with a green "PIN changed" toast.
   - **Face ID or Touch ID**, with the system's switch (`AppLock.enableBiometrics` asks the phone once, a failure leaves it off with a
     toast; `disableBiometrics`).
   - **App Lock** (`AppLock.lockDelay`, `LockDelay`; `lock.open` icon): a flat capsule button at the end of the row shows the choice
-    (`shortTitle`) and opens a system menu of immediately, 1, 5, 10 or 30 minutes (`title`). 5 minutes until chosen, kept in
+    (`shortTitle`) and opens a system menu of immediately, 1, 5, 10 or 30 minutes (`title`). 5 minutes until chosen (it was 1 until 2026-11-29), kept in
     `UserDefaults`, nothing asked to change it.
 
   The mock asks nothing and keeps nothing for the PIN and the switch (they hold for the launch).
-- **Manage iCloud backups, and Wallets on this Phone** (the two rows under the "Manage backups" heading of Security settings, `WalletManagerBackupsPage`,
-  `WalletManagerKeptWalletsPage`; both open with a short paragraph (`WalletManagerParagraph`: black at 80% in light mode, the faint white as before in dark) on what they are and what
-  removing means, then a list of rows with a bin, `WalletManagerRow.Accessory.remove`; each shows a plain note in the list's place when it has nothing, so the page is always there to find):
-  - Both pages are built on `WalletManagerInfoPage` (header, paragraph, a scroll view that sets `blocksSwipeDown`) and show `WalletManagerNote` when a list is empty or waiting.
-  - **iCloud backups** lists every backup in the person's iCloud (`ICloudBackups.store.backups()`, its wait, its empty and failed states like the import list's), each with its
-    wallet's name and look, "On this iPhone" in its line when a wallet here has it (`Wallet.backupRecordID`). A tap on the bin (only the bin, not the row) opens `RemovalSheet` (warning icon, "Remove <name> from
-    iCloud", what it means, plus the balance when the wallet is here and holds money; a tight bottom, Cancel), its button asks `AppLock.authorize`, then `store.delete`. The wallet
-    that had it goes back to "Not backed up" (`WalletStore.forgetBackup`), so the reminder can come back for it. A failure is a toast; the backup stays.
-  - **Wallets on this Phone** lists the wallets that are in Glid first ("In Glid" in their line, no bin, nothing to tap: they are removed from their own page), then what
-    `WalletStore.foundWallets()` finds: keys the phone holds with no record (a reinstall leaves them), the same ones "Wallets from before" offers. A tap on the bin of one of those opens the
-    same sheet ("Remove <name> from this phone"), then `AppLock.authorize`, then `WalletStore.removeFoundWallet` (`KeyStore.delete`, and every copy of the wallet that has no
-    record, so a copy isn't offered in its place). The mock deletes nothing.
-  - Only from Security settings, on purpose: Get Started (the found-wallets sheet, the iCloud import list) has no way in, as a fresh install can make or import a wallet first.
+- **The iCloud backup page** (`WalletManagerICloudBackupPage`, from the "iCloud backup" row of the list, a cloud SF Symbol in a `WalletManagerSymbol`,
+  its line "Last backup: 11 Nov at 14:48" / "Not backed up" (`statusText`, on two lines where it doesn't fit); one layout for both states, `page(content:bottom:)`): off, a cloud in a circle, "Not backed up", one short
+  line on what the backup is, and "Turn on iCloud backup" at the bottom (the password pages); if a backup is in iCloud that this phone doesn't keep up (made before, or on another phone), a card in the page, under the Older backups row,
+  says so (the faded, centred text "There's already a backup in your iCloud, from <date>.") and holds the button (so the bottom has none) and, under it, a red link that deletes it (starting again when its password is forgotten). On (as designed): a cloud in a circle, the status ("Last backup: 6 Dec, 14:48", `statusText`, with the time), a line that the backup updates automatically, a card of two rows that open a page each, "Change password" (no old password: the approval is the person's, and the backup is made again from the wallets on the phone), which goes straight back to this page with a green toast (no success screen) and "Wallets in iCloud", then "Older backups" if there are any (in a card of its own, in both states); at the bottom "Back up now" and, under it, a red link with no shape, "Turn off iCloud" (`RemovalSheet`, `AppLock.authorize`, `ICloudBackupManager.turnOff`: it deletes the backup, which the sheet says).
+  Off, the page has no note about the password: the password screens say that the wallets are locked before they go to iCloud, that Glid never sees or saves it, and that only a code made
+  from it stays on the phone so the backup can update itself. **A password changed on another phone** (`ICloudBackupManager.checkBackup`, run when the page opens: the key this phone keeps no longer opens the backup, `needsNewPassword`) takes the person to `BackupPasswordEntryView` in place of the page (the manager's `.newBackupPassword`): "Enter your new backup password", the password typed, `resumeBackup(password:)` (the key is made with the salt in the backup, so both phones hold the same key and both can update it), then back to the iCloud page with a toast. "I forgot the password" goes to choosing a new one (the backup then starts again from this phone's wallets). A new password chosen by "Change password" makes a key with a new salt, so the other phone is asked in turn. **Turning it on when a backup is in iCloud already** (made before, or on another phone; the card on the off page) asks for that backup's password on the same screen (`BackupPasswordEntryView`, the manager's `.existingBackupPassword`: "Enter your backup password"; `startBackupPassword(.turnOn)` sends it there, so the reminder's button does too), not for a new one: the phone is approved, `turnOn(password:)` continues the backup with it and adds this phone's wallets, and a wrong one says so under the field. A password it doesn't have is forgotten by deleting that backup (the red link in the card). The creation flow's iCloud path does the same (`OnboardingView.continuesExistingBackup`, set by `chooseBackup` when a backup is in iCloud and this phone's is off): its password step is `BackupPasswordEntryView` ("Enter your backup password", "... to add this wallet to it"), which turns the backup on with the password, then `BackupAddedView` puts the wallet in it, and Continue makes the wallet (no confirm step, and no "Write down recovery phrase" there). Failures are toasts. The mock plays all of it in memory.
+- **Wallets in iCloud** (`WalletManagerBackupWalletsPage`, from the iCloud backup page): the wallets saved in the backup (names and looks read with the kept key), in two groups, each a
+  heading over a rounded card and left out when it has none (`WalletManagerSection`, `WalletManagerCardList`): "Active wallets" (here, and in Glid), then "Other wallets in iCloud":
+  "Not on this phone" for ones only another phone has, "Removed 20 Nov 2026" with a bin for the ones removed here, which delete them from the backup after `RemovalSheet` and
+  `AppLock.authorize` (only the bin does); a tap anywhere else on a row shows the wallet's details in a sheet (`WalletInfoSheet`: its look in the circle, its name as the title, a short paragraph (70% solid) on what its status means (never suggesting to delete), then a list like the transaction details', names at the left and values at the right: Status (Active, Not on this phone, Removed), Last backup and, for a removed wallet, Removed on). The list is in a rounded card, wider than the paragraph above it.
+- **Older backups** (`WalletManagerBackupsPage`, from the iCloud backup page, only shown when a real iCloud has some): the backups made before there was one for all the
+  wallets, one for each, listed in a rounded card (`WalletManagerCardList`) with the name and look kept beside each, each with a bin (`RemovalSheet`, `AppLock.authorize`, `store.delete`), and a red "Delete all older backups" link under the card
+  (`WalletManagerRedLink`; one sheet and one approval, then each is deleted in turn: a failure stops there, says so on a toast, and the list shows what is left). They still open when a wallet is brought back.
+- **Wallets on this phone** (the row under the "Kept on this phone" heading of Settings, `WalletManagerKeptWalletsPage`; it opens with a short paragraph
+  (`WalletManagerParagraph`: black at 80% in light mode, the faint white as before in dark), then a list of rows in a rounded card (as wide as the other pages' cards), the ones left from before with a bin, `WalletManagerRow.Accessory.remove`; a plain note
+  in the list's place when it has nothing). Built on `WalletManagerInfoPage` (header, paragraph, a scroll view that sets `blocksSwipeDown`), with `WalletManagerNote` for an empty or waiting list.
+  It lists two groups, each a heading over a rounded card and left out when it has none: "Active wallets" (the ones in Glid, their address in their line, no bin: they are removed from their own page), then "Other wallets on this phone", what
+  `WalletStore.foundWallets()` finds: keys the phone holds with no record (a reinstall leaves them), the same ones "Wallets from before" offers. A tap on a row shows the wallet's details in a sheet (`WalletInfoSheet`: a short paragraph, then a list of when it was added, its address and the iCloud backup's date; for a leftover one, that it isn't active in Glid, with Status, Added when known (`FoundWallet.createdAt`: only when what was kept with its keys has a name) and the address; the address has a copy button, as in a transaction's details); a tap on the bin of one of those opens
+  `RemovalSheet` ("Remove <name> from this phone"), then `AppLock.authorize`, then `WalletStore.removeFoundWallet` (`KeyStore.delete`, and every copy of the wallet that has no
+  record, so a copy isn't offered in its place). The mock deletes nothing. Only from Settings, on purpose: Get Started (the found-wallets sheet, the iCloud import list) has no way in, as a fresh install can make or import a wallet first.
 - **Display currency** is `Currency.storageKey` in `@AppStorage` (a code, "USD" by default). Wallets and transactions keep their
   amounts in dollars, and `DisplayMoney` (built in a view from the stored code) shows them in the chosen currency at today's
   prices: the same bitcoin is worth the same in each, so `amount(fromUSD:)` is the dollar amount times the currency's price over
@@ -406,16 +416,20 @@ Each theme draws its own background in its own folder (`Theme/Color`, `Glow`, `W
   The prices come from mempool.space's historical prices (`PriceService.prices(at:)`, one request per hour of transactions, newest
   first, three at a time, from `LiveWalletRepository.fetchMissingPrices` after a sync) and are saved by transaction id
   (`PriceHistory`, a file of its own in the live folder), so each is fetched once. A pending transaction is priced as first seen
-  and keeps it. Only the last 6 months are priced (`PriceHistory.cutoff`); until a price arrives, or when it can't be had, the
+  and keeps it. **A payment sent from the app is kept at the prices the person saw** (`WalletRepository.send(_:from:prices:)` saves
+  `WalletStore.prices` under its txid, which `WalletEngine.signAndBroadcast` returns), not the hour's: the hourly price can be a few percent off the
+  one the amount was typed at, and the history must read what was typed. A price already saved is never replaced by a fetched one. Only the last 6 months are priced (`PriceHistory.cutoff`); until a price arrives, or when it can't be had, the
   amount is at today's price, and the details sheet shows a faded "Updating..." under the amount (`isAwaitingPrice`). The mock's
-  transactions have no price at the time and stay at today's. It is fetched from mempool.space, a public server (see `docs/KEY-HANDLING.md`).
+  transactions have no price at the time and stay at today's. 
 - A transaction is with a saved contact (`counterparty`, a name) or with an address that isn't saved (`address`); the JSON
   has one of the two. The history shows the name, or the address shortened.
 - **Opening the card:** a tap anywhere on the closed card opens it (`TransactionsView.onOpen`, `WalletView.openCard`), a row
   included. Once it is open, a tap on a row opens that transaction's details (`onSelect`).
 - **The details sheet** (`TransactionDetailView`) is a system sheet whose height follows its content (`contentSizedSheet`, shared with `AddWalletSheet`). Its glass background doesn't get the wallet's variant from the environment, so the variant is
-  passed in and set on the background. The other side of the payment is the contact's name (softer than an address), or the shortened address with a copy button. The button at the bottom opens mempool.space. The BTC amount, the
+  passed in and set on the background. The other side of the payment is the contact's name (softer, as it will open the
+  contact), or the shortened address with a copy button. A payment sent has a Total row (the amount and the fee, each rounded as shown: `DisplayMoney.totalAmount(of:)`) under the network fee, left out when it failed. The button at the bottom opens mempool.space. The BTC amount, the
   fee and the transaction id there are mocks with the mock data (`WalletTransaction`, "Details (temporary: mock)").
+- **The open card fades its rows away at the top** (a mask of `WalletManagerLayout.headerGap` over the scroll view, on only while `showsMonths`), not a hard cut under the "Transactions" title: the first month's header starts further in, so nothing is faded at rest. No fade at the bottom.
 - The open card (`TransactionsView.isExpanded`) groups rows by month and shows a footnote; closed, it is a flat list so the
   latest rows read at a glance. In light mode the open card has a light grey layer over the glass.
 - Finishing the send flow (see `WalletView.sendCompleted`) animates the new transaction in as the send screen closes. With
@@ -425,39 +439,41 @@ Each theme draws its own background in its own folder (`Theme/Color`, `Glow`, `W
   (`LiveWalletRepository.pricedTransactions`), a pending transaction always kept; the mock's isn't. The footnote's "blockchain
   explorer" is an underlined link to the wallet's address on mempool.space (`BlockExplorer`, which also builds the details sheet's
   link, and is on signet's pages for signet wallets), with the offline toast; it can't be tapped while the card is closed.
-- A real payment received has no `address` (the chain doesn't say who sent it): `displayName` is empty and the details leave out the "From" row (and its line). 
+- A real payment received has no `address` (the chain doesn't say who sent it): `displayName` is empty and the details leave out the "From" row (and its line), except when it came from one of the
+  person's own other wallets: that wallet's history has the same transaction as sent, so it reads "From: My wallet: <name>" (`WalletStore.wallet(sending:)`, through `ContactStore.contact(for:)`).
+  Naming a payment from a contact is not possible: the chain doesn't say.
 - **Paging:** the card builds `TransactionsView.pageSize` (15) rows, adds a page when the list is scrolled near its end (watched with
   `onScrollGeometryChange`: an `onAppear` in a plain stack fires when built, not when scrolled to), and goes back
   to one page when it closes: a row for every transaction of a 500-long history made the swipe to the wallet and opening and closing the
   card heavy. What follows was written before it, and is kept for the ideas.
-- **Possible improvement with a real long history:** swiping to a wallet with a long history (Business, 46 rows) felt
+- **To revisit with the real data (not built yet):** swiping to a wallet with a long history (Business, 46 rows) felt
   heavy once, but has not in later testing (the lists may not have been long enough), so check it again with a real long history: because the collapsed card is the same scrollable card and builds every row (two `Date.formatted` calls each, and
   `months` runs `Calendar` over all of them) when `selectedIndex` changes. `LazyVStack` for the rows was tried and made
   the swipe-up jittery (rows built during the open animation), so it was reverted. Ideas left: cache the grouping and the
-  formatted dates, or build only the latest rows while collapsed.
+  formatted dates, or build only the latest rows while collapsed. Decide with the data lifecycle (paging, what is cached,
+  when a wallet's history loads), not before.
 
 ## Remove wallet
 
 - The red button on a wallet's page (`WalletManagerDetailPage.onRemove`) opens `RemoveWalletSheet` (a `PinNoticeSheet` with the warning icon, the
-  title "Remove wallet: <name>", what removing means and how to get the wallet back, the two backup rows as on the page, and "Remove Wallet" with a
+  title "Remove wallet: <name>", what removing means and how to get the wallet back (and that the iCloud backup keeps it, when it is in it), the iCloud backup and recovery phrase rows as on the page, and "Remove Wallet" with a
   tight bottom). A row closes the sheet and, once it has gone, opens that step in the manager (`removalNext`, `removalSheetClosed`); back goes to
-  the wallet's page, and the sheet is not reopened by itself.
+  the wallet's page (or the list, from the iCloud backup page), and the sheet is not reopened by itself.
 - The button asks in an alert ("Remove "<name>"?", Cancel and Remove Wallet; a wallet that holds money and has no iCloud backup says so first),
   then `AppLock.authorize` (Face ID, Touch ID or the PIN), then `WalletStore.removeWallet`: the keys, the saved record, BDK's files and the saved
   prices of its transactions (`WalletRepository.removeWallet`). The keys go first and are put back if the record can't be written; a failure is
-  a toast and the wallet stays; a success is a green toast, "Wallet removed: <name>". **The wallet's iCloud backup is never deleted.** The mock only takes it out of memory.
+  a toast and the wallet stays; a success is a green toast, "Wallet removed: <name>". **The wallet stays in the iCloud backup, marked as removed** (`ICloudBackupManager.noteRemoved`), until the person deletes it from the backup page. The mock only takes it out of memory.
 - `WalletView.walletRemoved` lets go of it: the screen stays on the wallet it was on, or on the one that took its place (the entrance plays again).
   With none left, `ContentView` shows Get Started (the PIN and Face ID are kept, so they aren't asked again), and the manager closes. In the mock, adding
   a wallet after removing every one brings the samples back.
 
 ## Backup reminder
 
-- When money arrives in a wallet that has no iCloud backup (`Wallet.backupDate` nil), `WalletView` brings up a sheet (`PinNoticeSheet` with the
-  iCloud symbol, a checkbox and a button): "Back up <wallet name>" (cut short if long; the message names the wallet in full), "Don't remind me
-  again", "Backup with iCloud". **Only for the wallet on screen**: a wallet that isn't keeps its note (`hasUnseenReceipt`) until the person
+- When money arrives in a wallet that has no iCloud backup (`Wallet.backupDate` nil) and the backup isn't on at all (`ICloudBackupManager.isOn`: once it is on, a wallet
+  goes into it by itself), `WalletView` brings up a sheet (`PinNoticeSheet` with the iCloud symbol, a checkbox and a button): "Back up your wallets", a message that names
+  the wallet that had the money, "Don't remind me again", "Back up to iCloud". **Only for the wallet on screen**: a wallet that isn't keeps its note (`hasUnseenReceipt`) until the person
   swipes to it, and the message says how long ago by `unseenReceiptSince` ("is receiving", "just received" within ten minutes, "has received"). Never a block. Only live: the
-  mock receives nothing (`MockWalletRepository.update` does nothing). Its first words follow the money: "You're receiving bitcoin." while every
-  payment that arrived is pending (not in a block yet), "You just received bitcoin." otherwise (`Wallet.unseenReceiptIsPending`).
+  mock receives nothing (`MockWalletRepository.update` does nothing).
 - **What counts as arriving:** `Wallet.setTransactions` notes (`hasUnseenReceipt`) a received transaction whose id wasn't known, and only once the
   wallet has synced before (the first sync finds a whole history). `WalletView.considerBackupReminder` deals with it once the screen is calm
   (`isCalm`: no entrance, refresh, overlay, card, manager, theme switcher or sheet, and the app in use), and clears the note on every wallet
@@ -466,8 +482,8 @@ Each theme draws its own background in its own folder (`Theme/Color`, `Glow`, `W
   (`Wallet.backupReminderGap`). Both are saved in the wallet's record (`WalletRecord`, `saveBackupReminder`). The checkbox turns
   `remindsToBackUp` off for that wallet at once.
 - **The button** closes the sheet and, once it has gone, sets `WalletView.backupRequest`, which `WalletManagerView` takes and clears
-  (`startICloudBackup`): it opens on that wallet's iCloud password page, and back goes to the wallet's page and then the list. A problem with
-  iCloud is said on a toast as it is when the row is tapped.
+  (`startBackupPassword(.turnOn)`): it opens on the iCloud backup's password page, and back goes to the iCloud backup page and then the list. A problem with
+  iCloud is said on a toast as it is when the backup is turned on.
 
 ## Send flow
 
@@ -502,7 +518,7 @@ Each theme draws its own background in its own folder (`Theme/Color`, `Glow`, `W
   ready), or shows a toast, "Not enough balance to send", when the wallet has nothing to send, as the Send button does. Inside Send it fills the
   field and the scanner closes on Next.
 - **Receive's warning** ends in an underlined "Learn more" that opens a "Your address" sheet (`PinNoticeSheet` with `icon: .qrCode`, an
-  SF Symbol for now): the address changes once paid, old ones keep working forever, anything but Bitcoin sent to it is lost.
+  SF Symbol for now): the address changes once paid (a refresh finds it: `LiveWalletRepository.apply` sets `Wallet.address` to the engine's next unused one), old ones keep working forever, anything but Bitcoin sent to it is lost.
 - `SendReviewShade` darkens the lower part of the screen from the review on, in light mode only, so the white text reads.
 - `RevealOverlay.revealStyle` is how an overlay's content comes in: `.rise` (the receive screen) or
   `.blur` (the send flow, like the creation flow's screens). Both fade and scale in; the style adds the slide or the blur.
@@ -528,41 +544,56 @@ Each theme draws its own background in its own folder (`Theme/Color`, `Glow`, `W
   `LoadingProgress(step: 0.1)` shows it in jumps of 10% and the digits roll like the import's.
 - The mock makes both up (`MockWalletRepository`: four looks of different lengths, then a 3 second steady climb), and a mock
   `addWallet` sets up the first wallet in its place.
-- **Restoring an iCloud backup** plays the same two screens (`OnboardingView.restoreBackup`): looking for the wallet, then setting it up
-  (`makeWallet`). A sample of the mock holds nothing, so it only plays them; a backup that holds a wallet is looked for like any imported
-  phrase (`findMatch`, so any of the four address types) and made with the backup's name and its own passphrase. A backup made since the wallet's
-  address type was kept in it (`RecoverySecret.scheme`) has nothing to look for: no wait and no network, only the check that the wallet is not
-  here already. An older one has no type, and waits as the phrase import does: the same percentage, which says "Still looking for your
-  wallet..." once it has gone on for `DevSettings.stillLoadingAfter`.
+- **Restoring from the iCloud backup** plays the same two screens (`OnboardingView.restoreWallets`): looking for the wallets, then setting up the first one
+  (`WalletStore.addWallets(from:schemes:)`). Each wallet picked is looked for like any imported one (`findMatch`), but the backup keeps each one's address type, so
+  there is nothing to look for: no wait and no network, only the check that the wallet is not here already (one that is is left out, with a toast). An older backup
+  (one wallet, made before the address type was kept) may have no type, and waits as the phrase import does: the same percentage, which says
+  "Still looking for your wallet..." once it has gone on for `DevSettings.stillLoadingAfter`. The mock plays the same waits.
 
-## Importing from iCloud
+## The iCloud backup
 
-- **The backups** are kept by an `ICloudBackupStore` (`ICloudBackups.store`): `CloudKitBackupStore` with real wallets (CloudKit's private
-  database, container `iCloud.cash.glid.ios`, a `Backups` record zone), `MockICloudBackupStore` with the mock (it starts with the four samples
-  and keeps what is saved, in memory; `DevSettings.iCloudHasBackups` off starts it with none, for the empty state). `BackupService` is the
-  way in and out: `make` and `open`.
-- **The look** (`WalletAppearance`): the wallet's theme and variant ids are kept on the backup's record in the clear, beside its name
-  (`ICloudBackup.appearance`; fields `themeID` and `variantID`, not in the encrypted payload), so a restored wallet looks as it did
-  (`WalletStore.addWallet(appearance:)`, which only looks the ids up in this version's themes: an unknown one gives the new wallet's look).
-  A new backup carries the wallet's look as it is. A changed theme or variant is told to the record without the password
-  (`WalletStore.saveAppearance`, `ICloudBackupStore.updateAppearance`), silently; if it can't be done (offline, no iCloud) the wallet is flagged
-  (`backupAppearanceIsStale`, kept in its record) and it is done at the next refresh (`syncBackupAppearances`). Theme and variant ids are
-  never changed or reused: rename freely, retire by hiding. **The name follows too** (`WalletStore.saveName`, the same path, `ICloudBackupStore.updateDetails`): a rename of a wallet
-  that has a backup tells its record the new name, silently, with the same retry; the flag `backupAppearanceIsStale` now means the name or the look.
-- **The list** (`ImportBackupsView.Content`) is looked for when its step is entered (`OnboardingView.loadBackups`): a wait ("Looking in your
-  iCloud"), the backups (or "No backups found"), or why iCloud couldn't be asked (a `BackupStoreError`'s words, and Try again).
-- **The password** (`ImportBackupPasswordView`) opens the backup (`BackupService.open`, a second or two, "Opening backup..."): the wrong
-  password and a damaged backup can't be told apart ("That isn't the password of this backup."), a backup made by a newer Glid says so on a
-  toast. What was in it goes to `OnboardingView.restoreBackup` (see Loading screens). The wallet then notes that backup as its own, so the
-  next backup of it takes its place. A wallet that is here already is said on a toast and the person is back at the list (which is not
-  looked for again on the way back).
-- **The samples** hold nothing: every one's password is `ICloudBackup.samplePassword` ("pppppppp"), but while
-  `DevSettings.acceptsAnyBackupPassword` is on, any password opens one, and only with the mock data (`ICloudBackup.opens(with:)`).
+- **One backup for all the wallets:** the words of every wallet, its name, its look and the display currency, in one encrypted record (`BackupContents`,
+  sealed by `BackupService.seal` with `BackupCrypto`: Argon2id from the password, then ChaCha20-Poly1305). iCloud holds ciphertext and a date: not even the
+  names are readable. The one password chosen when it was made protects all of it. `ICloudBackupManager` (`.shared`) runs it: `turnOn(password:extra:)` (a
+  backup already in iCloud is continued if the password opens it, and never written over if it doesn't: `BackupStoreError.otherPassword`), `backUpNow`,
+  `changePassword(to:)` (no old password: the wallets are on the phone), `turnOff`, `deleteFromBackup`, `open(password:)` (for a restore) and `continueBackup(with:)`.
+- **It keeps itself up to date:** a new wallet, a rename, a new look, a new order, the currency or a removal calls `noteChange()` / `noteRemoved(walletID:)`, and the backup is
+  saved at once if the app is unlocked (`BackupSource.isApproved`: Face ID, Touch ID or the PIN got the person in), the phone has a connection and nothing
+  else is being saved; if not, `hasUnsavedChanges` (kept in `UserDefaults`) waits, and `saveIfPossible()` is called at the next unlock (`AppLock.opened`), refresh and
+  reconnection. An update is made from what is in iCloud (a wallet only another phone has is kept), and refused if iCloud changed meanwhile
+  (`WalletsBackup.revision`, `BackupStoreError.conflict`), then made again from the new one. If the backup got another password on another phone, the update stops with
+  `BackupStoreError.passwordChanged`, said on the backup page, and a new password (Change password) replaces it.
+- **Turned off on another phone:** turning it off deletes the backup from iCloud. A phone that still thinks it keeps one finds the backup gone when it next saves or when the iCloud page opens (`ICloudBackupManager.checkBackup`, `update`), and stops keeping one too (`forgetBackup`: its key, dates and waiting changes are let go of; `BackupStoreError.deletedElsewhere`, said on a toast only for "Back up now"). It never makes the backup again from its own wallets: that would undo what the person chose.
+- **The key, not the password:** to update without asking, the phone keeps `BackupCrypto.Key` (what Argon2id made, its salt and settings) in the Keychain
+  (`KeyStore.saveBackupKey`: the same service as the wallets' secrets, one for each network, `ThisDeviceOnly`, readable while the phone is unlocked, not synced, not in phone
+  backups). **The password is never kept**, so nothing can show it, and the key can't be turned back into it; the key opens that one backup. It is used only once the
+  person has been approved, never logged or shown, deleted when the backup is turned off, and a fresh install that still finds it goes on with the backup. Each
+  save has a new random nonce. The mock keeps the key in memory (`MemoryBackupKeyKeeper`).
+- **A removed wallet stays in the backup**, marked `removedAt`, until the person deletes it from the backup page: removing a wallet never takes its way back with it.
+  Bringing it back clears the mark. A wallet in the backup that this phone doesn't have and didn't remove (another phone's) is shown as "Not on this phone".
+- **`Wallet.backupDate`** is when the wallet was last put in the backup (`WalletStore.noteBackedUp`, set after each save, nil when it is turned off), which is what a
+  wallet's page, the remove sheet's wording and the reminder read.
+- **The store** (`ICloudBackupStore`, `ICloudBackups.store`): `CloudKitBackupStore` with real wallets (CloudKit's private database, container `iCloud.cash.glid.ios`, a `Backups`
+  record zone; the one record `all-wallets-<network>`, `formatVersion` 2), `MockICloudBackupStore` with the mock (it starts with the sample backup, in memory;
+  `DevSettings.iCloudHasBackups` off starts it with none, for the empty state). A real iCloud may also hold **older backups**, one record for each wallet, which are no longer
+  made (`ICloudBackup`, `store.backups()`, `BackupService.open(_:password:)`) but still restore, and can be deleted (Older backups).
+- **The mock** mirrors all of it: it starts with the backup on (made on the sample's date, `BackupContents.samples`: Personal, Business, Savings and Family, and Holiday, removed
+  from the phone), the key made cheap (`KeySettings.light`) and kept in memory, nothing kept between launches. Any password opens the sample (`DevSettings.acceptsAnyBackupPassword`).
+- **The restore** (the import path from iCloud, Get Started or Add wallet): the list (`ImportBackupsView.Found`, looked for when its step is entered, `OnboardingView.loadBackups`: a wait
+  "Looking in your iCloud", "Backup of all your wallets" and, under "Older backups", the older ones, "No backup found", or why iCloud couldn't be asked and Try again; with only the one backup of all the wallets and no older ones there is nothing to pick, so the list is skipped and the flow goes straight to its password, `Found.onlyChoice`, and back from there goes to the choice of where to import from; the names and the count can't be shown before the password, as not even they are readable in iCloud), the password
+  (`ImportBackupPasswordView`, which is `BackupPasswordEntryView` with the backup's date, or an older one's wallet, under the heading and "Open backup" on its button: "Opening backup...", the wrong password and a damaged backup can't be told apart: "That isn't the password of this backup.", a backup made by a
+  newer Glid says so on a toast), then, for the backup of all the wallets, `ImportWalletsView` (the wallets to bring back, the ones on the phone already shown as such and not
+  pickable, every other one picked to begin with; whether a wallet was removed before isn't said). A wallet is brought back with the id, name and look it has in the backup, and the phone goes on keeping the backup up to
+  date (`continueBackup`).
+- **When a wallet is made while the backup is on** (the creation flow's backup step, in Add wallet): `BackupAddedView` puts it in the backup ("Adding to your iCloud backup", then "Added to your iCloud backup"),
+  with Continue and, under it, "Write down recovery phrase" (whose screens go back to this one, shown as added, with nothing drawn or added again). The first backup holds the wallet being made, under the id it will keep (`OnboardingView.newWalletID`), as it is made before the wallet is.
+- **What the person is told** is short and plain: the password screen says the wallets are locked before they go to iCloud, that Glid never sees or saves the password, and that only a
+  code made from it stays on the phone, to keep the backup up to date. A line on the backup page says it again.
 
-**Test bypasses** (both in `DevSettings`, neither is turned off for release): `acceptsAnyRecoveryPhrase` (any 12 words from the list import, with no
+**Test bypasses** (both in `DevSettings`, neither is turned off for a release): `acceptsAnyRecoveryPhrase` (any 12 words from the list import, with no
 checksum check, in `ImportPhraseView`, and in `BackupService.open` for the mock's design phrase) only applies to the mock data, so it can't
-touch a real wallet. `acceptsAnyBackupPassword` (any backup password) only applies to the sample iCloud backups, which are fake, and
-`ICloudBackup.opens(with:)` is false whenever the data is real, so it can't reach `.live`. Neither is turned off.
+touch a real wallet. `acceptsAnyBackupPassword` (any backup password) only applies to the sample iCloud backup, which is fake, and
+`ICloudBackupManager.open(password:)` ignores it whenever the data is real, so it can't reach `.live`. Neither is turned off.
 
 ## Shared pieces
 
@@ -572,7 +603,7 @@ touch a real wallet. `acceptsAnyBackupPassword` (any backup password) only appli
   `stepFlow(entrance:foreground:)` on the flow itself, which also measures the width and sets the text colour), `StepForeground`
   (`stepText`) and `StepTiming` (damping, step slide, blur, button fade). `OnboardingView` and `SendView` both use them. A flow's own numbers stay beside it (`OnboardingTiming`),
   and the keypad's (`KeypadTiming`, `stepKey`) are in `Keypad.swift`.
-- `contentSizedSheet(variant:)`: a system sheet as tall as its content, with the drag indicator and the variant's glass. **Keep it clear of the top of the
+- `contentSizedSheet(variant:)`: a system sheet as tall as its content, with the drag indicator and the variant's glass. **Its content is in the sheet's own text colour**: `contentSizedSheet` sets `stepForeground` to `.primary`, as a sheet is not part of the step flow that opened it and the default is white (the manager's rows read it; before this, Add new wallet's, the wallet info and the remove sheets' descriptions came out white in light mode, 2026-12-09, after `WalletManagerRow`'s subtitle was changed to `stepText` for the send flow's list). **Keep it clear of the top of the
   screen:** a sheet that reaches it (a tall list in it) is turned opaque white by the system once it is fully open, and its glass is lost, seen as a
   sheet that opens translucent and then goes pure white (`FoundWalletsSheet` shows 3.5 rows, 2.5 on a short screen, and scrolls the rest). The
   transaction details and `AddWalletSheet` use it. `tracksKeyboard(height:)`: how far the keyboard rises, for a view that keeps
@@ -585,15 +616,21 @@ touch a real wallet. `acceptsAnyBackupPassword` (any backup password) only appli
   it on.
 - `String.abbreviated(prefix:suffix:)`: an address or id shortened with dots, "bc1q...hzp6" (4 and 4), the only way one is
   shortened. The dots keep the digits apart, so it is easy to check against the full one.
+- `managerCard()` (`WalletManagerRow.swift`): a group of rows in a rounded card, as on a wallet's page (20pt padding, `FlatBackground`, `cornerRadiusM`); `widerThanText` makes the card reach out to `WalletManagerLayout.cardInset` from the sheet's edges, its rows still lining up with the page's text. Used by the manager's pages and the iCloud import screens. `WalletManagerLayout.destructiveColor` is the red of what can't be undone.
+- `WalletManagerRedLink` (`WalletManagerInfoPage.swift`): a line of red text as tall as a pill, with no shape, for what can't be undone (Turn off iCloud, Delete the backup in iCloud, Delete all older backups). `BackupPasswordEntryView` (`Views/Onboarding/Backup`): typing the password of the backup that is in iCloud already, in one screen for the restore (`ImportBackupPasswordView`), the manager (its new one, or the one to turn the backup on with) and the creation flow; the eye shows once something is typed (`RevealablePasswordField`).
+- **Any scroll view whose content would be cut by something** (a header above it, a bar over it) fades at that edge with `fadesAtScrollEdges()`, in any flow, never a hard cut: the content starts and ends `headerGap` in from the edges, so nothing is faded at rest. The manager's pages, the contact lists, the contact page's panel and the send flow's contact list do.
+- `blocksSwipeDownWhenScrolled($flag)` (`WalletManagerRow.swift`): what a manager page's scroll view uses to set `blocksSwipeDown` while it is scrolled away from its top. `WalletManagerLayout.headerGap`: the room under a page's header where its content scrolls, so it is cut off a little below the header (the page's top padding is `spacingXL` less it). `fadesAtScrollEdges()` (same file): the scroll views of the manager's pages fade their content away over `headerGap` at the top and bottom edges instead of a hard cut, the fade added to the clear room (nothing shows at the very edge); the content must start and end at least `headerGap` in from the edges, as the pages' padding does (the wallet list's hit test for a lift takes it off).
 - `RowDivider`: the 1pt line between rows (transactions, iCloud backups, the send review).
 - `FadingContent` / `FadingText`: content that fades out before the new fades in, for a change of `key`.
+- `walletInfoSheet(_:variant:)` (`WalletInfoSheet.swift`): shows a wallet's details sheet in the manager's wallet lists. A wallet tapped while the sheet before it is still going away waits for it to be gone (`onDismiss`, with a one second limit): presented in the middle of that, a `contentSizedSheet` came up full height instead of as tall as its content. A removal sheet (`RemovalSheet`, the bins) isn't queued like this yet.
+- `revealsWhenAppearing()` (`RevealOverlay.swift`, built on `reveal` with the `.blur` style): comes out of a blur, fading and scaling in from 0.9, as the view is first drawn. For what is only shown once something is fetched (the iCloud backup page's Older backups row, the Older backups and Wallets in iCloud lists), so it doesn't pop in after its page.
 - `PasswordVisibilityButton`: the eye of a `PasswordTextField`.
 - `UISettings.placeholderOpacity`: every text field's placeholder. `ColorScheme.amountDigitsOpacity` and
   `amountSymbolOpacity`: the balance and the amount being sent.
 
 ## Data and storage
 
-Glid is **non-custodial** and works **without a login**: the app holds the keys on the device. `DevSettings.environment` (`AppEnvironment`: `.mock`,
+Glid is **non-custodial** and works **without a login** for now: the app holds the keys on the device. `DevSettings.environment` (`AppEnvironment`: `.mock`,
 `.signet` or `.mainnet`; change `debugEnvironment` in Xcode and rebuild, **never on the phone**; a release build is always `.mainnet`, tested) gives `DevSettings.dataSource` (`.mock` or `.live`) and `DevSettings.network`, and `dataSource` picks the `WalletRepository` that `WalletStore` loads from:
 `MockWalletRepository` (wallets from `MockData/wallets.json`, edits in memory only) or `LiveWalletRepository` (real wallets: keys in
 the Keychain, records in Application Support). `docs/KEY-HANDLING.md` has the reasoning for the data decisions; follow them.
@@ -610,8 +647,8 @@ onboarding, check it for the mock too:
   mock path still gives the screen something to show (the made-up price, the placeholder phrase, a transaction added in memory).
 - Don't let a view use `Live/` types (`WalletEngine`, `KeyStore`, `PriceService`, `FeeService`, `PriceHistory`) directly: through the
   repository.
-- Before finishing such a change, build with `debugEnvironment` set to `.mock` and back, and say in the pull request what the mock
-  does for it.
+- Before finishing such a change, build with `debugEnvironment` set to `.mock` and back, and say in the summary what the mock
+  does for it. Last swept 2026-11-28: builds, and every `.live` branch has a mock path.
 
 ### One environment, and each network's data kept apart
 
@@ -642,6 +679,8 @@ onboarding, check it for the mock too:
   is not a no to the payment: the next server is tried (before, it ended as "The network didn't accept this payment").
 
 ### Wallets found from before
+
+- **A switch:** `DevSettings.showsKeychainWalletsInSettings` (on) shows the "Wallets on this phone" link in Settings. Off, the link is gone, but the keys are kept as usual and the sheet on Get Started still offers the wallets found.
 
 - **Why:** the Keychain outlives the app, so a fresh install (records and chain files gone, PIN cleared) can find keys it has no record of.
   `LiveWalletRepository.foundWallets` lists them (`KeyStore.walletIDs` minus the records' ids; only the build's own network; one with no secret is
@@ -692,15 +731,47 @@ onboarding, check it for the mock too:
 
 - With no login there is no account recovery: a lost phone is lost funds unless the user has a backup. Creating or
   importing a wallet therefore includes the **recovery phrase backup flow**.
-- The menu gets an **iCloud backup**. The Apple ID is the account, so no login screen is needed. What goes to iCloud is
-  the seed **encrypted on the device first**, with a key from a user-chosen passphrase, so that iCloud (and anyone who
-  gets into the Apple ID) only ever holds ciphertext. Don't rely on iCloud's own encryption for the seed. Syncing
-  wallet names and themes between devices is separate and can use `NSUbiquitousKeyValueStore` or CloudKit.
-  Its look (theme and variant ids) is kept readable beside the wallet's name (see Importing from iCloud).
-  The backups are kept in **CloudKit's private database**, in the container `iCloud.cash.glid.ios` (`Glid/Glid.entitlements`: CloudKit
+- The menu gets an **iCloud backup**: one for all the wallets (see The iCloud backup). The Apple ID is the account, so no login screen is needed. What goes
+  to iCloud is every wallet's words, name and look **encrypted on the device first**, with a key from a user-chosen password, so that iCloud (and anyone who
+  gets into the Apple ID) only ever holds ciphertext. Don't rely on iCloud's own encryption for the seed. The phone keeps a key made from the password (never the
+  password) in the Keychain, this device only, so the backup can be kept up to date once the person is approved.
+  The backup is kept in **CloudKit's private database**, in the container `iCloud.cash.glid.ios` (`Glid/Glid.entitlements`: CloudKit
   only, not iCloud Documents or key-value storage, and no push notifications).
 - Keychain items usually survive deleting the app. Decide on purpose what a fresh install does with wallets left
   from before (find them again, or wipe them), and handle it.
+
+## Licence and themes
+
+- **Licence:** Creative Commons Attribution-NonCommercial 4.0 (`LICENSE`). The "Glid" name and logo are not covered (`TRADEMARK.md`).
+- **Themes:** wallets store a theme by its id, and an unknown id decodes as the first theme; a theme whose id changes lists the old one in `Theme.legacyIDs`. Keep each theme
+  self-contained in its own folder (animated themes share the `BackgroundClock` and `MotionTimeline`, not views).
+- Everything that handles keys, backup, sending and receiving is in this repository so it can be audited. Never commit secrets, API keys, signing files, or real seeds and addresses.
+
+## Contacts
+
+A contact is a name saved against a public bitcoin address: it holds no key and needs no account. One address per contact.
+
+- **Model and store** (`Models/Contact.swift`, `Models/ContactStore.swift`): `Contact` (id, name, address) has `initials` (the first letters of the first and last
+  words of the name, one letter for a single word, two characters of the address when there is no name) and `matches(_:)` (each word typed starts a word of the name, accents
+  and capitals ignored, or the address starts with it). The name is one field: words are told apart by spaces. `ContactStore.shared` keeps them in alphabetical order, behind
+  `ContactRepository`: `LiveContactRepository` (`contacts.json` in the network's folder, `LiveStorage`, complete file protection) or `MockContactRepository` (in memory, loaded from
+  `MockData/contacts.json`: the people in the mock history under made-up addresses, which the sample transactions that name them take as their `address` when they are decoded, so the history follows
+  a contact through a rename, as with real wallets). Adding checks the address with `BitcoinAddress.isValid`, and an address another contact has is refused naming that
+  contact (`ContactError`); two contacts may have the same name. `contact(for: transaction)` finds the contact by the transaction's address; `displayName(of:)` is what the history shows.
+- **Screens:** Settings > Contacts opens `WalletManagerContactsPage` (the wallets list's rows with `ContactAvatar` as the circle, `EmptyStateImage` when there are none, a black + button
+  at the bottom right, close to the corner) and a tap opens `WalletManagerContactPage` (like a wallet's page: the avatar, the name edited in place with the Edit button or a tap on it, a card with the
+  address (title and address at the left, small round flat buttons to edit and copy) and, under it, a panel as tall as its payments, up to the rest of the page down to the screen's edge, with the payments
+  scrolling inside it once they are more and opening the transaction details; only at that full height are the panel's bottom corners concentric with the display's (`TransactionsView.concentricRadius`, from
+  `screenCornerRadius`, passed down from `WalletView`), shorter it has the same corner radius all round. The header's ellipsis menu removes the contact after an alert).
+  `WalletManagerPageHeader` takes a trailing view for that menu. `EmptyStateImage` draws in `stepForeground`, so it reads on the manager's light glass.
+- **Add contact** is a page of the wallet manager laid out like the send flow (`WalletManagerAddContactPage`, `Page.addContact`): two steps under a `StepHeader`, the address (a field and `AddressEntryButtons`: Scan, which becomes Next once the field holds an address, Paste and Close, shared with the send flow, as is `syncsAddressReady`) and the name (limited to `Contact.maxNameLength`, ending in Done). The keyboard stays up between the steps: focus rests on a hidden field while one step's field is swapped for the other's. An address that a contact or one of the person's wallets has is refused on Next, naming it. From the contacts list (+) Done goes back to it, with a toast, and the new row animates in (`revealing`) and scrolls into view. From a transaction's details, "Add to contacts" in the address's `AddressMenu` (`onAddContact`) closes the details and the manager rises on the same page with the address in and Scan already Next (`ContactRequest.add`); Close and Done then close the manager, to the transactions. `AddressMenu(address:)` is, with `onAddContact` (a transaction's details), an ellipsis whose menu adds the address to the contacts or copies it (and owns the copy haptic), and without it (the send review's "To": the address is saved while it is typed, in the send flow) only a button that copies it. "Add to contacts" is left out of the menu once a contact has the address.
+- **Own wallets as recipients:** `Contact(ownWallet:)` (id `wallet:<id>`, named "My wallet: <name>", at the wallet's address, never saved) and `ContactStore.recipient(forAddress:)` (one of the wallets, by any address of it, else a saved contact: a wallet wins, and a saved contact with a wallet's address (made on another phone, brought by the iCloud backup) is hidden from the lists, `ContactStore.listed`, but kept, and shows again without the wallet: `WalletStore.wallet(owning:)`, `WalletRepository.ownsAddress`, which asks BDK `isMine` on the phone from the public keys, so an earlier receiving address is still recognised; the mock knows only the wallet's one). The send picker lists the other wallets first, with the wallet's `ThemeThumbnail` and the initials of its name (`ContactAvatar`); an address typed, pasted or scanned that is one of them (or a contact) names the pill (which blurs the name in, `.blurReplace`), the header and the review. `AddressMenu` offers no "Add to contacts" for them. They are also first in Settings > Contacts (`ContactStore.ownWalletContacts`, `contact(id:)` finds them), where their page (`Contact.isOwnWallet`) has no menu, no Edit and no pencil: only the address (copy) and the payments sent to the wallet. A transaction's other side, the history and `checkedAddress` use `recipient(forAddress:)`, so a payment between the person's wallets reads "My wallet: Personal" and a contact can't be given a wallet's address. Names are cut off at `Wallet.maxNameLength` (20, also when renaming) and `Contact.maxNameLength` (30), and shown on one line with dots (`StepHeader` keeps its title clear of the arrow and the step number).
+- **Saving the address in the send flow:** the pill under the address field has three looks (`PillKind`), which blur into each other: "Choose a contact", the name when the address is a contact's or one of the wallets', and, once the address is valid and nobody's, "Save to contacts" with no pill: a box (`CheckboxBox`, unticked to begin with, a tap ticks it) and the words at 50%. Ticked (`savesContact`), the flow has a step more: Next on the address goes to the name (`ContactNameStep`, header "FOR: <address>", the keyboard kept from the address with `KeyboardHolder`), then the amount (the header's "01 / 04" counts it: `SendStep.number(savesContact:)`). An address edited so it is not valid, or made a contact's, unticks it. The contact is saved only once the payment has gone (`confirmSent`, `saveNewContact`; a payment that fails saves nothing), so until then the amount header and the review say the address, not the name; the history shows the name after.
+- **Send:** a flat pill under the address field ("Choose a contact", or the name when the address is a saved contact's: derived from the address, so editing it puts the pill back) opens
+  the `.contacts` step ("Choose a contact", `SendContactsView`, built like the display currency page, with `SearchBar` focused as it comes in); the amount step's header says "TO: <name>" for a contact; a tap goes back to the address at once, with it
+  filled and the keyboard down. The review shows a contact's name with its address shortened under it; the flow ignores the keyboard on steps with nothing to type.
+- **History:** the history rows and the details show the contact's name; in the details it is tappable (`TransactionDetailView.onOpenContact`, nil where the details are opened from that contact's own page): the details sheet closes, and once it has gone (`WalletView.detailsClosed`) the wallet manager rises on that contact's page (`contactRequest`, taken by `WalletManagerView`, which enters the page like any other), the same screen as in Settings, so the contact can be edited there. Back from it closes the manager (`contactBackCloses`), to the transactions, not to the list of contacts.
+- **Contacts in the iCloud backup** (`ContactsBackup`, `ICloudBackupManager.syncContacts`): with the backup on, the contacts are merged with iCloud's, silently, never replaced: one record of its own (`contacts-<network>`, same zone, same key, sealed like the wallets', so iCloud holds ciphertext and a date), read and merged at launch/unlock/refresh (at most every 30 seconds), when the contacts page opens and after each change (`ContactStore.onChange`, `noteContactsChanged`, `hasUnsyncedContacts` kept for a change made offline). No push: another phone's change comes in the next time this one looks. `ContactsBackup.merged` is the same on both phones: a contact on either side is kept, the later `Contact.updatedAt` wins, a deleted one (`ContactRemoval`, kept 90 days, in `contacts-removed.json`) stays deleted unless changed after, two contacts with one address are one (the lower id). The record is only made or changed while the wallets' backup is there (one gone was turned off on another phone: this phone stops keeping a backup, and doesn't make the contacts again); a changed password seals it again (`resealContacts`), a record left under an old key is replaced; Turn off iCloud deletes it. The own wallets are not in it (they are made from the wallets). There is nothing in the screens for it except the words "wallets and contacts". The mock keeps it in memory.
 
 ## Tests
 
@@ -717,13 +788,6 @@ rest of the money and lock rules.
 addresses, which may be spent before they confirm), and `prepareSend` is run on it for the whole balance, dust, a fee over the amount, money still
 arriving and wrong-network addresses. A change to `prepareSend`, `SendError` or `FeeEstimator` runs them first.
 
-`BackupCryptoTests`, `BackupPasswordTests`, `BackupServiceTests` and `ICloudBackupStoreTests` (the errors, the records, the mock store) cover the iCloud backup. The key is checked against OpenSSL's own Argon2id (`openssl kdf ... ARGON2ID`,
+`BackupCryptoTests`, `BackupPasswordTests`, `BackupServiceTests`, `ICloudBackupStoreTests` (the errors, the records, the mock store) and `ICloudBackupManagerTests` (the backup made, kept up to date, a removed wallet kept, another phone's wallets kept, the password changed, turned off) cover the iCloud backup. The key is checked against OpenSSL's own Argon2id (`openssl kdf ... ARGON2ID`,
 for the cheap settings and the real ones), and the pinned whole backup was made by a separate ChaCha20-Poly1305 written from RFC 8439 (checked against
 the RFC's vector), so neither is only a copy of this code's own output. A change to `BackupCrypto`, its format or its settings runs them first.
-
-## Licence and themes
-
-- **Licence:** Creative Commons Attribution-NonCommercial 4.0 (`LICENSE`). The "Glid" name and logo are not covered (`TRADEMARK.md`).
-- **Themes:** wallets store a theme by its id, and an unknown id decodes as the first theme. Keep each theme self-contained in
-  its own folder (animated themes share the `BackgroundClock` and `MotionTimeline`, not views).
-- Never commit secrets, API keys, signing files, or real seeds and addresses.

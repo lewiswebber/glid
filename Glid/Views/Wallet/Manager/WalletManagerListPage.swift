@@ -5,9 +5,8 @@
 
 import SwiftUI
 
-/// The first page of the wallet manager: the wallets with their balances, which can be held and dragged into a new order, the
-/// security settings, the display currency, and the buttons to add a wallet and to go to the home screen. A tap on a wallet opens
-/// its page. The wallets scroll when there are more than fit; the heading above them and everything below stay where they are.
+/// The first page of the wallet manager: the wallets with their balances, which can be held and dragged into a new order, then a card with
+/// the iCloud backup and the settings, and the button to add a wallet. A tap on a wallet opens its page. The wallets scroll when there are more than fit; the heading above them and everything below stay where they are.
 struct WalletManagerListPage: View {
     let wallets: [Wallet]
     let bottomInset: CGFloat
@@ -19,10 +18,9 @@ struct WalletManagerListPage: View {
     /// Called when a wallet's circle is tapped: its theme is opened.
     let onChangeTheme: (Wallet) -> Void
     let onReorder: ([Wallet]) -> Void
-    let onOpenSecurity: () -> Void
-    let onOpenCurrency: () -> Void
+    let onOpenSettings: () -> Void
+    let onOpenICloudBackup: () -> Void
     let onAddWallet: () -> Void
-    let onHomeScreen: () -> Void
 
     // Dragging a row to a new place. The row stays as it is under the finger and the others slide aside.
     /// The wallet being dragged, and how far the finger has moved it up or down.
@@ -58,8 +56,8 @@ struct WalletManagerListPage: View {
     private let autoScrollZone = UISettings.sizeMedium
     private let autoScrollSpeed: CGFloat = 600
 
+
     @AppStorage(Currency.storageKey) private var currencyCode = Currency.defaultCode
-    private let lock = AppLock.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -71,13 +69,15 @@ struct WalletManagerListPage: View {
             ScrollView {
                 rows
                     .padding(.horizontal, WalletManagerLayout.inset)
-                    .padding(.bottom, UISettings.spacingMedium)
+                    // The rows start and end this far in from the scroll view's edges, where they fade away (`fadesAtScrollEdges`).
+                    .padding(.vertical, WalletManagerLayout.headerGap)
             }
             .scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize)
             // A dragged row is moved by the finger, and by the list at its edges (`autoScroll`), not by a scroll of the finger's.
             .scrollDisabled(draggedID != nil)
             .scrollPosition($scrollPosition)
+            .fadesAtScrollEdges()
             .background(
                 HoldAndDragRecognizer(
                     isEnabled: wallets.count > 1,
@@ -98,26 +98,15 @@ struct WalletManagerListPage: View {
                 updateBlocksSwipeDown()
                 if draggedID != nil, !isDropping { updateDragTranslation() }
             }
-            .padding(.top, UISettings.spacingXL)
+            .padding(.top, UISettings.spacingXL - WalletManagerLayout.headerGap)
             .stepContent()
 
-            VStack(spacing: 0) {
-                VStack(spacing: UISettings.spacingMedium) {
-                    securityRow
-                    currencyRow
-                }
-                .padding(.bottom, UISettings.spacingXL)
-
-                // Log out is only a way to the Get Started screen, to design it with the mock. Real wallets have none.
-                let showsLogOut = DevSettings.dataSource == .mock
+            // The two links in a card, and the button under it as wide as the card, which is wider than the wallets above it.
+            VStack(spacing: UISettings.spacingMedium) {
+                linksCard
                 PillButton("Add new wallet", icon: .plus, style: .black, size: .large, action: onAddWallet)
-                    .padding(.bottom, showsLogOut ? UISettings.spacingLarge : 0)
-
-                if showsLogOut {
-                    TextButton("Log out", size: .small, action: onHomeScreen)
-                }
             }
-            .padding(.horizontal, WalletManagerLayout.inset)
+            .padding(.horizontal, WalletManagerLayout.cardInset)
             .padding(.top, UISettings.spacingXL)
             .stepContent()
         }
@@ -213,7 +202,7 @@ struct WalletManagerListPage: View {
             Button {
                 if !isJustDropped { onChangeTheme(wallet) }
             } label: {
-                ThemeThumbnail(theme: wallet.theme, variant: wallet.variant)
+                WalletThumbnail(name: wallet.name, theme: wallet.theme, variant: wallet.variant)
                     .frame(width: WalletManagerLayout.circleSize, height: WalletManagerLayout.circleSize)
                     .contentShape(Circle())
             }
@@ -224,12 +213,11 @@ struct WalletManagerListPage: View {
                 if !isJustDropped { onSelect(wallet) }
             } label: {
                 HStack(spacing: UISettings.spacingMedium) {
-                    // The rows keep one height (a dragged row is worked out from it), so at large text sizes the words get smaller
-                    // before they are cut.
+                    // The rows keep one height (a dragged row is worked out from it): a long name is cut off with dots, at the
+                    // same size as every other.
                     Text(wallet.name)
                         .appFont(.small)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.6)
 
                     Spacer(minLength: UISettings.spacingMedium)
 
@@ -242,6 +230,8 @@ struct WalletManagerListPage: View {
                     }
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
+                    // The balance keeps its room: it is the name that is cut off.
+                    .layoutPriority(1)
 
                     AppIcon("chevron_right").accessibilityHidden(true)
                 }
@@ -257,32 +247,23 @@ struct WalletManagerListPage: View {
         return Date().timeIntervalSince(lastDragEnd) < dropTapGrace
     }
 
-    // MARK: Security settings
+    // MARK: The links
 
-    /// The security settings, with a line above them.
-    private var securityRow: some View {
+    /// The iCloud backup (and when it was last made) and the settings (security, and the display currency), in a card like the one on a
+    /// wallet's page.
+    private var linksCard: some View {
         VStack(spacing: UISettings.spacingMedium) {
+            // The full date and time of the last backup, which takes a second line where it doesn't fit on one.
+            WalletManagerRow("iCloud backup", ICloudBackupManager.shared.statusText, action: onOpenICloudBackup) {
+                WalletManagerSymbol(systemName: "icloud")
+            }
+            .wrapsText()
             RowDivider()
-
-            WalletManagerRow("Security settings", lock.biometricsEnabled ? "PIN and \(lock.biometricName)" : "PIN", action: onOpenSecurity) {
-                WalletManagerSymbol(systemName: "lock")
+            WalletManagerRow("Settings", "Security, currency, contacts", action: onOpenSettings) {
+                WalletManagerSymbol(systemName: "line.3.horizontal")
             }
         }
-    }
-
-    // MARK: Display currency
-
-    /// The display currency, with a line above it.
-    private var currencyRow: some View {
-        let currency = Currency.named(currencyCode)
-        return VStack(spacing: UISettings.spacingMedium) {
-            RowDivider()
-
-            WalletManagerRow("Display Currency", currency.name, action: onOpenCurrency) {
-                CurrencyFlag(currency: currency)
-                    .frame(width: WalletManagerLayout.circleSize, height: WalletManagerLayout.circleSize)
-            }
-        }
+        .managerCard()
     }
 
     // MARK: Reordering
@@ -317,8 +298,8 @@ struct WalletManagerListPage: View {
     /// The hold is over: the row under the finger lifts.
     private func lift(at point: CGPoint) {
         guard draggedID == nil, wallets.count > 1 else { return }
-        // Row `i` starts `i * rowPitch` down the list's content, with half a gap above it.
-        let content = point.y + scroll.offset + rowGap / 2
+        // Row `i` starts `i * rowPitch` down the list's rows, with half a gap above it, and the rows start `headerGap` in from the scroll view's top.
+        let content = point.y + scroll.offset - WalletManagerLayout.headerGap + rowGap / 2
         let index = min(max(Int(content / rowPitch), 0), wallets.count - 1)
         isDropping = false
         dragStartOffset = scroll.offset

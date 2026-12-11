@@ -5,13 +5,35 @@
 
 import SwiftUI
 
-/// The wallet backups found in the person's iCloud, to pick one to restore. While they are being looked for it says so; when they can't
-/// be (no iCloud, no connection) it says why and offers to try again; with none, it says so and offers to go back.
+/// The backups found in the person's iCloud, to pick one to restore. There is one for all the wallets (what is in it can't be read before
+/// its password: not even the names), and there may be older ones, one for each wallet. With only the one for all the wallets there is nothing
+/// to pick, and the flow goes straight to its password (`Found.onlyChoice`); this list is for when there are older ones too. While they are
+/// being looked for it says so; when they can't be (no iCloud, no connection) it says why and offers to try again; with none, it says so
+/// and offers to go back.
 struct ImportBackupsView: View {
+    /// What was found.
+    struct Found {
+        var wallets: WalletsBackup?
+        var older: [ICloudBackup]
+
+        var isEmpty: Bool { wallets == nil && older.isEmpty }
+
+        /// The backup to open without asking which, when there is only one: the one of all the wallets, with no older ones beside it.
+        var onlyChoice: Choice? {
+            if let wallets, older.isEmpty { .wallets(wallets) } else { nil }
+        }
+    }
+
+    /// What was picked.
+    enum Choice {
+        case wallets(WalletsBackup)
+        case older(ICloudBackup)
+    }
+
     /// What there is to show: the wait, the backups found (maybe none), or why they couldn't be looked for.
     enum Content {
         case loading
-        case loaded([ICloudBackup])
+        case loaded(Found)
         case failed(BackupStoreError)
 
         var isLoaded: Bool {
@@ -20,7 +42,7 @@ struct ImportBackupsView: View {
     }
 
     let content: Content
-    let onSelect: (ICloudBackup) -> Void
+    let onSelect: (Choice) -> Void
     let onRetry: () -> Void
     let onDismiss: () -> Void
     @Environment(\.isShortScreen) private var isShort
@@ -29,15 +51,15 @@ struct ImportBackupsView: View {
         switch content {
         case .loading:
             loading
-        case .loaded(let backups) where backups.isEmpty:
+        case .loaded(let found) where found.isEmpty:
             notice(
-                title: "No backups found",
-                message: "We couldn't find any wallet backups in this iCloud account. Back up a wallet and it will show up here.",
+                title: "No backup found",
+                message: "We couldn't find a wallet backup in this iCloud account.",
                 buttonTitle: "Dismiss",
                 action: onDismiss
             )
-        case .loaded(let backups):
-            list(backups)
+        case .loaded(let found):
+            list(found)
         case .failed(let problem):
             notice(title: "Couldn't open iCloud", message: LocalizedStringKey(problem.message), buttonTitle: "Try again", action: onRetry)
         }
@@ -45,16 +67,25 @@ struct ImportBackupsView: View {
 
     // MARK: List
 
-    private func list(_ backups: [ICloudBackup]) -> some View {
+    private func list(_ found: Found) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                StepHeading(
-                    title: "Encrypted and stored in your iCloud",
-                    message: "Only you can restore these wallets. Pick one to restore it on this device."
-                )
+                StepHeading(title: "Your iCloud backup", message: "Pick it, then enter its password.")
 
-                card(backups)
-                    .padding(.top, StepLayout.headingGap(isShort: isShort))
+                VStack(alignment: .leading, spacing: UISettings.spacingMedium) {
+                    if let wallets = found.wallets {
+                        card([row(title: "Backup of all your wallets", date: wallets.date) { onSelect(.wallets(wallets)) }])
+                    }
+                    if !found.older.isEmpty {
+                        Text("Older backups")
+                            .appFont(.small)
+                            .textCase(.uppercase)
+                            .stepText(0.5)
+                            .padding(.top, found.wallets == nil ? 0 : UISettings.spacingMedium)
+                        card(found.older.map { backup in row(title: backup.name, date: backup.date) { onSelect(.older(backup)) } })
+                    }
+                }
+                .padding(.top, StepLayout.headingGap(isShort: isShort))
             }
             .stepContent()
         }
@@ -64,31 +95,30 @@ struct ImportBackupsView: View {
         .scrollClipDisabled()
     }
 
-    /// The backups in a flat card that is wider than the content, so the names line up with the heading above.
-    private func card(_ backups: [ICloudBackup]) -> some View {
+    /// Backups in a flat card that is wider than the content, so the names line up with the heading above.
+    private func card(_ rows: [some View]) -> some View {
         VStack(spacing: UISettings.spacingMedium) {
-            ForEach(Array(backups.enumerated()), id: \.element.id) { index, backup in
+            ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
                 if index > 0 {
                     RowDivider()
                 }
-                row(backup)
+                row
             }
         }
         // Black on the light card, white on the dark one, as in the transactions: the device's scheme, not the flow's colour.
         .foregroundStyle(Color.primary)
         // Its icons follow the card, not the flow's white.
         .environment(\.iconsAreDark, nil)
-        .padding(UISettings.spacingLarge)
-        .background { FlatBackground(shape: RoundedRectangle(cornerRadius: UISettings.cornerRadiusM)) }
-        .padding(.horizontal, UISettings.spacingSmall - StepLayout.contentInset)
+        .managerCard(widerThanText: true)
     }
 
-    private func row(_ backup: ICloudBackup) -> some View {
-        Button { onSelect(backup) } label: {
+    private func row(title: String, date: Date, action: @escaping () -> Void) -> some View {
+        let dateText = date.backupStamp
+        return Button(action: action) {
             HStack(spacing: UISettings.spacingMedium) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(backup.name)
-                    Text(backup.dateText)
+                    Text(verbatim: title)
+                    Text("Backed up \(dateText)")
                         .foregroundStyle(Color.primary.opacity(0.5))
                 }
                 .appFont(.small)
@@ -100,14 +130,13 @@ struct ImportBackupsView: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(backup.name), \(backup.dateText)")
     }
 
     // MARK: Loading
 
     private var loading: some View {
         VStack(alignment: .leading, spacing: 0) {
-            StepHeading(title: "Looking in your iCloud", message: "Finding your wallet backups.")
+            StepHeading(title: "Looking in your iCloud", message: "Finding your backup.")
                 .stepContent()
 
             // Centred in the room under the heading.

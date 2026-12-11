@@ -186,6 +186,21 @@ struct CurrencyConversionTests {
         // And a price for another currency only is no price for this one.
         #expect(money("EUR").amount(of: transaction(pricesAtTime: ["GBP": 1])) == 46_000)
     }
+
+    @Test func theTotalIsTheAmountAndTheFeeAsShown() {
+        // 0.5 BTC and a fee of 0.0001 at 60,000: 30,000 and 6.
+        #expect(money("EUR").totalAmount(of: transaction(pricesAtTime: ["EUR": 60_000])) == 30_006)
+        // Each is rounded to the cent before they are added, so the rows add up: 0.5 × 100.005 = 50.0025 and 0.0001 × 100.005 = 0.0100005.
+        #expect(money("EUR").totalAmount(of: transaction(pricesAtTime: ["EUR": 100.005])) == 50.01)
+    }
+
+    @Test func aPaymentReceivedHasNoTotal() {
+        let received = WalletTransaction(
+            id: "rx", kind: .received, address: nil, date: .now, amountUSD: 50_000, status: .completed,
+            chain: .init(amountBTC: 0.5, feeBTC: nil, feeUSD: nil, txid: "rx")
+        )
+        #expect(money("EUR").totalAmount(of: received) == nil)
+    }
 }
 
 /// The review notes when the network fee is a large share of the total (what is sent and the fee).

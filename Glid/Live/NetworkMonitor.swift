@@ -50,6 +50,8 @@ final class NetworkMonitor {
             pendingOffline = nil
             guard isOffline else { return }
             isOffline = false
+            // Online again: save what the iCloud backup was waiting for (a change made while offline).
+            Task { await ICloudBackupManager.shared.saveIfPossible() }
             showsBackOnline = true
             onlineTask = Task {
                 try? await Task.sleep(for: onlineShownFor)

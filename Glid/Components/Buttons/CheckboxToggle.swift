@@ -9,7 +9,6 @@ import SwiftUI
 struct CheckboxToggle: View {
     private let title: LocalizedStringKey
     @Binding private var isOn: Bool
-    @Environment(\.stepForeground) private var foreground
 
     init(_ title: LocalizedStringKey, isOn: Binding<Bool>) {
         self.title = title
@@ -21,7 +20,7 @@ struct CheckboxToggle: View {
             isOn.toggle()
         } label: {
             HStack(spacing: UISettings.spacingMedium) {
-                box
+                CheckboxBox(isOn: isOn)
                 Text(title)
                     .appFont(.small)
                     .multilineTextAlignment(.leading)
@@ -36,8 +35,14 @@ struct CheckboxToggle: View {
         .accessibilityAddTraits(.isToggle)
         .accessibilityValue(isOn ? "On" : "Off")
     }
+}
 
-    private var box: some View {
+/// The box of a checkbox, drawn with thin lines like the app's icons, with its check mark when `isOn`. In the colour of the flow's text.
+struct CheckboxBox: View {
+    let isOn: Bool
+    @Environment(\.stepForeground) private var foreground
+
+    var body: some View {
         Rectangle()
             .fill(foreground.opacity(isOn ? 0.15 : 0))
             .overlay { Rectangle().stroke(lineWidth: 1) }

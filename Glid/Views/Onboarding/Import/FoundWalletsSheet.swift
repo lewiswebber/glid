@@ -87,7 +87,7 @@ struct FoundWalletsSheet: View {
             accessory: .checkmark(isOn: selected.contains(wallet.id)),
             action: { toggle(wallet) }
         ) {
-            ThemeThumbnail(theme: look.theme, variant: look.variant)
+            WalletThumbnail(name: wallet.name, theme: look.theme, variant: look.variant)
                 .frame(width: WalletManagerLayout.circleSize, height: WalletManagerLayout.circleSize)
                 .accessibilityHidden(true)
         }
