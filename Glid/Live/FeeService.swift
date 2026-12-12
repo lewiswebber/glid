@@ -93,8 +93,8 @@ nonisolated enum FeeService {
     /// on signet is read from Blockstream first (it is faster there), but its signet fee estimates are not to be trusted: it asked for
     /// about 50 sats per byte when mempool.space and the blocks themselves asked for 1, which made a payment cost many times what it
     /// needed to. Asking both and taking the lower is what keeps that from costing money.
-    private static func feeServers(for network: BitcoinNetwork) -> [String] {
-        let urls = network.esploraURLs
+    static func feeServers(for network: BitcoinNetwork) -> [String] {
+        let urls = network.feeURLs
         return urls.filter { $0.contains("mempool.space") } + urls.filter { !$0.contains("mempool.space") }
     }
 

@@ -600,6 +600,7 @@ struct OnboardingView: View {
                 print("Couldn't keep the backup's key: \(error)")
                 #endif
             }
+            ICloudBackupManager.applyDisplayCurrency(opened.contents.currencyCode)
             restoringEntries = entries
             restoringSchemes = schemes
             if hereAlready > 0 { ToastCenter.shared.show("Some wallets were on this phone already.", kind: .warning) }

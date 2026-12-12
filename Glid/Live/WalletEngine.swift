@@ -96,6 +96,10 @@ final class WalletEngine {
 extension WalletEngine {
     /// How many unused addresses in a row end the first scan of each of the two chains.
     fileprivate nonisolated static let firstScanStopGap: UInt64 = 20
+    /// The longest a first scan (every address of a wallet with a history, dozens to hundreds of requests) is given on one server.
+    /// A scan cut off at 30 seconds was thrown away whole and started again on the next server, so an old wallet never finished
+    /// (seen on a phone, 2026-12-12, on slow public servers). A later sync still gives up after 15 seconds.
+    fileprivate nonisolated static let firstScanTimeLimit = 150.0
 
     /// The wallet's first receiving address, which never changes: what tells one wallet from another.
     var firstAddress: String {
@@ -141,7 +145,7 @@ extension WalletEngine {
             do {
                 // A server that doesn't answer in time is given up on, and the next one tried.
                 let isFirstScan = wallet.latestCheckpoint().height == 0 && !isNewWallet
-                let update: Update = try timeLimited(seconds: isFirstScan ? 30 : 15) { [wallet] in
+                let update: Update = try timeLimited(seconds: isFirstScan ? Self.firstScanTimeLimit : 15) { [wallet] in
                     let client = EsploraClient(url: url)
                     if isFirstScan {
                         var scan = wallet.startFullScan()

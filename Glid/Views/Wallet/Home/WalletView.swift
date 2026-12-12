@@ -86,6 +86,9 @@ struct WalletView: View {
     @State private var dragHeight: CGFloat = 0
     @State private var dragIsVertical: Bool?
     @State private var dragIsBlocked = false
+    /// True while a finger is down on `cardDrag`. A `GestureState` goes back to false by itself when the system takes the touch away
+    /// (a swipe up from the bottom to go home or to the app switcher, Control Center), which `onEnded` never hears of.
+    @GestureState private var cardDragHasFinger = false
     @State private var isListAtTop = true
     /// How tall the top of the expanded card is (its handle and title), measured by `TransactionsView`.
     @State private var cardHeaderHeight: CGFloat = 0
@@ -463,6 +466,9 @@ struct WalletView: View {
             }
         }
         .simultaneousGesture(cardDrag)
+        .onChange(of: cardDragHasFinger) { _, hasFinger in
+            if !hasFinger { settleInterruptedDrag() }
+        }
         .environment(\.themeVariant, activeVariant)
         .sheet(item: $selectedTransaction, onDismiss: detailsClosed) { transaction in
             // The wallet's own copy, so the sheet shows what arrives while it is open (the price at the time).
@@ -1927,6 +1933,7 @@ struct WalletView: View {
     /// and swiping left or right switches wallet.
     private var cardDrag: some Gesture {
         DragGesture(minimumDistance: 10)
+            .updating($cardDragHasFinger) { _, hasFinger, _ in hasFinger = true }
             .onChanged { value in
                 if isManagerOpen {
                     dragManager(value)
@@ -2034,13 +2041,36 @@ struct WalletView: View {
         // The balances spring into place. A swipe that carried on to the next wallet keeps the finger's speed.
         swipe.settle(velocity: step == 0 ? 0 : value.velocity.width)
 
-        // Keep the dots for a moment, so swiping through several wallets in a row doesn't flick the pill
-        // back to the name in between. Another swipe cancels this.
+        hideDotsSoon()
+    }
+
+    /// Keeps the dots for a moment, so swiping through several wallets in a row doesn't flick the pill
+    /// back to the name in between. Another swipe cancels this.
+    private func hideDotsSoon() {
         dotsHideTask?.cancel()
         dotsHideTask = Task {
             try? await Task.sleep(for: .seconds(dotsHideDelay))
             guard !Task.isCancelled, !dragSwipesWallets else { return }
             isSwipingWallets = false
+        }
+    }
+
+    /// A drag the system took away (swiping up from the bottom to go home or to the app switcher, Control Center) never reaches
+    /// `onEnded`, so the card, the manager or the balances would stay where the finger left them. Puts them back as a drag let
+    /// go without moving would. Nothing to do when `onEnded` ran: it has cleared `dragIsVertical` already.
+    private func settleInterruptedDrag() {
+        guard dragIsVertical != nil else { return }
+        let wasSwipingWallets = dragSwipesWallets
+        dragIsVertical = nil
+        dragIsBlocked = false
+        dragSwipesWallets = false
+        withAnimation(cardSettleAnimation) {
+            dragHeight = 0
+            managerDrag = 0
+        }
+        if wasSwipingWallets {
+            swipe.settle(velocity: 0)
+            hideDotsSoon()
         }
     }
 

@@ -63,7 +63,7 @@ Everything that touches keys, backup, sending and receiving is in this repositor
 | [`Glid/Security/`](Glid/Security) | The app lock and the privacy cover. |
 | [`GlidTests/`](GlidTests) | Offline tests: the published BIP39 and address vectors, the backup encryption (checked against OpenSSL's Argon2id and an independent ChaCha20-Poly1305), send edge cases and fee limits. |
 
-Glid asks public servers (Blockstream and mempool.space) about the chain, fees and prices. [`SECURITY.md`](docs/SECURITY.md)
+Glid asks public servers (mempool.space, Blockstream and, if both fail, a community-run mempool server) about the chain, fees and prices. [`SECURITY.md`](docs/SECURITY.md)
 says what they can see.
 
 ## Build and run

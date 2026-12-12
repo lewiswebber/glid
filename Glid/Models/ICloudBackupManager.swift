@@ -623,6 +623,13 @@ final class ICloudBackupManager {
 
     // MARK: - Restoring
 
+    /// Puts the display currency a restored backup held on this phone, unless the person has chosen one here already or the code isn't a
+    /// currency this version can show: a restore on a new phone then looks as the old one did.
+    nonisolated static func applyDisplayCurrency(_ code: String?, to defaults: UserDefaults = .standard) {
+        guard let code, Currency.supportedCodes.contains(code), defaults.string(forKey: Currency.storageKey) == nil else { return }
+        defaults.set(code, forKey: Currency.storageKey)
+    }
+
     /// What a backup held, and the key to go on updating it with.
     struct Opened {
         let contents: BackupContents

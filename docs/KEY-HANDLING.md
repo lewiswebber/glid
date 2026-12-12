@@ -42,7 +42,7 @@ could go wrong and who could do what, see [`SECURITY.md`](SECURITY.md).
 
 | Topic | How it works |
 | --- | --- |
-| Chain data | Public [Esplora](https://github.com/Blockstream/esplora) servers: mempool.space first on mainnet, with Blockstream as the fallback. Every request is time-limited, and a server that is slow or down is tried last for a few minutes. |
+| Chain data | Public [Esplora](https://github.com/Blockstream/esplora) servers: mempool.space first on mainnet, then Blockstream, then a community-run mempool server (mempool.emzy.de) as the last fallback. Fee rates are asked of the first two only (the lowest rate wins, so a volunteer's server isn't given that say), and prices come from mempool.space, or from the third server if it can't be reached. Every request is time-limited, and a server that is slow or down is tried last for a few minutes. |
 | Limits | Public servers cap use per IP address. A first sync is about 40 requests and a refresh a handful per wallet, so the app only refreshes the wallet on screen. A server that answers "too many requests" is treated as busy, and the app says so. |
 | Fees | Estimates come from both servers, and the lower is used. Payments use the fast rate, which costs only a little more than normal. The fee is capped (never more than about a dollar) and a payment whose fee would exceed what it sends is refused. |
 | Balance | What can be spent now: confirmed coins, and the change from a payment you sent that is still pending. A payment on its way in doesn't count until it is in a block. A payment on its way out is taken off at once. |

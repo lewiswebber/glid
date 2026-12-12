@@ -15,6 +15,22 @@ struct FeeServiceTests {
         #expect(FeeService.combined([1.2, 48.5], network: .signet) == 2)
     }
 
+    @Test func mainnetHasThreeServersAndSignetTwo() {
+        #expect(BitcoinNetwork.bitcoin.esploraURLs == ["https://mempool.space/api", "https://blockstream.info/api", "https://mempool.emzy.de/api"])
+        #expect(BitcoinNetwork.signet.esploraURLs.count == 2)
+    }
+
+    /// The lowest rate wins, so the community server's isn't asked: a wrong low one would make a payment too cheap to be picked up.
+    @Test func feesAreAskedOfTheFirstTwoServersOnly() {
+        #expect(FeeService.feeServers(for: .bitcoin) == ["https://mempool.space/api", "https://blockstream.info/api"])
+        #expect(FeeService.feeServers(for: .signet).count == 2)
+    }
+
+    @Test func pricesFallBackToTheThirdServerAndNotToBlockstream() {
+        // Blockstream has no price routes, and the third server gives the same prices as mempool.space.
+        #expect(PriceService.servers == ["https://mempool.space/api", "https://mempool.emzy.de/api"])
+    }
+
     @Test func oneAnswerIsUsedAsItIs() {
         #expect(FeeService.combined([7.0], network: .bitcoin) == 7)
     }

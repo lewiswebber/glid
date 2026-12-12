@@ -43,10 +43,18 @@ nonisolated enum BitcoinNetwork: String, Codable {
 
     /// The Esplora servers that answer for this network, the first one tried first (see `ChainServers`). On signet Blockstream
     /// goes first: measured with the chain library, a full scan took 9 seconds there and over a minute on mempool.space's signet.
+    /// On mainnet the third is a community-run mempool server, there for when both of the big two fail or are busy: the chain data
+    /// comes from it, but not the fee rates (`feeURLs`).
     var esploraURLs: [String] {
         switch self {
-        case .bitcoin: ["https://mempool.space/api", "https://blockstream.info/api"]
+        case .bitcoin: ["https://mempool.space/api", "https://blockstream.info/api", "https://mempool.emzy.de/api"]
         case .signet: ["https://blockstream.info/signet/api", "https://mempool.space/signet/api"]
         }
+    }
+
+    /// The servers whose fee rates are asked. Only the first two of `esploraURLs`: the lowest rate wins, so a server that is wrong
+    /// and low would make a payment too cheap to be picked up, and a volunteer's isn't to be trusted with that.
+    var feeURLs: [String] {
+        Array(esploraURLs.prefix(2))
     }
 }

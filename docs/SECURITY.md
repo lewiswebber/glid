@@ -69,7 +69,7 @@ taps Paste, and shows the full address on the review before anything is signed.
 
 **Someone who watches the network, or a chain server that lies.**
 - They can't take the money: payments are built and signed on the phone, and the review shows the address and amount that will be signed.
-- They can see the phone's address and which addresses and transactions it asks about (Blockstream and mempool.space see them; so does anyone between). Using a different server
+- They can see the phone's address and which addresses and transactions it asks about (mempool.space and Blockstream see them, and the community-run mempool.emzy.de if they fail; so does anyone between). Using a different server
   changes who sees it; it doesn't remove it.
 - A server can say something false about the chain: that money has arrived, or hasn't, or that a payment is confirmed. Glid uses the Esplora servers as they are and doesn't
   check the blocks itself. **Someone who sees a payment as received should wait for confirmations before handing over goods.** What can't happen is spending money that isn't
