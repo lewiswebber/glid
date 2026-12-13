@@ -51,8 +51,8 @@ struct OnboardingView: View {
     @State private var importClearRequests = 0
     /// How far the look for an imported wallet's money has got, while one is under way: the screen is replaced by the wait.
     @State private var importLoading: LoadingProgress?
-    /// True once the wait has gone on for `DevSettings.stillLoadingAfter`: its words then say it is still going.
-    @State private var importIsTakingLong = false
+    /// Which of `LoadingStages.lookingForWallet` the wait is at: its words change as it goes on.
+    @State private var importStage = 0
     /// How the wallet is backed up, chosen on the backup step: it decides the screen after it.
     @State private var backupMethod = ICloudBackupManager.shared.isOn ? BackupMethod.alreadyOn : BackupMethod.iCloud
     /// The iCloud backup's password chosen on its step, held until it has been typed again, and let go of as the two screens are left.
@@ -287,9 +287,8 @@ struct OnboardingView: View {
             if let importLoading {
                 LoadingProgressView(
                     progress: importLoading.fraction,
-                    message: "Looking for your wallet. This can take a minute.",
-                    longMessage: "Still looking for your wallet...",
-                    isTakingLong: importIsTakingLong
+                    message: LoadingStages.lookingForWallet.message(at: importStage),
+                    stage: importStage
                 )
                     .padding(.horizontal, StepLayout.contentInset)
                     .padding(.top, headerTop)
@@ -297,13 +296,11 @@ struct OnboardingView: View {
             }
         }
         .animation(LoadingProgressView.fade, value: importLoading == nil)
-        // A wait that sits at 0% for a while says it is still going. Started again for each wait, and cancelled when it ends.
+        // A wait that sits at 0% for a while says it is still going, and says more the longer it takes. Started again for each wait, and cancelled when it ends.
         .task(id: importLoading.map(ObjectIdentifier.init)) {
-            importIsTakingLong = false
+            importStage = 0
             guard importLoading != nil else { return }
-            try? await Task.sleep(for: .seconds(DevSettings.stillLoadingAfter))
-            guard !Task.isCancelled else { return }
-            importIsTakingLong = true
+            await LoadingStages.lookingForWallet.advance($importStage)
         }
     }
 

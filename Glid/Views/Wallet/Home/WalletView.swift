@@ -16,8 +16,8 @@ struct WalletView: View {
     
     @State private var wallets: [Wallet]
     @State private var selectedIndex = 0
-    /// True once a wallet's setup has gone on for `DevSettings.stillLoadingAfter`, so its words say it is still going.
-    @State private var setupIsTakingLong = false
+    /// Which of `LoadingStages.settingUpWallet` a wallet's setup is at: its words change as it goes on.
+    @State private var setupStage = 0
     /// The transaction whose details are showing in a sheet, if any.
     @State private var selectedTransaction: WalletTransaction?
     /// The wallet whose theme is showing, which trails `selectedIndex` until a swipe has settled.
@@ -408,9 +408,8 @@ struct WalletView: View {
                     if isEntering, let setup = WalletStore.shared.setup {
                         LoadingProgressView(
                             progress: setup.progress.fraction,
-                            message: "Setting up your wallet. This can take a minute.",
-                            longMessage: "Still setting up your wallet...",
-                            isTakingLong: setupIsTakingLong
+                            message: LoadingStages.settingUpWallet.message(at: setupStage),
+                            stage: setupStage
                         )
                         .padding(.leading, flowLeading + StepLayout.contentInset)
                         .padding(.trailing, flowTrailing + StepLayout.contentInset)
@@ -552,11 +551,9 @@ struct WalletView: View {
             showWalletAtStart(at: settingUp ?? wallets.count - 1)
         }
         .task(id: WalletStore.shared.setup?.walletID) {
-            setupIsTakingLong = false
+            setupStage = 0
             guard WalletStore.shared.setup != nil else { return }
-            try? await Task.sleep(for: .seconds(DevSettings.stillLoadingAfter))
-            guard !Task.isCancelled else { return }
-            setupIsTakingLong = true
+            await LoadingStages.settingUpWallet.advance($setupStage)
         }
         .task(id: isRevealed) {
             if isRevealed {
@@ -1095,6 +1092,10 @@ struct WalletView: View {
 
     /// Plays the entrance: after a moment of just the gradient, the glow comes up while the balances are fetched,
     /// and then the ending of a refresh follows.
+    /// The longest a wallet being set up is waited for: the first scan's own limit for a server (`WalletEngine.firstScanTimeLimit`). It was
+    /// 30 seconds, and a wallet of 94 transactions took 83 on the public servers (2026-12-13), so the setup ended and the wallet came in empty.
+    private static let setupWaitLimit = Duration.seconds(150)
+
     private func playEntrance() async {
         guard isEntering else { return }
         // With no wallet the error screen is shown as it is: no glow, and nothing to fetch or count up.
@@ -1126,7 +1127,9 @@ struct WalletView: View {
             guard !Task.isCancelled else { return }
             isStillLoading = true
         }
-        await WalletStore.shared.refresh(waitingAtMost: isSettingUp || WalletStore.shared.hasUnsyncedWallets ? .seconds(30) : .seconds(4))
+        await WalletStore.shared.refresh(
+            waitingAtMost: isSettingUp ? Self.setupWaitLimit : WalletStore.shared.hasUnsyncedWallets ? .seconds(30) : .seconds(4)
+        )
         stillLoading.cancel()
         entranceIsLoading = false
         // Fetched behind the PIN screen if there is one, so there is no longer to wait once it has gone: but the wallet doesn't come in

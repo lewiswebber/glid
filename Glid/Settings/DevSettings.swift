@@ -53,6 +53,12 @@ enum DevSettings {
     /// app, and import its phrase.
     static let newWalletScheme = AddressScheme.bip84
 
+    /// With the mock, makes the wait for an imported wallet and for a wallet's setup last the full 150 seconds
+    /// of the real limit, at real speed, to feel the stages of their words (`LoadingStages`: 10, 30, 60 and 100 seconds). The import then fails
+    /// (the toast at the end) while `previewImportFails` is on, and succeeds, going on to the setup wait, when it is off.
+    static let previewLongWaits = false
+    static let previewImportFails = false
+
     /// How fast a payment is meant to arrive, which sets the network fee it pays. Fast is likely to arrive in the next block
     /// and costs a little more than normal, which is worth it. The person doesn't choose yet.
     static let feeSpeed = FeeSpeed.fast

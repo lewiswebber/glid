@@ -36,6 +36,7 @@ nonisolated enum ChainServers {
 
     /// Whether `error` is a server saying it has had too many requests, or is overloaded.
     static func isBusy(_ error: Error) -> Bool {
+        if let error = error as? HTTPStatusError { return error.status == 429 || error.status == 503 }
         guard case EsploraError.HttpResponse(let status, _) = error else { return false }
         return status == 429 || status == 503
     }
@@ -52,6 +53,11 @@ nonisolated enum ChainServers {
         failedAt[url] = nil
         lock.unlock()
     }
+}
+
+/// A server's answer that wasn't a success, from a request made without the chain library.
+nonisolated struct HTTPStatusError: Error {
+    let status: Int
 }
 
 /// The result of work started on another thread, which `timeLimited` may stop waiting for.

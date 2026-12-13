@@ -18,8 +18,8 @@ struct ImportMatch {
 /// is looked at and the one with money (or at least history) is used. Looking only at the usual one would show a zero
 /// balance, and look like the money was gone.
 enum WalletImporter {
-    /// The longest the network is waited on.
-    private static let timeLimit = Duration.seconds(45)
+    /// The longest the network is waited on, all four ways of reading the phrase together.
+    private static let timeLimit = Duration.seconds(150)
 
     private struct Scan {
         let scheme: AddressScheme
@@ -66,12 +66,61 @@ enum WalletImporter {
         return ImportMatch(scheme: best.scheme, firstAddress: best.firstAddress)
     }
 
-    /// Looks at one scheme's receiving addresses only: a wallet with any history has used its first addresses, and change only
-    /// ever follows a receive, so there is no need to look at both chains or go as far as a full sync. That is about a quarter of
-    /// the requests, which matters: the public servers only allow so many an hour. The wallet is made properly, and fully synced,
-    /// once the scheme is known.
+    /// How many receiving addresses are looked at, at most, for one scheme. A phrase that has used more than this is still known
+    /// by the first ones, and its full history is loaded by the normal sync once the scheme is chosen.
+    private static let maxAddresses = 200
+    /// The same gap the wallet's own scan uses: this many unused addresses in a row after the last used one end the search.
+    private nonisolated static let stopGap = 10
+    /// How many addresses are asked about at once, and the longest one server is given for one scheme, and for one request.
+    private nonisolated static let batchSize = 4
+    private static let serverTimeLimit = Duration.seconds(60)
+    private nonisolated static let requestTimeLimit: TimeInterval = 15
+
+    /// Looks at one scheme's receiving addresses only, and only asks each server what each address has had (its totals), not
+    /// its history: a wallet with any history has used its first addresses, and change only ever follows a receive. The library's
+    /// full scan also fetched every transaction one by one, which took over a minute for a wallet of about 95 transactions on the
+    /// public servers (2026-12-13: the addresses took 8 seconds, then nothing finished). The wallet is made properly, and fully
+    /// synced, once the scheme is known.
     private static func scan(secret: WalletSecret, network: BitcoinNetwork, scheme: AddressScheme) async throws -> Scan {
-        try await Task.detached { try scanBlocking(secret: secret, network: network, scheme: scheme) }.value
+        let (wallet, firstAddress) = try openWallet(secret: secret, network: network, scheme: scheme)
+        let addresses = (0..<UInt32(maxAddresses)).map { wallet.peekAddress(keychain: .external, index: $0).address.description }
+
+        for url in ChainServers.ordered(for: network) {
+            do {
+                let found = try await withTimeLimit(serverTimeLimit) { try await usage(ofAddresses: addresses, on: url) }
+                ChainServers.reportSuccess(url)
+                return Scan(scheme: scheme, firstAddress: firstAddress, sats: found.sats, hasHistory: found.hasHistory)
+            } catch {
+                ChainServers.reportFailure(url, error: error)
+            }
+        }
+        throw ImportError.unreachable
+    }
+
+    /// What a server says the receiving `addresses` hold and have had, asked a few at a time, in order, until `stopGap` unused ones
+    /// follow the last used one.
+    private nonisolated static func usage(ofAddresses addresses: [String], on url: String) async throws -> (sats: UInt64, hasHistory: Bool) {
+        var sats: UInt64 = 0
+        var lastUsed = -1
+        var next = 0
+        while next < addresses.count, next - (lastUsed + 1) < stopGap {
+            let batch = Array(next..<min(next + batchSize, addresses.count))
+            let results = try await withThrowingTaskGroup(of: (Int, AddressUsage).self) { group in
+                for index in batch {
+                    group.addTask { (index, try await AddressUsage.fetch(addresses[index], from: url, timeLimit: requestTimeLimit)) }
+                }
+                var all: [Int: AddressUsage] = [:]
+                for try await (index, usage) in group { all[index] = usage }
+                return all
+            }
+            for index in batch {
+                guard let usage = results[index] else { continue }
+                sats += usage.sats
+                if usage.isUsed { lastUsed = index }
+            }
+            next += batch.count
+        }
+        return (sats, lastUsed >= 0)
     }
 
     /// The first receiving address of the phrase read each way (`AddressScheme`), made on the phone: nothing is asked of the network.
@@ -95,31 +144,6 @@ enum WalletImporter {
         ) else { throw ImportError.failed }
         return (wallet, wallet.peekAddress(keychain: .external, index: 0).address.description)
     }
-
-    private nonisolated static func scanBlocking(secret: WalletSecret, network: BitcoinNetwork, scheme: AddressScheme) throws -> Scan {
-        let (wallet, firstAddress) = try openWallet(secret: secret, network: network, scheme: scheme)
-
-        for url in ChainServers.ordered(for: network) {
-            do {
-                let update = try timeLimited(seconds: 20) {
-                    try EsploraClient(url: url).fullScan(
-                        request: try wallet.startFullScan().build(), stopGap: 10, parallelRequests: 2
-                    )
-                }
-                try wallet.applyUpdate(update: update)
-                ChainServers.reportSuccess(url)
-                return Scan(
-                    scheme: scheme,
-                    firstAddress: firstAddress,
-                    sats: wallet.balance().total.toSat(),
-                    hasHistory: !wallet.transactions().isEmpty
-                )
-            } catch {
-                ChainServers.reportFailure(url, error: error)
-            }
-        }
-        throw ImportError.unreachable
-    }
 }
 
 /// Runs `work`, and gives up on it with `ImportError.unreachable` once `limit` has passed. The work isn't stopped (what it waits
@@ -140,5 +164,49 @@ private func withTimeLimit<T: Sendable>(_ limit: Duration, _ work: @escaping @Se
             try? await Task.sleep(for: limit)
             if once.claim() { continuation.resume(throwing: ImportError.unreachable) }
         }
+    }
+}
+
+/// What a server (Esplora's `/address/<address>`) says one address has had: money in and out, confirmed and still waiting.
+nonisolated struct AddressUsage: Equatable {
+    /// What it holds now, confirmed and waiting together.
+    let sats: UInt64
+    /// Whether it has ever been in a payment.
+    let isUsed: Bool
+
+    private nonisolated struct Response: Decodable {
+        nonisolated struct Stats: Decodable {
+            let funded_txo_sum: Int64
+            let spent_txo_sum: Int64
+            let tx_count: Int
+        }
+        let chain_stats: Stats
+        let mempool_stats: Stats
+    }
+
+    init(sats: UInt64, isUsed: Bool) {
+        self.sats = sats
+        self.isUsed = isUsed
+    }
+
+    /// Reads the server's answer; nil when it isn't one.
+    init?(json: Data) {
+        guard let response = try? JSONDecoder().decode(Response.self, from: json) else { return nil }
+        let stats = [response.chain_stats, response.mempool_stats]
+        let held = stats.reduce(Int64(0)) { $0 + $1.funded_txo_sum - $1.spent_txo_sum }
+        self.init(sats: UInt64(max(held, 0)), isUsed: stats.contains { $0.tx_count > 0 })
+    }
+
+    /// Asks `server` (a base URL ending in `/api`) about `address`. A status that isn't 200 throws `HTTPStatusError`, so a busy server
+    /// (429, 503) is told apart from a slow one.
+    nonisolated static func fetch(_ address: String, from server: String, timeLimit: TimeInterval) async throws -> AddressUsage {
+        guard let url = URL(string: "\(server)/address/\(address)") else { throw URLError(.badURL) }
+        var request = URLRequest(url: url)
+        request.timeoutInterval = timeLimit
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+        guard http.statusCode == 200 else { throw HTTPStatusError(status: http.statusCode) }
+        guard let usage = AddressUsage(json: data) else { throw URLError(.cannotParseResponse) }
+        return usage
     }
 }

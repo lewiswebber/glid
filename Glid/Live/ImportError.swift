@@ -25,7 +25,7 @@ nonisolated enum ImportError: Error {
         case .unreachable:
             ChainServers.isBusyNow
                 ? "The Bitcoin network is busy right now. Try again in a bit."
-                : "The Bitcoin network isn't answering right now. Try again in a moment."
+                : "The Bitcoin network didn't answer in time. Wait a few minutes and try again."
         case .alreadyImported: "This wallet is already in Glid."
         case .failed: "Something went wrong. Try again."
         }

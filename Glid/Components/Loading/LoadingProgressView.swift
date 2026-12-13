@@ -20,16 +20,27 @@ struct LoadingProgressView: View {
 
     /// How much is done, 0 to 1.
     let progress: Double
+    /// The words under the digits. Where the wait is long they change as it goes on (`LoadingStages`), and `stage` says which one it
+    /// is, so a change of words fades.
     let message: LocalizedStringKey
-    /// What the words become once the wait has gone on longer than it should (`isTakingLong`), so nobody thinks it has stopped: a wait
-    /// that sits at 0% for a while looks like it has. Without one the words stay.
-    var longMessage: LocalizedStringKey?
-    var isTakingLong = false
+    var stage = 0
     @Environment(\.isShortScreen) private var isShort
 
     /// The percentage as it is shown, a whole number.
     private var percent: Int {
         Int((min(max(progress, 0), 1) * 100).rounded())
+    }
+
+    /// How the dots go, over and over: none, one, two, three (each a short beat), then the three held for a pause.
+    private static let dotsSteps: [(dots: Int, seconds: Double)] = [(0, 0.3), (1, 0.3), (2, 0.3), (3, 1.2)]
+
+    /// The words; every stage after the first has the dots coming in one by one at its end.
+    @ViewBuilder private var wording: some View {
+        if stage > 0 {
+            DotsText(message: message, steps: Self.dotsSteps)
+        } else {
+            Text(message)
+        }
     }
 
     var body: some View {
@@ -43,9 +54,9 @@ struct LoadingProgressView: View {
                 .stepText()
                 .padding(.top, StepLayout.progressGap(isShort: isShort))
 
-            Text(isTakingLong ? longMessage ?? message : message)
+            wording
                 // A change of words fades.
-                .id(isTakingLong)
+                .id(stage)
                 .transition(.opacity)
                 .appFont(.small)
                 .tracking(UISettings.fontSmall * StepLayout.paragraphTracking)
@@ -58,9 +69,35 @@ struct LoadingProgressView: View {
         }
         // The line and the digits ease to each new number.
         .animation(.smooth, value: progress)
-        .animation(Self.fade, value: isTakingLong)
+        .animation(Self.fade, value: stage)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(message)
+        .accessibilityLabel(stage > 0 ? Text("\(Text(message))...") : Text(message))
         .accessibilityValue("\(percent) percent")
+    }
+}
+
+/// Words followed by three dots that appear one by one, as `steps` say (how many are shown, for how long), over and over from when
+/// it first appears. The dots not yet shown are clear, not left out, so the words don't move.
+private struct DotsText: View {
+    let message: LocalizedStringKey
+    let steps: [(dots: Int, seconds: Double)]
+    @State private var start = Date()
+
+    /// The dots shown `elapsed` seconds into the cycle.
+    private func dots(at elapsed: Double) -> Int {
+        var left = elapsed.truncatingRemainder(dividingBy: steps.reduce(0) { $0 + $1.seconds })
+        for step in steps {
+            if left < step.seconds { return step.dots }
+            left -= step.seconds
+        }
+        return steps.last?.dots ?? 0
+    }
+
+    var body: some View {
+        TimelineView(.periodic(from: start, by: 0.1)) { context in
+            let shown = dots(at: context.date.timeIntervalSince(start))
+            let hidden = Text(String(repeating: ".", count: 3 - shown)).foregroundStyle(.clear)
+            Text("\(Text(message))\(String(repeating: ".", count: shown))\(hidden)")
+        }
     }
 }

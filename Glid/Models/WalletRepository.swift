@@ -170,6 +170,16 @@ struct MockWalletRepository: WalletRepository {
         progress: @escaping @Sendable (Double) -> Void
     ) async throws -> ImportMatch {
         if let knownScheme { return ImportMatch(scheme: knownScheme, firstAddress: "") }
+        if DevSettings.previewLongWaits { // the real wait's length, to design its words with
+            for done in 1...3 {
+                try? await Task.sleep(for: .seconds(0.5))
+                progress(Double(done) / Double(AddressScheme.importOrder.count))
+            }
+            try? await Task.sleep(for: .seconds(148.5)) // 1.5 s of looks, then the rest of the real wait's 150 s
+            if DevSettings.previewImportFails { throw ImportError.unreachable }
+            progress(1)
+            return ImportMatch(scheme: .bip84, firstAddress: "")
+        }
         for done in 1...AddressScheme.importOrder.count {
             try? await Task.sleep(for: .seconds(Double.random(in: mockSchemeLookDuration)))
             progress(Double(done) / Double(AddressScheme.importOrder.count))
@@ -181,7 +191,7 @@ struct MockWalletRepository: WalletRepository {
     private let mockSchemeLookDuration: ClosedRange<Double> = 0.3...1.0
 
     /// How long the mock's first sync takes, and how many steps it takes it in.
-    private let mockFirstSyncDuration = 3.0
+    private var mockFirstSyncDuration: Double { DevSettings.previewLongWaits ? 150 : 3 }
     private let mockFirstSyncSteps = 100
 
     /// The sample wallets have nothing to fetch, and their balances are in dollars already. Asked to report progress, it makes a

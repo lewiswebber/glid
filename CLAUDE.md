@@ -25,7 +25,7 @@ Under `Glid/` (Xcode folders are synchronised, so a file moved on disk is moved 
   - `Offline`: `OfflineIndicator` (the pill in a window of its own, above everything, the lock screen included) and `OfflinePill`.
   - `Motion`: `FadingText` / `FadingContent`, `SuccessCheckmark`, `FrameHeartbeat`.
   - `Layout`: `FlowLayout`.
-  - `Loading`: `LoadingProgressView` (the wait: a line, the percentage, a message; no background), `LoadingProgress` (what the work
+  - `Loading`: `LoadingProgressView` (the wait: a line, the percentage, a message; no background), `LoadingStages` (what a long wait says as it goes on), `LoadingProgress` (what the work
     reports into) and `ProgressLine` (the 1pt line, also `StepHeader`'s).
   - `Steps`: the kit that the creation flow and the send flow are both built from (see Shared pieces).
 - `Views/Onboarding/`: wallet creation and import. `Flow` (`OnboardingView`, `OnboardingStep`, `OnboardingTiming`,
@@ -525,9 +525,11 @@ Each theme draws its own background in its own folder (`Theme/Solid`, `Gradient`
 
 ## Loading screens
 
-- `LoadingProgressView(progress:message:)` (with an optional `longMessage` and `isTakingLong`, which fades the words to say it is still going
-  once a wait has taken `DevSettings.stillLoadingAfter`: the import's) has no background and no insets: the screen places it (its line sits where a
-  `StepHeader`'s does) and it takes the step flow's colour. The digits always roll (`numericText`), so the progress should come in
+- `LoadingProgressView(progress:message:stage:)` has no background and no insets: the screen places it (its line sits where a
+  `StepHeader`'s does) and it takes the step flow's colour. A wait that can be long never sits on one line: its words come from
+  `LoadingStages` (`lookingForWallet`, `settingUpWallet`), which change at set times (10, 30, 60 and 100 seconds: still going, why it
+  is slow, how long it can take, what happens next) and fade (`stage` is what a change is keyed on); `advance` is run in a `.task` by the
+  screen, which holds the `stage`. The first change is late on purpose, as nobody worries in the first seconds. Every message after the first ends in three dots that appear one by one (none, one, two, three, then a pause: `DotsText`), so the line is seen to be alive. The digits always roll (`numericText`), so the progress should come in
   jumps: work that reports finely is grouped with `LoadingProgress(step:)` (the setup's is 0.1), not shown as a steady count. The
   work reports into a `LoadingProgress` (`reporter` from any thread; it only moves forward). The progress is what is done, never a
   word about what is being done.
@@ -535,20 +537,25 @@ Each theme draws its own background in its own folder (`Theme/Solid`, `Gradient`
   failure finds the words still there). Before the network is asked, the phrase's first address in each of the four ways is made on the phone
   (`WalletImporter.firstAddresses`) and a phrase that is a wallet here already says so at once (`ImportError.alreadyImported`): it needs no
   server, so it works with none answering, and uses none of their allowed requests. Real progress is how many of the four address types have been looked at
-  (`WalletImporter.findMatch`), so it is stepped (25, 50, 75, 100).
+  (`WalletImporter.findMatch`), so it is stepped (25, 50, 75, 100). **The address type is found with one small request per address**
+  (`AddressUsage`: Esplora's `/address/<address>`, what it holds and whether it was ever used, four at a time, the receiving addresses only,
+  until 10 unused follow the last used one), not with the library's full scan, which also fetched every transaction one at a time and never
+  finished for a wallet of about 95 transactions on the public servers (the addresses took 8 seconds, then over a minute of nothing,
+  2026-12-13). A type that has funds is chosen; the history then comes from the wallet's first sync (86 seconds for that wallet), which is the setup wait below. A server's 429 or
+  503 is a busy server (`HTTPStatusError`), and the next is tried.
 - **Setting up your wallet** (a wallet just made, created or imported): `WalletStore.addWallet` sets `setup` and starts the first
-  sync at once; `WalletView.playEntrance` shows the wait over the glow (`setup`), waits for the sync, holds 100% for
-  `LoadingProgressView.doneHold`, then `endSetup()` fades it away. Its words say "Still setting up your wallet..." after `DevSettings.stillLoadingAfter`
-  (`WalletView.setupIsTakingLong`). The screen always lands on the wallet being set up (`finishAddWallet` looks it up by `setup.walletID`), not the first. The first 10% is the prices; the rest is the first scan
+  sync at once; `WalletView.playEntrance` shows the wait over the glow (`setup`), waits for the sync (at most `WalletView.setupWaitLimit`, 150 seconds, as a first scan may be given: at 30 a wallet of 94 transactions, which took 83, came in empty), holds 100% for
+  `LoadingProgressView.doneHold`, then `endSetup()` fades it away. Its words follow `LoadingStages.settingUpWallet`. The screen always lands on the wallet being set up (`finishAddWallet` looks it up by `setup.walletID`), not the first. The first 10% is the prices; the rest is the first scan
   (`WalletEngine.sync(progress:)`, counting the addresses looked at). That reports in many small steps, so the setup's
   `LoadingProgress(step: 0.1)` shows it in jumps of 10% and the digits roll like the import's.
 - The mock makes both up (`MockWalletRepository`: four looks of different lengths, then a 3 second steady climb), and a mock
-  `addWallet` sets up the first wallet in its place.
+  `addWallet` sets up the first wallet in its place. `DevSettings.previewLongWaits` makes both last the real 150 seconds, to design the
+  stages' words with, and `previewImportFails` ends the import with its error toast instead of a wallet.
 - **Restoring from the iCloud backup** plays the same two screens (`OnboardingView.restoreWallets`): looking for the wallets, then setting up the first one
   (`WalletStore.addWallets(from:schemes:)`). Each wallet picked is looked for like any imported one (`findMatch`), but the backup keeps each one's address type, so
   there is nothing to look for: no wait and no network, only the check that the wallet is not here already (one that is is left out, with a toast). An older backup
-  (one wallet, made before the address type was kept) may have no type, and waits as the phrase import does: the same percentage, which says
-  "Still looking for your wallet..." once it has gone on for `DevSettings.stillLoadingAfter`. The mock plays the same waits.
+  (one wallet, made before the address type was kept) may have no type, and waits as the phrase import does: the same percentage and the same words
+  (`LoadingStages.lookingForWallet`). The mock plays the same waits.
 
 ## The iCloud backup
 
@@ -669,8 +676,8 @@ onboarding, check it for the mock too:
   (`refreshQuietly`). The others show what they had (the wallet manager's list too) until they are on screen. **Money arriving in another wallet
   is therefore only noticed when it is on screen** (which is also when the backup reminder can come up for it).
 - **What a wallet costs the servers:** a first scan (a restored or imported wallet) is dozens of requests (20 unused addresses in a row end
-  it, on each of the two chains, so 40 at least, and more with history); a phrase import that has to look for its address type adds about 40
-  (four types, ten addresses each); a later sync is one request or so per address the wallet has used. A wallet **just made** skips the
+  it, on each of the two chains, so 40 at least, and more with history); a phrase import that has to look for its address type adds about 12 light requests for each of the three types with no history, and about 40 for one with
+  (four types in all, one request per address); a later sync is one request or so per address the wallet has used. A wallet **just made** skips the
   scan (`WalletEngine.isNewWallet`: it is known to be empty, so its first sync only looks at its first address). A restore from a backup that
   holds the address type has no search over the four, but still the first scan: money may be on later addresses. The gap isn't lowered, as
   money safety comes before requests.
